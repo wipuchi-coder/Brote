@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {isDeepStrictEqual} from 'node:util'
 import {serialize} from 'node:v8'
+import {DatabaseSync} from 'node:sqlite'
 import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {setTimeout as delay} from 'node:timers/promises'
@@ -54,6 +55,24 @@ if(step==='stale') {
         assert.ok((await Array.fromAsync(keys.listIds(type))).includes(id))
       }
       report.types=Object.keys(example).length
+    } else if(step==='busy') {
+      const blocker=new DatabaseSync('ficticia.sqlite')
+      blocker.exec('BEGIN IMMEDIATE')
+      let released=false
+      const timer=setTimeout(()=>{
+        blocker.exec('ROLLBACK')
+        released=true
+      },10)
+      try {
+        // El primer BEGIN síncrono agota su espera. El temporizador se ejecuta
+        // cuando el reintento cede el control al bucle de eventos.
+        await keys.set({session:{blocked:bytes(17)}})
+        assert.ok(released)
+        assert.ok(isDeepStrictEqual((await keys.get('session',['blocked'])).blocked,bytes(17)))
+      } finally {
+        clearTimeout(timer)
+        blocker.close()
+      }
     } else if(step==='transactions') {
       const stale=openBaileysLab()
       try {

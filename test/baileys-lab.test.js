@@ -77,6 +77,13 @@ test('rechaza versiones antiguas y restaura solo la copia cifrada acreditada',wi
   assert.equal((await a.run('verify','C')).identity,original.identity)
 })
 
+test('un bloqueo al iniciar cede el turno y conserva el lote pendiente',windows,async t=>{
+  const a=fixture(t)
+  await a.run('seed','E')
+  await a.run('busy')
+  await a.run('verify','E')
+})
+
 test('dos procesos escriben lotes simultáneos sostenidos',windows,async t=>{
   const a=fixture(t)
   await a.run('seed','D')
