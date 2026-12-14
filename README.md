@@ -7,6 +7,8 @@ Puedes empezar sin conectar WhatsApp. El conector opcional usa Baileys, un clien
 
 ## Documentación del proyecto
 
+Ejecuta `npm.cmd run simular` en Windows para ver las sugerencias agregadas del [clasificador experimental](docs/FASE_12.md). El comando solo lee la biblioteca. El panel sigue utilizando las reglas anteriores.
+
 - [Origen](docs/ORIGEN_DEL_PROYECTO.md) · [Autoría](docs/AUTORIA.md) · [Uso de IA](AI_DISCLOSURE.md) · [Preparación para la DNDA](docs/REGISTRO_DNDA.md)
 - [Fase 0 y verificación](docs/FASE_0.md) · [Historial](CHANGELOG.md) · [Hoja de ruta](ROADMAP.md)
 - [Arquitectura](docs/ARQUITECTURA.md) · [Decisiones](docs/DECISIONES_TECNICAS.md) · [Plan original](docs/plan.md)
