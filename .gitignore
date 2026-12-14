@@ -12,3 +12,11 @@ session-*/
 *.zip
 *.pem
 *.key
+*.bundle
+*.dpapi
+*.bak
+*.pfx
+*.p12
+creds.json
+*.sqlite-*
+*.db-*
