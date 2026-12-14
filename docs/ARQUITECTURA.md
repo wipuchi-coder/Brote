@@ -11,6 +11,7 @@ El lanzador de Windows ejecuta Node.js 24. El servidor HTTP escucha en 127.0.0.1
 | lib/session-lab.js | Laboratorio DPAPI de Windows, exclusivo de pruebas con sesiones sintéticas |
 | lib/dpapi-lab.js y lib/incremental-lab.js | Protección DPAPI compartida por los laboratorios y almacenamiento por fila con SQLite y AES-GCM para pruebas aisladas |
 | lib/baileys-lab.js | Adaptador experimental de credenciales y claves sintéticas. La restauración en frío requiere una huella de confianza externa. |
+| lib/typed-lab.js | Almacén común del ensayo de memoria. El adaptador aporta el inicializador y el tipo de sincronización de Baileys. El control solo reabre y escribe entradas de tipo session. |
 | test/session-load.test.js y test/session-load-worker.js | Supervisor y procesos secuenciales para verificar persistencia, coste y recuperación de 30.000 registros ficticios |
 | lib/store.js | Persistencia, eliminación de duplicados y rotación diaria |
 | server.js | Rutas HTTP, demostración aislada y temporizador |

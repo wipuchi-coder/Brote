@@ -20,4 +20,5 @@ Las fases posteriores son propuestas. No hay fechas de lanzamiento comprometidas
 - 2.2 · [Laboratorio DPAPI](docs/FASE_22.md) implementado y probado con sesiones ficticias. Integración y migración reales pendientes de autorización.
 - 2.2.1 · [Ensayo de 30.000 registros](docs/FASE_221.md) entre procesos supervisados. Antes de integrar, comparar almacenamiento incremental y validar un reinicio sin supervisor.
 - 2.2.2 · [Almacenamiento incremental](docs/FASE_222.md) con 30.000 y 100.000 entradas ficticias. El conector real permanece sin cambios.
-- 2.2.3 · [Compatibilidad y resistencia](docs/FASE_223.md) con Baileys sin conexión. Pendientes el perfil de memoria sostenida y la conservación independiente de la huella de recuperación.
+- 2.2.3 · [Compatibilidad y resistencia](docs/FASE_223.md) con Baileys sin conexión.
+- 2.2.4 · [Diagnóstico de memoria](docs/FASE_224.md) con y sin Baileys. Pendientes aislar el consumo nativo a saturación y probar la custodia independiente de la huella de recuperación.

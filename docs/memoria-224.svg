@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="394" viewBox="0 0 840 394" role="img" aria-labelledby="title desc">
+<title id="title">Memoria residente media por escritor</title>
+<desc id="desc">Al minuto 30, los dos escritores con Baileys promedian 133,56 MiB y los dos del control 108,98 MiB. Las medidas de los minutos 5 a 30 se toman después de un minuto de reposo.</desc>
+<rect width="840" height="394" rx="16" fill="#f7faf8"/>
+<g font-family="Segoe UI, sans-serif" fill="#193932" font-size="15">
+<text x="34" y="34" font-size="20" font-weight="600">Memoria residente por proceso · MiB</text>
+<path d="M76 320H664" stroke="#cedcd6"/><text x="58" y="325" text-anchor="end">0</text>
+<path d="M76 269H664" stroke="#cedcd6"/><text x="58" y="274" text-anchor="end">30</text>
+<path d="M76 218H664" stroke="#cedcd6"/><text x="58" y="223" text-anchor="end">60</text>
+<path d="M76 167H664" stroke="#cedcd6"/><text x="58" y="172" text-anchor="end">90</text>
+<path d="M76 116H664" stroke="#cedcd6"/><text x="58" y="121" text-anchor="end">120</text>
+<path d="M76 65H664" stroke="#cedcd6"/><text x="58" y="70" text-anchor="end">150</text>
+<g fill="#315991"><polyline stroke="#315991" stroke-width="3" fill="none" points="76,231 174,220 272,220 370,151 468,143 566,139 664,135"/>
+<circle cx="76" cy="231" r="4"/><circle cx="174" cy="220" r="4"/><circle cx="272" cy="220" r="4"/><circle cx="370" cy="151" r="4"/><circle cx="468" cy="143" r="4"/><circle cx="566" cy="139" r="4"/><circle cx="664" cy="135" r="4"/>
+<text x="680" y="140" font-weight="600">Control · 109</text></g>
+<g fill="#006950"><polyline stroke="#006950" stroke-width="3" fill="none" points="76,166 174,113 272,109 370,104 468,99 566,98 664,93"/>
+<circle cx="76" cy="166" r="4"/><circle cx="174" cy="113" r="4"/><circle cx="272" cy="109" r="4"/><circle cx="370" cy="104" r="4"/><circle cx="468" cy="99" r="4"/><circle cx="566" cy="98" r="4"/><circle cx="664" cy="93" r="4"/>
+<text x="680" y="98" font-weight="600">Con Baileys · 134</text></g>
+<text x="76" y="344" text-anchor="middle">0 min</text><text x="174" y="344" text-anchor="middle">5 min</text><text x="272" y="344" text-anchor="middle">10 min</text><text x="370" y="344" text-anchor="middle">15 min</text><text x="468" y="344" text-anchor="middle">20 min</text><text x="566" y="344" text-anchor="middle">25 min</text><text x="664" y="344" text-anchor="middle">30 min</text>
+<text x="34" y="378" fill="#47645a">Media de dos escritores por grupo al inicio y al final de cada reposo, antes de la recolección forzada.</text>
+</g></svg>
