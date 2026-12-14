@@ -20,7 +20,9 @@ Nunca compartas la carpeta de datos, exportaciones de chats, códigos QR ni capt
 
 El protocolo requiere identidad y claves para mantener la sesión. Baileys también puede conservar asociaciones de identificadores y registros message-secret vinculados a chat, remitente y mensaje para funciones como reacciones cifradas. No equivalen al texto del chat. Según Auth.d.ts carecen de caducidad general por antigüedad. Algunos registros efímeros expiran al consultarse. Esta fase no limpia archivos existentes ni garantiza una reducción concreta de disco.
 
-### Contrato propuesto para 2.2 · pendiente de implementación
+### Contrato de 2.2 · prototipo aislado
+
+El [laboratorio DPAPI](FASE_22.md) usa datos ficticios y la protección del usuario actual de Windows. La sesión real de Brote conectado conserva el almacenamiento anterior sin cifrado propio. La retirada y la recuperación descritas aquí siguen pendientes de integración.
 
 - Separar la biblioteca del directorio de cada vínculo. Excluir sesiones, archivos auxiliares y QR de exportaciones, respaldos de biblioteca y registros. Mantener QR solo en memoria durante la vinculación.
 - Conservar la biblioteca hasta que el usuario decida retirarla. Mantener la sesión protegida mientras quiera reutilizarla. Pausar conserva la sesión. Ofrecer revisión de sesiones inactivas sin borrado automático.

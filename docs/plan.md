@@ -48,3 +48,7 @@ Validación con 32 pruebas y navegador en memoria. Un acierto y un error dieron 
 ## Fase 2.1 · SEC-01
 
 Inicio local, conexión voluntaria, rechazo temprano e historial desactivado. Riesgo de pérdida de avisos cuando falta identidad o llega un lote histórico. Recuperación por TXT. Validación con npm.cmd test en copia temporal, 34 pruebas superadas. Sin acceso a sesiones reales. El contrato de 2.2 queda en PRIVACIDAD.md.
+
+## Fase 2.2 · sesiones ficticias
+
+Se probaron DPAPI CurrentUser, inventario agregado, pausa, recuperación ante fallos y retirada confirmada. Se corrigió una referencia compartida que alteraba bytes al limpiar la memoria temporal. npm.cmd test superó 39 pruebas en Windows. Sin migración ni cambios en el servidor. Decisiones, riesgos y límites en [FASE_22.md](FASE_22.md).

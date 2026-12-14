@@ -26,6 +26,10 @@ Brote local es la opción inicial. Brote conectado prioriza minimizar datos sobr
 
 Los dobles prueban las opciones entregadas y el filtro de Brote. No miden tráfico, tamaño de sesión ni compatibilidad real de la vinculación o entrega con estos ajustes.
 
+## Fase 2.2 · almacenamiento experimental
+
+Se eligió DPAPI CurrentUser para evitar gestionar una contraseña adicional en el laboratorio. El adaptador cifra una instantánea completa para probar recuperación y retirada en aislamiento. Su coste y sus límites impiden activarlo automáticamente en el servidor. Véase [Fase 2.2](FASE_22.md).
+
 ## Plantilla para futuras decisiones
 
 Registrar fecha, responsable, problema observado, alternativas consideradas, decisión, resultado medido y referencia al commit. Indicar qué parte se hizo con asistencia de IA.
