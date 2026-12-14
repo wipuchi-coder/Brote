@@ -16,3 +16,4 @@ Las fases posteriores son propuestas. No hay fechas de lanzamiento comprometidas
 - 2.0 · Auditoría cerrada.
 - 2.1 · SEC-01 implementado con pruebas aisladas. Brote local arranca sin credenciales de WhatsApp. Brote conectado es opcional y filtra recepción en directo. Queda pendiente verificar la entrega en un entorno autorizado.
 - 2.2 · [Laboratorio DPAPI](docs/FASE_22.md) implementado y probado con sesiones ficticias. Integración y migración reales pendientes de autorización.
+- 2.2.1 · [Ensayo de 30.000 registros](docs/FASE_221.md) entre procesos supervisados. Antes de integrar, comparar almacenamiento incremental y validar un reinicio sin supervisor.

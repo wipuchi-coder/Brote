@@ -14,7 +14,7 @@ En Windows, npm.cmd test ejecuta test/session-lab.test.js. Los casos DPAPI se om
 
 ## Límites antes de integrar
 
-La instancia mantiene en memoria el identificador y el estado de gestión. La recuperación probada ocurre dentro del mismo proceso. Un cierre abrupto puede dejar un directorio temporal cifrado. No se ofrece reapertura entre procesos, migración ni administración de sesiones reales.
+En 2.2 la recuperación se probó dentro del mismo proceso. La [fase 2.2.1](FASE_221.md) añade reapertura entre procesos de prueba mientras un supervisor conserva en memoria la referencia. Un cierre abrupto del supervisor puede dejar un directorio temporal cifrado. No se ofrece migración ni administración de sesiones reales.
 
 El prototipo serializa la sesión completa y ejecuta PowerShell de forma síncrona con límite de salida de 8 MiB y espera de 15 segundos por operación. Antes de usarlo con un vínculo real hay que medir tamaños y latencia, aislar la escritura del servidor, coordinar accesos concurrentes y verificar la compatibilidad binaria con Baileys. También quedan pendientes pruebas entre usuarios de Windows, reinicios reales, protección frente a cambios concurrentes de rutas y un protocolo de recuperación que evite reutilizar estado criptográfico obsoleto.
 

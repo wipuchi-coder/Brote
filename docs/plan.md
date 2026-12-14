@@ -52,3 +52,7 @@ Inicio local, conexión voluntaria, rechazo temprano e historial desactivado. Ri
 ## Fase 2.2 · sesiones ficticias
 
 Se probaron DPAPI CurrentUser, inventario agregado, pausa, recuperación ante fallos y retirada confirmada. Se corrigió una referencia compartida que alteraba bytes al limpiar la memoria temporal. npm.cmd test superó 39 pruebas en Windows. Sin migración ni cambios en el servidor. Decisiones, riesgos y límites en [FASE_22.md](FASE_22.md).
+
+## Fase 2.2.1 · carga y persistencia
+
+Tres ensayos con 30.000 entradas sintéticas verificaron reapertura entre procesos supervisados, interrupción y corrupción. La copia anterior perdió un cambio confirmado. La suite superó 40 pruebas. Mantener el prototipo aislado por el coste de las escrituras individuales y comparar una alternativa incremental. [Mediciones y límites](FASE_221.md).
