@@ -7,12 +7,20 @@ Puedes empezar sin conectar WhatsApp. El conector opcional usa Baileys, un clien
 
 ## Documentación del proyecto
 
-Ejecuta `npm.cmd run simular` en Windows para ver las sugerencias agregadas del [clasificador experimental](docs/FASE_12.md). El comando solo lee la biblioteca. El panel sigue utilizando las reglas anteriores.
+Ejecuta `npm.cmd run simular` en Windows para ver las sugerencias agregadas del [clasificador experimental](docs/FASE_12.md). El centro usa ese motor y las importaciones mantienen las reglas anteriores.
 
 - [Origen](docs/ORIGEN_DEL_PROYECTO.md) · [Autoría](docs/AUTORIA.md) · [Uso de IA](AI_DISCLOSURE.md) · [Preparación para la DNDA](docs/REGISTRO_DNDA.md)
 - [Fase 0 y verificación](docs/FASE_0.md) · [Historial](CHANGELOG.md) · [Hoja de ruta](ROADMAP.md)
 - [Arquitectura](docs/ARQUITECTURA.md) · [Decisiones](docs/DECISIONES_TECNICAS.md) · [Plan original](docs/plan.md)
 - [Privacidad](docs/PRIVACIDAD.md) · [Seguridad](SECURITY.md) · [Colaboración](CONTRIBUTING.md) · [Licencia pendiente](LICENSE)
+
+## Centro de clasificación
+
+Abre **Clasificar** para revisar el tema, las palabras y la puntuación. Ninguna recomendación viene marcada. Selecciona enlaces individuales o filtra por tema y usa **Seleccionar visibles**. Las selecciones se mantienen al cambiar de filtro. **Limpiar selección** desmarca todos los temas.
+
+**Revisar selección** muestra el lote completo. **Cancelar** conserva las casillas y cerrar descarta la selección. Solo **Confirmar y aplicar** guarda las categorías como manuales. Si la lista ha cambiado, vuelve a abrir el centro.
+
+En **Clasificar → Deshacer último lote**, confirma para devolver esos enlaces a Por clasificar. Solo se conserva el lote más reciente, incluso al reiniciar. Si cambiaste después una categoría del lote, Brote bloquea la reversión completa para proteger esa corrección. No cambia notas ni progreso.
 
 ## Empieza en Windows
 

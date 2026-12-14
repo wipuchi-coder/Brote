@@ -280,3 +280,90 @@ async function tick() {
 refresh()
 setInterval(tick,15000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden && !dialog.open) refresh()})
+
+$('#review').onclick=async()=>{
+  const origin=demo
+  try {
+    const data=await api('preview')
+    if(dialog.open || demo!==origin) return
+    modal('Centro de clasificación','<div id="reviewPanel"></div>')
+    showReview(data)
+  } catch(e){error(e)}
+}
+function showReview({items,counts,total,version,undo}){
+  const panel=$('#reviewPanel')
+  const selected=new Set()
+  const options=[...new Set(items.map(r=>r.suggestion))].sort()
+  panel.innerHTML=`
+    <p>${demo?'Demostración · ':''}<b>${items.length} sugerencias</b> de ${total} por clasificar · ${counts.ambigua||0} ambiguas · ${counts['débil']||0} débiles · ${counts['sin señal']||0} sin señal${counts.manual?' · '+counts.manual+' manuales':''}</p>
+    <p>Selecciona los cambios que quieras revisar. Los puntos indican coincidencias con las reglas.</p>
+    <div id="reviewPicker">
+      <select id="reviewTopic" aria-label="Filtrar recomendaciones">${option('','Todos los temas','')}${options.map(n=>option(n,n,'')).join('')}</select>
+      <div class="row"><label><input type="checkbox" id="allVisible"> Seleccionar visibles</label>
+      <button class="link" id="clearReview">Limpiar selección</button></div>
+      <div id="suggestions"></div>
+      <button class="primary" id="applyReview"></button>
+      ${undo?`<button class="link" id="undoReview">Deshacer último lote (${undo.count})</button>`:''}
+    </div><div id="confirmation" hidden></div>`
+  const boxes=$('#suggestions'),all=$('#allVisible'),apply=$('#applyReview')
+  let visible=[]
+  function sync(){
+    const n=visible.filter(r=>selected.has(r.id)).length
+    all.disabled=!visible.length
+    all.checked=n>0 && n===visible.length
+    all.indeterminate=n>0 && n<visible.length
+    apply.disabled=!selected.size
+    apply.textContent='Revisar selección ('+selected.size+')'
+  }
+  function draw(){
+    const topic=$('#reviewTopic').value
+    visible=items.filter(r=>!topic || r.suggestion===topic)
+    boxes.innerHTML=visible.map(r=>`<article>
+      <label><input type="checkbox" data-id="${r.id}" ${selected.has(r.id)?'checked':''}> ${esc(titleOf(r))}</label>
+      <div class="meta"><small>Por clasificar →</small><span class="tag">${esc(r.suggestion)}</span><b>${r.ranking[0].points} pts</b></div>
+      <small>${r.ranking[0].evidence.map(e=>esc(e.term||e.source)+' +'+e.points).join(' · ')}</small>
+      ${r.ranking.length>1?'<p>También coincide con '+r.ranking.slice(1).map(t=>esc(t.name)+' ('+t.points+')').join(', ')+'</p>':''}
+      ${demo?'':`<a class="link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Ver reel</a>`}
+      </article>`).join('') || '<p>No hay recomendaciones disponibles.</p>'
+    sync()
+  }
+  boxes.onchange=e=>{
+    const id=Number(e.target.dataset.id)
+    if(e.target.checked) selected.add(id)
+    else selected.delete(id)
+    sync()
+  }
+  all.onchange=()=>{
+    for(const r of visible) if(all.checked) selected.add(r.id); else selected.delete(r.id)
+    draw()
+  }
+  $('#clearReview').onclick=()=>{selected.clear();draw()}
+  $('#reviewTopic').onchange=draw
+  function confirmBatch(revert){
+    const area=$('#confirmation')
+    const chosen=items.filter(r=>selected.has(r.id))
+    const count=revert?undo.count:chosen.length
+    $('#reviewPicker').hidden=true
+    area.hidden=false
+    area.innerHTML=`<h3>${revert?'Deshacer':'Aplicar'} · ${count} cambios</h3>
+      <p>${revert?'Las categorías del último lote volverán a Por clasificar. Las notas y el progreso se conservarán.':'Las categorías quedarán fijadas como manuales. Se incluyen las selecciones de todos los filtros. Solo podrás deshacer el lote más reciente.'}</p>
+      ${revert?'':'<ol>'+chosen.map(r=>'<li>'+esc(titleOf(r))+' → <b>'+esc(r.suggestion)+'</b></li>').join('')+'</ol>'}
+      <button class="primary" id="confirmReview">${revert?'Confirmar deshacer':'Confirmar y aplicar'}</button>
+      <button id="backReview">Cancelar</button>`
+    $('#backReview').onclick=()=>{area.hidden=true;$('#reviewPicker').hidden=false;$('#error').textContent=''}
+    $('#confirmReview').onclick=async()=>{
+      $('#confirmReview').disabled=$('#backReview').disabled=true
+      try {
+        const result=await api('review',{confirmed:true,version,...(revert?{action:'undo',key:undo.key}:{action:'apply',ids:[...selected]})})
+        if(!panel.isConnected) return
+        dialog.close()
+        notice((revert?'Cambios deshechos: ':'Categorías actualizadas: ')+result.changed)
+      } catch(e){
+        if(panel.isConnected){error(e);$('#backReview').disabled=false}
+      }
+    }
+  }
+  apply.onclick=()=>confirmBatch(false)
+  if(undo) $('#undoReview').onclick=()=>confirmBatch(true)
+  draw()
+}

@@ -26,3 +26,9 @@ Como la carpeta inicial estaba vacía y sin Git, la revisión se hizo con git di
 - Navegador en modo --prueba · importación, repetidos, progreso, notas, biblioteca, ajustes, aviso de privacidad y separación de ejemplos comprobados.
 
 Pendiente para el uso personal: escanear el QR si se acepta el cliente no oficial, verificar la llegada de un reel real y comprobar el aviso con el permiso de notificaciones del navegador. No se configuró el arranque automático de Windows.
+
+## Fase 1.3 · Centro de clasificación
+
+La vista previa usa el motor de la fase 1.2 y excluye casos manuales, ambiguos o sin evidencia suficiente. Se comprueba la versión de las recomendaciones antes de aplicar y se conserva un lote para deshacer en SQLite. Ambas operaciones usan transacciones.
+
+Validación con 24 pruebas y un recorrido en navegador sobre dos registros ficticios en memoria. La consulta en solo lectura produjo 26 identificadores distintos entre 50 pendientes. No se aplicaron cambios reales.

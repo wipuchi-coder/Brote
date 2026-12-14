@@ -6,6 +6,7 @@ import {execFile} from 'node:child_process'
 import {Library,check} from './lib/store.js'
 import {Connector} from './lib/whatsapp.js'
 import {parseExport} from './public/rules.js'
+import {preview,changeReview} from './lib/review.js'
 
 const assets={'/':'index.html','/style.css':'style.css','/app.js':'app.js','/rules.js':'rules.js','/brote.svg':'brote.svg'}
 const types={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml'}
@@ -16,7 +17,7 @@ export function sample() {
     'La regla del 50/30/20 para tu presupuesto','Diseño de interfaces con Figma',
     'Pomodoro y bloques de concentración','Cómo preparar pasta fresca en casa',
     'Movilidad para empezar el día','¿Cómo funciona la memoria a largo plazo?',
-    'Primeros pasos con Arduino',''].map((t,i)=>t+' https://www.instagram.com/reel/Ejemplo'+i+'/').join('\n')))
+    'Primeros pasos con Arduino','Vacantes de trabajo remoto con LinkedIn'].map((t,i)=>t+' https://www.instagram.com/reel/Ejemplo'+i+'/').join('\n')))
   return demo
 }
 export function buildServer(library,wa) {
@@ -55,6 +56,8 @@ export function buildServer(library,wa) {
       check(data && typeof data==='object')
       const db=data.demo===true?demo:library
       switch(path) {
+        case '/preview': return json(preview(db.db))
+        case '/review': return json(changeReview(db,data))
         case '/state': return json({...db.state(),status:db===demo?'Demostración':wa.status})
         case '/import':
           check(Array.isArray(data.items) && data.items.length<=30000,'Importa hasta 30.000 enlaces por lote')
