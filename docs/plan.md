@@ -56,3 +56,7 @@ Se probaron DPAPI CurrentUser, inventario agregado, pausa, recuperación ante fa
 ## Fase 2.2.1 · carga y persistencia
 
 Tres ensayos con 30.000 entradas sintéticas verificaron reapertura entre procesos supervisados, interrupción y corrupción. La copia anterior perdió un cambio confirmado. La suite superó 40 pruebas. Mantener el prototipo aislado por el coste de las escrituras individuales y comparar una alternativa incremental. [Mediciones y límites](FASE_221.md).
+
+## Fase 0.2 · preparación para GitHub
+
+Se pausó 2.2.2 para conservar el historial, revisar privacidad, actualizar documentación y preparar la colaboración. Se validaron el respaldo restaurado, los formularios YAML y las 40 pruebas en una instalación limpia de Windows. Pendientes la verificación de identidad en GitHub y la ejecución alojada del flujo. [Alcance y controles](FASE_02.md).

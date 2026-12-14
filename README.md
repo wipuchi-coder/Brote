@@ -1,13 +1,32 @@
-# Brote · tus reels en un plan de estudio
+# Brote · convierte tus reels guardados en un plan de estudio
 
-**Prototipo privado 0.1.0 · Proyecto de Holger Andrés Meneses Jaramillo (wipuchi-coder)**
-Desarrollado con asistencia de OpenAI Codex. Funciona sin modelos de IA durante el uso.
+¿Te envías enlaces a WhatsApp para verlos después y terminan olvidados? Brote organiza esos reels por tema y te propone tres actividades al día. Puedes cambiar la meta, escribir lo que aprendiste y revisar tu progreso semanal.
 
-Puedes empezar sin conectar WhatsApp. El conector opcional usa Baileys, un cliente no oficial. Mantén en privado el QR y la carpeta `%LOCALAPPDATA%\BroteLocal`.
+**Prototipo privado para Windows** · [Historial de desarrollo](CHANGELOG.md) · [Privacidad](docs/PRIVACIDAD.md) · [Pruebas de rendimiento](docs/FASE_221.md)
+
+Proyecto de Holger Andrés Meneses Jaramillo (wipuchi-coder), desarrollado con [asistencia de Codex](AI_DISCLOSURE.md). La clasificación usa reglas locales, sin modelos de IA ni análisis del vídeo.
+
+## Prueba Brote sin vincular WhatsApp
+
+Desde una copia limpia del proyecto, con Node.js 24 y npm en Windows, abre PowerShell en la carpeta del repositorio.
+
+```powershell
+npm.cmd ci --ignore-scripts --no-audit --no-fund
+node server.js --prueba
+```
+
+Abre [la prueba local](http://127.0.0.1:3782/), pulsa **Probar con ejemplos** y explora **Hoy**, **Biblioteca** y **Clasificar**. Este modo usa memoria, desactiva WhatsApp y pierde los cambios al terminar el proceso con Ctrl+C. La instalación de dependencias requiere acceso al registro de npm.
+
+| Modalidad | Cómo añadir enlaces | Qué debes tener en cuenta |
+|---|---|---|
+| **Brote local** · predeterminada | Pega enlaces o importa el TXT del chat personal | La biblioteca se guarda en el PC. El TXT incluye todos los remitentes del archivo. |
+| **Brote conectado** · opcional | Activa la captura de nuevos mensajes del chat contigo mismo | Baileys es extraoficial. El vínculo abarca la cuenta y puede guardar claves e identificadores de otras conversaciones. |
+
+**Antes de usar datos reales**, ten en cuenta que el panel local carece de autenticación adicional. La protección DPAPI sigue en pruebas aisladas. No compartas el QR ni la carpeta `%LOCALAPPDATA%\BroteLocal`.
 
 ## Documentación del proyecto
 
-Ejecuta `npm.cmd run simular` en Windows para ver las sugerencias agregadas del [clasificador experimental](docs/FASE_12.md). El centro usa ese motor y las importaciones mantienen las reglas anteriores.
+Si ya tienes una biblioteca local, ejecuta `npm.cmd run simular` en Windows para ver las sugerencias agregadas del [clasificador experimental](docs/FASE_12.md). El centro usa ese motor y las importaciones mantienen las reglas anteriores.
 
 - [Origen](docs/ORIGEN_DEL_PROYECTO.md) · [Autoría](docs/AUTORIA.md) · [Uso de IA](AI_DISCLOSURE.md) · [Preparación para la DNDA](docs/REGISTRO_DNDA.md)
 - [Fase 0 y verificación](docs/FASE_0.md) · [Historial](CHANGELOG.md) · [Hoja de ruta](ROADMAP.md)
@@ -35,7 +54,7 @@ Abre **Clasificar** para revisar el tema, las palabras y la puntuación. Ninguna
 
 En **Clasificar → Deshacer último lote**, confirma para devolver esos enlaces a Por clasificar. Solo se conserva el lote más reciente, incluso al reiniciar. Si cambiaste después una categoría del lote, Brote bloquea la reversión completa para proteger esa corrección. No cambia notas ni progreso.
 
-## Empieza en Windows
+## Usa la biblioteca persistente en Windows
 
 1. Haz doble clic en **Iniciar Brote.cmd**. Si el navegador no se abre, entra en [Brote](http://127.0.0.1:3781/). Mantén la ventana de la consola abierta durante el uso.
 2. Pulsa **Probar con ejemplos** para ensayar. La demostración usa enlaces ficticios, oculta el acceso a Instagram y se reinicia al cerrar el programa. Vuelve con **Volver a mi biblioteca** antes de añadir datos personales.
@@ -60,7 +79,7 @@ Cada arranque usa **Brote local** con TXT y pegado manual, sin abrir credenciale
 
 ## Cómo se organiza el día
 
-- Brote usa la fecha local de Windows. Genera el plan al arrancar y lo comprueba cada 30 segundos. Con el PC apagado, el plan se calcula al volver a abrir el programa. Una sesión activa de WhatsApp se reanuda al arrancar, salvo que la hayas pausado.
+- Brote usa la fecha local de Windows. Genera el plan al arrancar y lo comprueba cada 30 segundos. Con el PC apagado, el plan se calcula al volver a abrir el programa. Cada inicio requiere activar WhatsApp manualmente si quieres conectarlo.
 - La meta inicial es de tres reels. Los cinco minutos por tarea son una estimación para ver y practicar. Elige entre uno y diez en **Ajustes**. Aumentar la meta añade pendientes si los hay. Reducirla conserva las tareas ya seleccionadas.
 - Se alternan temas y se priorizan enlaces que aún no han aparecido. Los pendientes anteriores vuelven a participar en la selección. Los completados salen de la rotación.
 - En **Ajustes**, elige una hora para el aviso diario y permite las notificaciones si quieres recibirlo. Funciona mientras el programa y la pestaña estén abiertos, con pendientes. La suspensión del PC o de la pestaña puede retrasarlo. Borra la hora para desactivarlo.
@@ -76,4 +95,4 @@ Un enlace sin texto puede aparecer como **Por clasificar**. También se incluir�
 
 La biblioteca SQLite y la sesión se almacenan en `%LOCALAPPDATA%\BroteLocal` en Windows, por separado del proyecto. El programa guarda enlaces, hasta 240 caracteres de texto por entrada, categorías, notas y progreso. No cifra esos archivos por separado. Protege tu sesión de Windows y no compartas esa carpeta. El panel solo escucha en la interfaz local. Está pensado para un equipo personal de confianza, sin autenticación adicional frente a otros usuarios o programas del mismo PC.
 
-Se probó en Node.js 24.19.0. Las dependencias ya están instaladas en este proyecto. Para reinstalar desde el archivo de bloqueo usa `npm.cmd ci --ignore-scripts`. Ejecuta `npm.cmd test` para validar con datos ficticios. El modo `node server.js --prueba` usa el puerto 3782, una base en memoria y la conexión a WhatsApp desactivada.
+Se probó en Node.js 24.19.0. Para reinstalar desde el archivo de bloqueo usa `npm.cmd ci --ignore-scripts`. Ejecuta `npm.cmd test` para validar con datos ficticios. El modo `node server.js --prueba` usa el puerto 3782, una base en memoria y la conexión a WhatsApp desactivada.

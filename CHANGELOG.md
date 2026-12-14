@@ -1,6 +1,27 @@
 # Historial de versiones
 
+## Sin publicar · después de v0.1.0
+
+Los identificadores corresponden al historial original de la rama main. Las fases son hitos de trabajo y pueden consultarse con `git show --stat <identificador>`. La numeración sigue el plan de trabajo. La preparación 0.2 se realizó después de 2.2.1.
+
+| Fase | Cambio | Commit |
+|---|---|---|
+| 0.1 | [Respaldo e identidad SSH](docs/FASE_01.md) | `7bbf381` |
+| 1.0 | [Diagnóstico de enlaces pendientes](docs/DIAGNOSTICOS.md) | Solo lectura |
+| 1.1 | Normalización de enlaces y extracción de metadatos | `fe4d525` |
+| 1.2 | [Simulación de 14 temas](docs/FASE_12.md) | `9781d31` |
+| 1.3 | Vista previa, selección y reversión de recomendaciones | `dc4d1f6` |
+| 1.4 | Preferencias por creador para enlaces futuros | `b0d59a0` |
+| 1.5 | [Evaluación de precisión y cobertura](docs/FASE_15.md) | `269e96f` |
+| 2.0 | [Auditoría de privacidad y seguridad](docs/DIAGNOSTICOS.md) | Solo lectura |
+| 2.1 | Arranque local y filtros de WhatsApp | `d31cd43` |
+| 2.2 | [Laboratorio de sesiones con DPAPI](docs/FASE_22.md) | `f59fade` |
+| 2.2.1 | [Prueba de 30.000 registros sintéticos](docs/FASE_221.md) | `eb7c9ef` |
+| 0.2 | [Preparación local para GitHub](docs/FASE_02.md) | `18b415b` y esta actualización documental |
+
 ## 0.1.0 · 14 de diciembre de 2026 · Prototipo privado
+
+El commit `2b9342f` conserva el prototipo. La etiqueta v0.1.0 apunta a `22a8109`, que documenta la fase 0.
 
 Primera captura en Git de la biblioteca local, importación de texto y TXT, clasificación por reglas, conexión opcional a WhatsApp, planificación diaria, notas, seguimiento semanal y demostración en memoria.
 

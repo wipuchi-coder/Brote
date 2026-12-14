@@ -1,5 +1,7 @@
 # Hoja de ruta
 
+**Estado actual** · [Preparación local para GitHub](docs/FASE_02.md). La fase 2.2.2 está en pausa. La creación de un remoto privado y la apertura pública son decisiones separadas pendientes de autorización.
+
 | Fase | Entrega | Criterio de cierre |
 |---|---|---|
 | 0 · Trazabilidad | Historial local y documentación | Verificar las 15 huellas, la etiqueta y las pruebas |
