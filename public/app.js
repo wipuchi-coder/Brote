@@ -279,8 +279,9 @@ function settings() {
 }
 $('#settings').onclick=settings
 $('#connect').onclick=()=>{
-  modal('Conectar WhatsApp',`<p>Brote solo guardará los enlaces que envíes al <b>chat contigo mismo</b>. Para añadir el historial que falte, importa el archivo .txt.</p>
-    <p>Baileys es un cliente no oficial. Usarlo puede implicar restricciones de cuenta. El dispositivo vinculado recibe datos de otros chats antes del filtro. Brote no envía mensajes. Guarda la sesión en este PC y se reconecta al iniciarse.</p>
+  modal('Conectar WhatsApp',`<p><b>Brote local</b> inicia sin conexión a WhatsApp. Puedes pegar enlaces o importar un TXT sin credenciales.</p>
+    <p><b>Brote conectado</b> intenta captar enlaces nuevos del chat contigo mismo. Para recuperar los que falten, usa el TXT. Activa la conexión en cada inicio.</p>
+    <p>Baileys es un cliente no oficial. Usarlo puede implicar restricciones de cuenta. El dispositivo vinculado puede recibir datos de otros chats y guardar claves e identificadores en este PC. Puede reconectarse mientras el programa siga abierto.</p>
     <p>Para vincularlo, abre WhatsApp en el teléfono, entra en <b>Dispositivos vinculados</b> y elige <b>Vincular un dispositivo</b>. Escanea el QR aquí y mantenlo en privado.</p>
     <img hidden id="qr" alt="Código de vinculación"><b id="connection"></b><button id="pair" class="primary" disabled>Consultando estado…</button>
     <p>Pausar detiene la lectura. Para revocar el acceso, desvincula el dispositivo desde el teléfono.</p>`)

@@ -10,3 +10,9 @@
 | 5 · Presentación pública | Repositorio y demostración | Aprobar licencia, atribuciones, privacidad y publicación |
 
 Las fases posteriores son propuestas. No hay fechas de lanzamiento comprometidas.
+
+## Fase 2 · desarrollo privado
+
+- 2.0 · Auditoría cerrada.
+- 2.1 · SEC-01 implementado con pruebas aisladas. Brote local arranca sin credenciales de WhatsApp. Brote conectado es opcional y filtra recepción en directo. Queda pendiente verificar la entrega en un entorno autorizado.
+- 2.2 · Probar protección y retirada de sesiones ficticias según [el contrato de privacidad](docs/PRIVACIDAD.md). Exigir recuperación ante fallos y separación de la biblioteca antes de considerar migraciones.

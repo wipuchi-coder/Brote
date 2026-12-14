@@ -11,3 +11,18 @@ Baileys es un cliente no oficial. Un dispositivo vinculado puede recibir informa
 El panel local carece de autenticación adicional. Los archivos se guardan sin cifrado propio. Usa un perfil de Windows de confianza. Abrir un reel comunica tu visita a Instagram. El navegador puede guardar historial.
 
 Nunca compartas la carpeta de datos, exportaciones de chats, códigos QR ni capturas con enlaces personales. Para informar de fallos utiliza datos inventados. Antes de una beta hay que revisar la eliminación de datos, copias de seguridad y acceso desde el mismo equipo.
+
+## Modalidades y retención
+
+**Brote local** es el inicio predeterminado. Pegar enlaces o importar un TXT no requiere credenciales de WhatsApp. Si ya existía una sesión, sus archivos permanecen intactos al iniciar en local.
+
+**Brote conectado** requiere activación en cada arranque y puede reutilizar la sesión. El vínculo abarca la cuenta. WhatsApp puede entregar tráfico de otras conversaciones al equipo. Brote limita el procesamiento y descarta el historial. Puede omitir mensajes durante la vinculación o desconexión. Recupera esos enlaces mediante TXT.
+
+El protocolo requiere identidad y claves para mantener la sesión. Baileys también puede conservar asociaciones de identificadores y registros message-secret vinculados a chat, remitente y mensaje para funciones como reacciones cifradas. No equivalen al texto del chat. Según Auth.d.ts carecen de caducidad general por antigüedad. Algunos registros efímeros expiran al consultarse. Esta fase no limpia archivos existentes ni garantiza una reducción concreta de disco.
+
+### Contrato propuesto para 2.2 · pendiente de implementación
+
+- Separar la biblioteca del directorio de cada vínculo. Excluir sesiones, archivos auxiliares y QR de exportaciones, respaldos de biblioteca y registros. Mantener QR solo en memoria durante la vinculación.
+- Conservar la biblioteca hasta que el usuario decida retirarla. Mantener la sesión protegida mientras quiera reutilizarla. Pausar conserva la sesión. Ofrecer revisión de sesiones inactivas sin borrado automático.
+- Inventariar por tipo, cantidad y tamaño sin mostrar nombres, contenido ni identificadores. Probar un almacén protegido con datos sintéticos y validar recuperación tras fallos antes de cualquier migración.
+- Para retirar un vínculo, detener reconexiones y esperar escrituras, confirmar revocación desde el teléfono y pedir autorización específica para retirar la carpeta completa seleccionada con sus auxiliares. Validar ruta, rechazar enlaces del sistema y verificar el resultado. Ante dudas o fallos, detenerse e informar. Nunca purgar claves individuales por edad o extensión. Tratar copias anteriores por separado y preservar SQLite y respaldos.

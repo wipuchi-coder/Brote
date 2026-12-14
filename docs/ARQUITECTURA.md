@@ -7,7 +7,7 @@ El lanzador de Windows ejecuta Node.js 24. El servidor HTTP escucha en 127.0.0.1
 | public/index.html, style.css y brote.svg | Presentación e ilustración local |
 | public/app.js | Biblioteca, formularios, notas, progreso y avisos del navegador |
 | public/rules.js | Separación de mensajes, normalización de enlaces y clasificación |
-| lib/whatsapp.js | Sesión de Baileys, filtro de mensajes propios, historial y recepción en directo |
+| lib/whatsapp.js | Sesión de Baileys, filtro de identidad y recepción en directo |
 | lib/store.js | Persistencia, eliminación de duplicados y rotación diaria |
 | server.js | Rutas HTTP, demostración aislada y temporizador |
 | test/brote.test.js | Pruebas con datos sintéticos y conector simulado |
@@ -23,3 +23,12 @@ El programa revisa la fecha local al abrir el panel y cada 30 segundos. Conserva
 ## Dependencias directas
 
 El archivo package-lock.json fija las versiones. Baileys 7.2.2 gestiona la conexión opcional y qrcode 1.5.4 genera localmente la imagen de vinculación. El paquete node:sqlite forma parte de Node.js.
+
+## SEC-01 · límites del conector
+
+**Brote local** inicia con TXT y pegado manual. Construir Connector no abre la sesión. El servidor ignora el antiguo ajuste resume. Solo la acción start de /whatsapp activa **Brote conectado**. Puede reintentar durante esa ejecución hasta la pausa. Cerrar la pestaña deja activo el servidor.
+
+1. El socket compara el JID (identificador de WhatsApp) con el teléfono o LID propio normalizado. Sin identidad reconocida, descarta. El filtro solo recibe un JID y puede perder mensajes si aún falta el LID.
+2. Brote escucha connection.update, creds.update y messages.upsert. Solo examina lotes notify sin requestId. Descarta append e historial, incluso si contienen enlaces personales.
+3. Antes de leer contenido o fecha exige fromMe estrictamente verdadero y destino personal. Una dirección alternativa puede confirmar la identidad si llega al evento y no contradice otra conocida. Grupos, estados, canales y terceros quedan fuera.
+4. Solo los enlaces extraídos y su contexto pasan a Library.import. La autenticación de Baileys puede persistir información antes de este filtro.

@@ -44,3 +44,7 @@ Se validaron la persistencia, la edición, la retirada, la protección de duplic
 Se recuperó el lote original de 26 sugerencias en modo de solo lectura. La evaluación separa la cobertura actual, la precisión por categoría y el avance. Las valoraciones se conservan en settings. Los lotes se archivan al sustituirse o deshacerse. No se reescriben categorías al evaluar. La selección de un lote puede sesgar la precisión. Véase FASE_15.md.
 
 Validación con 32 pruebas y navegador en memoria. Un acierto y un error dieron 50 % incluso al añadir una duda. Se comprobó la retirada de la valoración y la persistencia al reabrir.
+
+## Fase 2.1 · SEC-01
+
+Inicio local, conexión voluntaria, rechazo temprano e historial desactivado. Riesgo de pérdida de avisos cuando falta identidad o llega un lote histórico. Recuperación por TXT. Validación con npm.cmd test en copia temporal, 34 pruebas superadas. Sin acceso a sesiones reales. El contrato de 2.2 queda en PRIVACIDAD.md.

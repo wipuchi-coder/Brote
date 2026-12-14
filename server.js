@@ -106,7 +106,6 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   server.listen(port,'127.0.0.1',()=>{
     console.log('Brote disponible en '+address+'  |  Mantén esta ventana abierta. Para salir, pulsa Ctrl+C.')
     library.schedule()
-    if(library.get('resume',false)) wa.start()
     open()
   })
 }

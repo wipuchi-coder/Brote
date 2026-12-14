@@ -101,25 +101,63 @@ test('aislamiento del chat propio incluso con datos incompletos',()=>{
   assert.equal(own[0].title,'Aprende Python Listas')
   assert.equal(collect(batch,undefined).length,0)
 })
-function mock() {
+function mock(identity={me}) {
+  let options
   const db=new Library(),ev=new EventEmitter()
   const connector=new Connector(db,'.verificacion',{
-    auth:async()=>({state:{creds:{me}},saveCreds:async()=>{}}),
-    connect:()=>({ev,end:async()=>{}})
+    auth:async()=>({state:{creds:identity},saveCreds:async()=>{}}),
+    connect:config=>{options=config; return {ev,end:async()=>{}}}
   })
-  return {db,ev,connector}
+  return {db,ev,connector,config:()=>options}
 }
-test('eventos de historial, llegada en directo, pausa y reconexión configurada',async()=>{
+test('inicio local y configuración mínima de Baileys',async()=>{
+  const creds={}
+  const {connector,ev,config}=mock(creds)
+  assert.equal(config(),undefined)
+  await connector.start()
+  const socket=config()
+  for(const key of ['syncFullHistory','autoImportGroupHistory','fireInitQueries','emitOwnEvents',
+    'markOnlineOnConnect','enableRecentMessageCache','generateHighQualityLinkPreview'])
+    assert.equal(socket[key],false,key)
+  assert.equal(socket.shouldSyncHistoryMessage({}),false)
+  assert.equal(await socket.getMessage({}),undefined)
+  assert.deepEqual(ev.eventNames().sort(),['connection.update','creds.update','messages.upsert'])
+  assert.equal(socket.shouldIgnoreJid(me.id),true)
+  creds.me=me
+  for(const jid of [me.id,me.lid,'100@s.whatsapp.net','999@lid','100@c.us'])
+    assert.equal(socket.shouldIgnoreJid(jid),false,jid)
+  for(const jid of ['101@s.whatsapp.net','998@lid','100@g.us','status@broadcast','100@newsletter',undefined])
+    assert.equal(socket.shouldIgnoreJid(jid),true,jid)
+  connector.stop()
+})
+
+test('descarta antes de leer contenido, incluso con destino alternativo contradictorio',async()=>{
+  const {connector,ev,db}=mock()
+  await connector.start()
+  let reads=0
+  const rejected=[...batch.slice(2),null,{},msg('100@s.whatsapp.net',1),
+    {key:{fromMe:true,remoteJid:'998@lid',remoteJidAlt:'100@s.whatsapp.net'}},
+    {key:{fromMe:true,remoteJid:'100@s.whatsapp.net',remoteJidAlt:'101@s.whatsapp.net'}}]
+  const messages=rejected.map(entry=>({key:entry?.key,get message(){reads++;return {conversation:first}}}))
+  ev.emit('messages.upsert',{type:'notify',messages:[...messages,batch[0]]})
+  assert.equal(reads,0)
+  assert.equal(db.state().reels.length,1)
+  connector.stop()
+})
+
+test('solo avisos nuevos durante la conexión activa',async()=>{
   const {db,ev,connector}=mock()
   await connector.start()
   ev.emit('connection.update',{connection:'open'})
-  assert.equal(db.get('resume'),true)
   ev.emit('messaging-history.set',{messages:batch})
+  ev.emit('messages.upsert',{messages:batch,type:'append'})
+  ev.emit('messages.upsert',{messages:batch,type:'notify',requestId:'retry'})
   ev.emit('messages.upsert',{messages:batch})
+  assert.equal(db.state().reels.length,0)
+  ev.emit('messages.upsert',{messages:batch,type:'notify'})
   assert.equal(db.state().reels.length,2)
   connector.stop()
-  ev.emit('messages.upsert',{messages:[msg('999@lid',true,'instagram.com/reel/test3')]})
-  assert.equal(db.get('resume'),false)
+  ev.emit('messages.upsert',{type:'notify',messages:[msg('999@lid',true,'instagram.com/reel/test3')]})
   assert.equal(db.state().reels.length,2)
 })
 test('una nota manual se puede editar aunque su regla ya no exista',()=>{
@@ -132,7 +170,7 @@ test('una nota manual se puede editar aunque su regla ya no exista',()=>{
 })
 test('el chat propio también funciona con identificador alternativo y pie de imagen',()=>{
   const message={key:{remoteJid:'998@lid',remoteJidAlt:'100@s.whatsapp.net',fromMe:true},message:{imageMessage:{caption:first+' #python'}}}
-  assert.equal(collect([message],me)[0].title,'#python')
+  assert.equal(collect([message],{id:me.id})[0].title,'#python')
   message.key.remoteJid='123@g.us'
   assert.equal(collect([message],me).length,0)
   assert.equal(collect([msg('123@g.us'),msg('998@lid')],me).length,0)

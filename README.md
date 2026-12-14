@@ -47,14 +47,16 @@ En **Biblioteca → Metadatos** puedes consultar el posible creador, la cuenta d
 
 El archivo se procesa en el navegador. La importación manual incluye enlaces de **todos los remitentes** del TXT seleccionado. Revisa que sea el chat correcto. Brote admite hasta 32 MB de texto, 30.000 enlaces por lote y 12 MB de datos extraídos por solicitud. Divide archivos más grandes. Las variantes de un mismo código se combinan. Los enlaces de tipo /share/reel/ tienen su propio identificador y podrían duplicar un enlace directo.
 
-## Captura automática opcional
+## Brote conectado · captura opcional
+
+Cada arranque usa **Brote local** con TXT y pegado manual, sin abrir credenciales. Activa la conexión en cada ejecución si quieres usarla. Puede reutilizar una sesión guardada.
 
 1. Lee el aviso en **Conectar WhatsApp** y pulsa **Iniciar conexión** si aceptas usar un cliente no oficial.
 2. En el móvil, abre **WhatsApp → Dispositivos vinculados → Vincular un dispositivo** y escanea el QR del panel. Mantén el QR privado.
 3. Cuando diga **Conectado**, envíate un enlace real en el **chat contigo mismo**. Prueba con una etiqueta como `#inglés` en el mismo mensaje. El panel visible comprueba los cambios cada 15 segundos. Si el plan ya está lleno, revisa **Biblioteca**.
 4. Para detener la lectura usa **WhatsApp → Pausar conexión** en Brote. Para revocar el acceso, desvincula el dispositivo en el móvil. Cerrar el navegador no detiene el programa. Puedes cerrarlo con Ctrl+C en la consola.
 
-[Baileys](https://github.com/WhiskeySockets/Baileys#disclaimer) es una integración extraoficial. Puede perder compatibilidad o implicar restricciones de cuenta. Un dispositivo vinculado recibe datos de la cuenta, incluidos mensajes de otras conversaciones. El filtro se aplica en el PC antes de añadir enlaces a la biblioteca. El conector exige mensajes propios con destino al chat personal. No envía mensajes de estudio ni responde a terceros. [La sincronización inicial](https://baileys.wiki/advanced/history-sync) puede ser parcial. El programa no solicita el historial completo. No lee la sección Guardados de Instagram.
+[Baileys](https://github.com/WhiskeySockets/Baileys#disclaimer) es una integración extraoficial. Puede perder compatibilidad o implicar restricciones de cuenta. Un dispositivo vinculado recibe datos de la cuenta, incluidos mensajes de otras conversaciones. El filtro se aplica en el PC antes de añadir enlaces a la biblioteca. El conector exige mensajes propios con destino al chat personal. No envía mensajes de estudio ni responde a terceros. Brote descarta el historial. Usa el TXT para recuperar mensajes anteriores o perdidos durante desconexiones. No lee la sección Guardados de Instagram.
 
 ## Cómo se organiza el día
 

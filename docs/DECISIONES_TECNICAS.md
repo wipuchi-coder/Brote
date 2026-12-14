@@ -11,6 +11,21 @@
 
 Las decisiones de implementación son propuestas de Codex plasmadas en el prototipo. El registro de aportes distingue los requisitos expresos del creador.
 
+## SEC-01 · Baileys 7.2.2
+
+Brote local es la opción inicial. Brote conectado prioriza minimizar datos sobre recuperar automáticamente enlaces omitidos. Los tipos instalados en lib/Types del paquete sustentan estas decisiones.
+
+| Contrato | Configuración y efecto buscado |
+|---|---|
+| Socket.d.ts | syncFullHistory, autoImportGroupHistory y fireInitQueries en false. shouldSyncHistoryMessage siempre devuelve false. Evitar la solicitud completa, la importación grupal, las consultas iniciales automáticas y el procesamiento de historial. |
+| Socket.d.ts | shouldIgnoreJid rechaza destinos desconocidos antes del descifrado según el contrato. La cuenta sigue vinculada de forma general. |
+| Socket.d.ts | emitOwnEvents en false afecta acciones del propio socket. Los envíos del teléfono se identifican aparte. markOnlineOnConnect y generateHighQualityLinkPreview en false. |
+| Socket.d.ts | enableRecentMessageCache en false desactiva la caché de enviados para reintentos. getMessage devuelve undefined. Sin almacenes propios de chats, contactos, medios o grupos. userDevicesCache, msgRetryCounterCache, callOfferCache y placeholderResendCache son adaptadores opcionales. Omitirlos no garantiza que desaparezcan las cachés internas. |
+| Events.d.ts y Message.d.ts | notify indica recepción reciente. append agrega al historial. Sin suscripción a messaging-history.set. |
+| Auth.d.ts | AuthenticationState combina creds y keys. SignalKeyStore admite message-secret. No hay interruptor documentado aquí para excluir su persistencia. Se conserva useMultiFileAuthState sin interceptar escrituras criptográficas. |
+
+Los dobles prueban las opciones entregadas y el filtro de Brote. No miden tráfico, tamaño de sesión ni compatibilidad real de la vinculación o entrega con estos ajustes.
+
 ## Plantilla para futuras decisiones
 
 Registrar fecha, responsable, problema observado, alternativas consideradas, decisión, resultado medido y referencia al commit. Indicar qué parte se hizo con asistencia de IA.
