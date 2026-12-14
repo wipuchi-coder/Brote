@@ -72,3 +72,7 @@ Validación local completada con 42 pruebas. Se conservaron todos los cambios co
 Ensayar credenciales inventadas y las 11 familias de SignalDataTypeMap con Baileys 7.2.2. Mantener el formato de 2.2.2 separado. Probar concurrencia, aislamiento, escrituras sostenidas y restauración en frío con huella externa. El supervisor es de confianza y no se pretende resolver la pérdida de esa referencia. Validar en Windows local y Actions, sin sockets ni migraciones.
 
 Pasaron 46 pruebas locales y la repetición extendida tras corregir un bloqueo al iniciar escrituras. Se observaron picos de 169 MiB por proceso. [Evidencia y limitaciones](FASE_223.md).
+
+## Fase 2.2.4 · incidencia #5
+
+Medir memoria de Node, latencia y estabilidad en dos grupos de escritores con y sin Baileys. Alternar actividad y reposo, comparar los cortes de 10 y 30 minutos y verificar las filas al terminar. Guardar solo métricas agregadas. Proponer custodia de la huella externa. Revisar el diff y ejecutar pruebas en Windows antes de integrar. Sin acceso a cuentas de WhatsApp ni datos reales.
