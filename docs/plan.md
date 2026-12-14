@@ -66,3 +66,7 @@ Se pausó 2.2.2 para conservar el historial, revisar privacidad, actualizar docu
 Con el repositorio privado y las pruebas de Windows ya verificadas en 0.3, comparar escrituras individuales y por lote sobre 30.000 y 100.000 entradas ficticias. Usar SQLite en un proceso de laboratorio, cifrar por registro y envolver la clave mediante DPAPI. Verificar reapertura, integridad, interrupción y limpieza. Documentar memoria, latencia, tamaño y riesgos de recuperación. Revisar el diff y exigir pruebas correctas del PR antes de integrar. Sin cambios al servidor, sesiones ni bibliotecas personales.
 
 Validación local completada con 42 pruebas. Se conservaron todos los cambios confirmados tras la interrupción. El coste de lectura completa y el tamaño aumentaron. [Mediciones y límites](FASE_222.md).
+
+## Fase 2.2.3 · incidencia #3
+
+Ensayar credenciales inventadas y las 11 familias de SignalDataTypeMap con Baileys 7.2.2. Mantener el formato de 2.2.2 separado. Probar concurrencia, aislamiento, escrituras sostenidas y restauración en frío con huella externa. El supervisor es de confianza y no se pretende resolver la pérdida de esa referencia. Validar en Windows local y Actions, sin sockets ni migraciones.
