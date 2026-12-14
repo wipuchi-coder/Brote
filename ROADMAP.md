@@ -1,6 +1,6 @@
 # Hoja de ruta
 
-**Estado actual** · [Preparación local para GitHub](docs/FASE_02.md). La fase 2.2.2 está en pausa. La creación de un remoto privado y la apertura pública son decisiones separadas pendientes de autorización.
+**Estado actual** · Repositorio privado en GitHub desde la fase 0.3. La apertura pública sigue pendiente de autorización.
 
 | Fase | Entrega | Criterio de cierre |
 |---|---|---|
@@ -19,3 +19,4 @@ Las fases posteriores son propuestas. No hay fechas de lanzamiento comprometidas
 - 2.1 · SEC-01 implementado con pruebas aisladas. Brote local arranca sin credenciales de WhatsApp. Brote conectado es opcional y filtra recepción en directo. Queda pendiente verificar la entrega en un entorno autorizado.
 - 2.2 · [Laboratorio DPAPI](docs/FASE_22.md) implementado y probado con sesiones ficticias. Integración y migración reales pendientes de autorización.
 - 2.2.1 · [Ensayo de 30.000 registros](docs/FASE_221.md) entre procesos supervisados. Antes de integrar, comparar almacenamiento incremental y validar un reinicio sin supervisor.
+- 2.2.2 · [Almacenamiento incremental](docs/FASE_222.md) con 30.000 y 100.000 entradas ficticias. El conector real permanece sin cambios.

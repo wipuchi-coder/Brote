@@ -17,7 +17,9 @@ Los identificadores corresponden al historial original de la rama main. Las fase
 | 2.1 | Arranque local y filtros de WhatsApp | `d31cd43` |
 | 2.2 | [Laboratorio de sesiones con DPAPI](docs/FASE_22.md) | `f59fade` |
 | 2.2.1 | [Prueba de 30.000 registros sintéticos](docs/FASE_221.md) | `eb7c9ef` |
-| 0.2 | [Preparación local para GitHub](docs/FASE_02.md) | `18b415b` y esta actualización documental |
+| 0.2 | [Preparación local para GitHub](docs/FASE_02.md) | `18b415b`, `5482e8f` |
+| 0.3 | Transferencia privada de los 13 commits y verificación de firmas y Actions | Sin reescribir el historial |
+| 2.2.2 | [SQLite incremental, cifrado y recuperación](docs/FASE_222.md) | `83abf4d`, `00ee81a` |
 
 ## 0.1.0 · 14 de diciembre de 2026 · Prototipo privado
 
