@@ -1,5 +1,17 @@
 # Brote · tus reels en un plan de estudio
 
+**Prototipo privado 0.1.0 · Proyecto de Holger Andrés Meneses Jaramillo (wipuchi-coder)**
+Desarrollado con asistencia de OpenAI Codex. Funciona sin modelos de IA durante el uso.
+
+Puedes empezar sin conectar WhatsApp. El conector opcional usa Baileys, un cliente no oficial. Mantén en privado el QR y la carpeta `%LOCALAPPDATA%\BroteLocal`.
+
+## Documentación del proyecto
+
+- [Origen](docs/ORIGEN_DEL_PROYECTO.md) · [Autoría](docs/AUTORIA.md) · [Uso de IA](AI_DISCLOSURE.md) · [Preparación para la DNDA](docs/REGISTRO_DNDA.md)
+- [Fase 0 y verificación](docs/FASE_0.md) · [Historial](CHANGELOG.md) · [Hoja de ruta](ROADMAP.md)
+- [Arquitectura](docs/ARQUITECTURA.md) · [Decisiones](docs/DECISIONES_TECNICAS.md) · [Plan original](docs/plan.md)
+- [Privacidad](docs/PRIVACIDAD.md) · [Seguridad](SECURITY.md) · [Colaboración](CONTRIBUTING.md) · [Licencia pendiente](LICENSE)
+
 ## Empieza en Windows
 
 1. Haz doble clic en **Iniciar Brote.cmd**. Si el navegador no se abre, entra en [Brote](http://127.0.0.1:3781/). Mantén la ventana de la consola abierta durante el uso.

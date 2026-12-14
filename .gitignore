@@ -5,3 +5,10 @@ node_modules/
 .env*
 auth/
 *.log
+BroteLocal/
+session-*/
+*.txt
+!docs/BASE-SHA256.txt
+*.zip
+*.pem
+*.key

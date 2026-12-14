@@ -1,0 +1,25 @@
+# Arquitectura de Brote 0.1.0
+
+El lanzador de Windows ejecuta Node.js 24. El servidor HTTP escucha en 127.0.0.1, puerto 3781. El modo de pruebas usa 3782 y almacenamiento en memoria.
+
+| Componente | Responsabilidad |
+|---|---|
+| public/index.html, style.css y brote.svg | Presentación e ilustración local |
+| public/app.js | Biblioteca, formularios, notas, progreso y avisos del navegador |
+| public/rules.js | Separación de mensajes, normalización de enlaces y clasificación |
+| lib/whatsapp.js | Sesión de Baileys, filtro de mensajes propios, historial y recepción en directo |
+| lib/store.js | Persistencia, eliminación de duplicados y rotación diaria |
+| server.js | Rutas HTTP, demostración aislada y temporizador |
+| test/brote.test.js | Pruebas con datos sintéticos y conector simulado |
+
+## Recorrido de un enlace
+
+El navegador procesa un TXT o texto pegado y manda al servidor local enlaces con contexto. La vía alternativa recibe eventos de WhatsApp y comprueba remitente y destino antes de extraer enlaces. Ambas rutas convergen en Library.import.
+
+SQLite guarda preferencias en settings, contenido y notas en reels, y asignaciones por fecha en tasks. El código de publicación identifica duplicados. Los enlaces compartidos con identificadores diferentes pueden quedar separados.
+
+El programa revisa la fecha local al abrir el panel y cada 30 segundos. Conserva las tareas asignadas, alterna categorías al llenar huecos y excluye las completadas de planes posteriores. La pestaña comprueba cambios cada 15 segundos cuando está activa o necesita gestionar avisos.
+
+## Dependencias directas
+
+El archivo package-lock.json fija las versiones. Baileys 7.2.2 gestiona la conexión opcional y qrcode 1.5.4 genera localmente la imagen de vinculación. El paquete node:sqlite forma parte de Node.js.

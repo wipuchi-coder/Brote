@@ -1,0 +1,18 @@
+name: Experiencia de estudio
+description: Comparte cómo te fue con Brote sin incluir datos personales.
+body:
+  - type: markdown
+    attributes:
+      value: No adjuntes chats, enlaces personales, capturas ni códigos QR.
+  - type: textarea
+    id: importar
+    attributes:
+      label: ¿Lograste importar el TXT o usaste la demostración?
+  - type: input
+    id: pendientes
+    attributes:
+      label: ¿Cuántos enlaces quedaron por clasificar del total?
+  - type: textarea
+    id: tareas
+    attributes:
+      label: ¿Qué te ayudó o te impidió completar las tareas del día?

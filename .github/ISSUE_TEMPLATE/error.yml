@@ -1,0 +1,20 @@
+name: Error de funcionamiento
+description: Describe un fallo reproducible con datos ficticios.
+body:
+  - type: markdown
+    attributes:
+      value: Para fallos de seguridad consulta SECURITY.md. No publiques chats, datos de sesión ni códigos QR.
+  - type: input
+    id: entorno
+    attributes:
+      label: Versión de Brote, sistema operativo y navegador
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos con datos ficticios
+    validations:
+      required: true
+  - type: textarea
+    id: resultado
+    attributes:
+      label: ¿Qué esperabas y qué ocurrió?
