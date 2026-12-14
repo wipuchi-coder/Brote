@@ -46,18 +46,27 @@ export function parseExport(text) {
   return blocks.flatMap(s=>extract(s))
 }
 
+export function metadata(text, handle='') {
+  const creator=clean(text).match(/^(.{1,80}?)\s+(?:en|on)\s+Instagram\b/iu)?.[1]?.trim() || ''
+  const tags=[...text.normalize('NFC').matchAll(/#([\p{L}\p{M}\d_]{1,64})(?![\p{L}\p{M}\d_])/gu)]
+    .map(m=>m[1].toLowerCase())
+  return {creator,handle,tags:[...new Set(tags)].slice(0,30)}
+}
+
 export function extract(text, preview='') {
   const reels = []
-  const stripped = clean(text).replace(/(?:^|[\s(<\[¿¡"'«])((?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/(?:[\w.]+\/)?(?:reels?|p|tv|share\/(?:reel|p))\/[a-zA-Z0-9_-]{3,80}\/?(?=[\s,;.!?&#)>\]"'»]|$)(?:[?#][^\s]*)?)/gi, (_,raw)=>{
+  const stripped = clean(text).replace(/(?:^|[\s(<\[¿¡"'«])((?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/+(?:[\w.]{1,30}\/+)?(?:reels?|p|tv)\/+(?:[a-zA-Z0-9_-]|%[a-f0-9]{2}){3,80}\/*(?=[\s,;.!?&#)>\]"'»]|$)(?:[?#][^\s]*)?)/gi, (_,raw)=>{
     const url = new URL(/^https?:/i.test(raw)?raw:'https://'+raw)
     const parts = url.pathname.split('/').filter(Boolean)
-    const id = parts.pop()
+    const id = parts.pop().replace(/%([a-f0-9]{2})/gi,(_,hex)=>String.fromCharCode(parseInt(hex,16)))
+    if(!/^[a-zA-Z0-9_-]{3,80}$/.test(id)) return ' '
     const kind = parts.pop().toLowerCase().replace(/^reels$/,'reel')
-    const share = parts.at(-1) === 'share'
+    const share = parts.at(-1)?.toLowerCase() === 'share'
+    const handle = share ? '' : parts.at(-1)?.toLowerCase() || ''
     const path = (share?'share/':'')+kind+'/'+id+'/'
-    reels.push({code:(share?'share:':'')+id,url:'https://www.instagram.com/'+path})
+    reels.push({handle,code:(share?'share:':'')+id,url:'https://www.instagram.com/'+path})
     return ' '
   })
-  const title = (stripped+' '+preview).replace(/https?:\/\/\S+/gi,' ').replace(/\s+/g,' ').replace(/^[,.;:!()\s-]+|[\s()]+$/g,'').trim().slice(0,240)
-  return reels.map(item=>({...item,title}))
+  const context = (stripped+' '+preview).replace(/https?:\/\/\S+/gi,' ').replace(/\s+/g,' ').replace(/^[,.;:!()\s-]+|[\s()]+$/g,'').trim()
+  return reels.map(({handle,...item})=>({...item,title:context.slice(0,240),meta:metadata(context,handle)}))
 }

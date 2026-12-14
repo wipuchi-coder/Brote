@@ -90,6 +90,11 @@ function reel(r,task) {
     <div class="body"><div class="meta"><span class="tag ${color(r.category)}">${esc(r.category)}</span>
       <small>${r.done?'Completado':task?'5 min aprox.':'Pendiente'}</small></div>
       <h3>${esc(titleOf(r))}</h3>
+      ${task?'':'<details><summary>Metadatos</summary><p>'+esc([
+        r.meta.handle?'Cuenta en el enlace · @'+r.meta.handle:'',
+        r.meta.creator?'Posible creador · '+r.meta.creator:'',
+        r.meta.tags.map(t=>'#'+t).join(' ')
+      ].filter(Boolean).join('\n') || 'Sin datos adicionales')+'</p></details>'}
       ${r.note?`<p>${esc(r.note)}</p>`:task&&!r.done?`<p>${Object.hasOwn(prompts,r.category)?prompts[r.category]:'Explica la idea principal con tus palabras y escribe un ejemplo.'}</p>`:''}
       <div class="actions">${demo?'<small>Ejemplo ficticio</small>':`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${icon('play')}Ver reel</a>`}
       <button data-edit="${r.id}">${icon('pencil')}${r.note?'Editar nota':'Notas y categoría'}</button></div>
@@ -193,7 +198,7 @@ function add() {
   modal('Añadir reels',`<form><p>Pega un enlace por línea. Puedes incluir una etiqueta o una descripción en la misma línea.</p>
     <textarea aria-label="Enlaces" id="links" rows="5" placeholder="https://www.instagram.com/reel/Ejemplo/ #inglés"></textarea>
     <label>O elige el chat exportado sin archivos multimedia<input id="file" type="file" accept=".txt,text/plain"></label>
-    <p>Usa el archivo .txt descomprimido. Se importan los enlaces de Instagram de todos los remitentes de ese archivo y hasta 240 caracteres de contexto por mensaje. Los duplicados se combinan.</p>
+    <p>Usa el archivo .txt descomprimido. Se importan los enlaces de Instagram de todos los remitentes de ese archivo y hasta 240 caracteres de contexto, la cuenta de la URL y hasta 30 etiquetas por mensaje. Los duplicados se combinan.</p>
     <button class="primary" type="submit">Importar a ${demo?'la demostración':'mi biblioteca'}</button></form>`)
   form(async()=>{
     const file=$('#file').files[0]

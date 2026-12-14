@@ -20,6 +20,8 @@ Puedes empezar sin conectar WhatsApp. El conector opcional usa Baileys, un clien
 4. En **Hoy**, abre el reel, prueba la actividad sugerida, escribe una idea en **Notas y categoría** y marca el círculo cuando termines. Puedes desmarcarlo el mismo día.
 5. Abre **Biblioteca** para buscar por título, nota o tema y filtrar los pendientes.
 
+En **Biblioteca → Metadatos** puedes consultar el posible creador, la cuenta de la ruta y las etiquetas disponibles. La importación normaliza el dominio, las barras, las rutas de reels y el código sin cambiar sus mayúsculas. Elimina parámetros y fragmentos. No sigue redirecciones. Reimportar puede completar metadatos o títulos vacíos sin cambiar categorías.
+
 El archivo se procesa en el navegador. La importación manual incluye enlaces de **todos los remitentes** del TXT seleccionado. Revisa que sea el chat correcto. Brote admite hasta 32 MB de texto, 30.000 enlaces por lote y 12 MB de datos extraídos por solicitud. Divide archivos más grandes. Las variantes de un mismo código se combinan. Los enlaces de tipo /share/reel/ tienen su propio identificador y podrían duplicar un enlace directo.
 
 ## Captura automática opcional

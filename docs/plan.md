@@ -10,6 +10,10 @@ Objetivo: organizar los reels de un chat personal en una rutina diaria local, si
 
 Riesgos: la sincronización puede ser parcial y el dispositivo vinculado tiene alcance de cuenta. El conector es extraoficial. Un enlace sin contexto no revela por sí mismo el tema del vídeo. Guardar los datos de uso fuera de OneDrive.
 
+## Fase 1.1 · 14 de diciembre de 2026
+
+Respaldo SQLite verificado antes de implementar. Normalización local de Instagram y extracción antes del recorte, sin consultas externas ni reclasificación de duplicados. Al iniciar se crea la tabla auxiliar reel_meta si falta. Las filas anteriores se interpretan al leer sin reescribirlas. El texto ya descartado no es recuperable sin reimportar. La coincidencia de nombre no prueba identidad. Validación con pruebas sintéticas y una copia de la biblioteca, sin iniciar el conector.
+
 ## Cierre del prototipo · 14 de diciembre de 2026
 
 Se implementaron los cinco pasos. El usuario confirmó que guarda enlaces en el chat consigo mismo. El conector excluye grupos y otros destinatarios. La importación de TXT es independiente. La meta inicial de tres reels es editable. El aviso del navegador requiere activación voluntaria.
