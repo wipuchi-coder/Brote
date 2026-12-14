@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Brote · Mi estudio</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/brote.svg">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg width="36" height="40" viewBox="0 0 36 40" aria-hidden="true"><path fill="#f8b940" d="M2 28a16 16 0 0132 0Z"/><path fill="#205943" d="M17 19Q0 21 1 5Q17 4 17 19M18 16Q17 0 35 1Q36 17 18 16"/><path stroke="#205943" stroke-width="3" d="M18 14v17M6 32h24M12 37h12"/></svg>Brote</div>
+  <nav><button id="today" class="active">Hoy</button><button id="library">Biblioteca</button></nav>
+  <button id="settings" class="icon" title="Ajustes" aria-label="Ajustes"></button>
+  <button id="add" class="primary">Añadir reels</button>
+</div></header>
+<div id="demoBar" hidden>Estás probando con ejemplos ficticios. <button id="exitDemo" class="link">Volver a mi biblioteca</button></div>
+<main class="wrap">
+  <div class="heading"><div><div id="date" class="eyebrow"></div><h1 id="title">Tu plan de hoy</h1></div>
+  <button id="connect" class="outline"></button></div>
+  <div id="content" class="grid"></div>
+</main>
+<dialog><div class="row"><h2 id="heading"></h2><button id="close" aria-label="Cerrar" class="icon">×</button></div><div id="dialogBody"></div><div id="error" role="alert"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

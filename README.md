@@ -1,0 +1,40 @@
+# Brote · tus reels en un plan de estudio
+
+## Empieza en Windows
+
+1. Haz doble clic en **Iniciar Brote.cmd**. Si el navegador no se abre, entra en [Brote](http://127.0.0.1:3781/). Mantén la ventana de la consola abierta durante el uso.
+2. Pulsa **Probar con ejemplos** para ensayar. La demostración usa enlaces ficticios, oculta el acceso a Instagram y se reinicia al cerrar el programa. Vuelve con **Volver a mi biblioteca** antes de añadir datos personales.
+3. Para cargar los enlaces antiguos, exporta **solo el chat contigo mismo** desde WhatsApp sin archivos multimedia. En Android, busca **⋮ → Más → Exportar chat** dentro de esa conversación. Si el resultado es un ZIP, extrae el TXT. En el panel elige **Añadir reels**, selecciona el TXT y pulsa **Importar a mi biblioteca**. También puedes pegar enlaces, uno por línea.
+4. En **Hoy**, abre el reel, prueba la actividad sugerida, escribe una idea en **Notas y categoría** y marca el círculo cuando termines. Puedes desmarcarlo el mismo día.
+5. Abre **Biblioteca** para buscar por título, nota o tema y filtrar los pendientes.
+
+El archivo se procesa en el navegador. La importación manual incluye enlaces de **todos los remitentes** del TXT seleccionado. Revisa que sea el chat correcto. Brote admite hasta 32 MB de texto, 30.000 enlaces por lote y 12 MB de datos extraídos por solicitud. Divide archivos más grandes. Las variantes de un mismo código se combinan. Los enlaces de tipo /share/reel/ tienen su propio identificador y podrían duplicar un enlace directo.
+
+## Captura automática opcional
+
+1. Lee el aviso en **Conectar WhatsApp** y pulsa **Iniciar conexión** si aceptas usar un cliente no oficial.
+2. En el móvil, abre **WhatsApp → Dispositivos vinculados → Vincular un dispositivo** y escanea el QR del panel. Mantén el QR privado.
+3. Cuando diga **Conectado**, envíate un enlace real en el **chat contigo mismo**. Prueba con una etiqueta como `#inglés` en el mismo mensaje. El panel visible comprueba los cambios cada 15 segundos. Si el plan ya está lleno, revisa **Biblioteca**.
+4. Para detener la lectura usa **WhatsApp → Pausar conexión** en Brote. Para revocar el acceso, desvincula el dispositivo en el móvil. Cerrar el navegador no detiene el programa. Puedes cerrarlo con Ctrl+C en la consola.
+
+[Baileys](https://github.com/WhiskeySockets/Baileys#disclaimer) es una integración extraoficial. Puede perder compatibilidad o implicar restricciones de cuenta. Un dispositivo vinculado recibe datos de la cuenta, incluidos mensajes de otras conversaciones. El filtro se aplica en el PC antes de añadir enlaces a la biblioteca. El conector exige mensajes propios con destino al chat personal. No envía mensajes de estudio ni responde a terceros. [La sincronización inicial](https://baileys.wiki/advanced/history-sync) puede ser parcial. El programa no solicita el historial completo. No lee la sección Guardados de Instagram.
+
+## Cómo se organiza el día
+
+- Brote usa la fecha local de Windows. Genera el plan al arrancar y lo comprueba cada 30 segundos. Con el PC apagado, el plan se calcula al volver a abrir el programa. Una sesión activa de WhatsApp se reanuda al arrancar, salvo que la hayas pausado.
+- La meta inicial es de tres reels. Los cinco minutos por tarea son una estimación para ver y practicar. Elige entre uno y diez en **Ajustes**. Aumentar la meta añade pendientes si los hay. Reducirla conserva las tareas ya seleccionadas.
+- Se alternan temas y se priorizan enlaces que aún no han aparecido. Los pendientes anteriores vuelven a participar en la selección. Los completados salen de la rotación.
+- En **Ajustes**, elige una hora para el aviso diario y permite las notificaciones si quieres recibirlo. Funciona mientras el programa y la pestaña estén abiertos, con pendientes. La suspensión del PC o de la pestaña puede retrasarlo. Borra la hora para desactivarlo.
+- Si quieres abrir Brote al iniciar sesión en Windows, puedes colocar un acceso directo de **Iniciar Brote.cmd** en la carpeta que se abre con Win+R y `shell:startup`. El prototipo no configura el inicio automático de Windows.
+
+## Clasificación sin IA
+
+Brote compara las palabras del mensaje, etiquetas y vista previa disponible con las reglas de **Ajustes**. Las etiquetas tienen prioridad. Puedes añadir una línea como `Música = guitarra, piano, acordes`. Al guardar, el programa recalcula las categorías automáticas. Las asignadas a mano se conservan.
+
+Un enlace sin texto puede aparecer como **Por clasificar**. También se incluirá en tu plan. Puedes titularlo y elegir su tema tras verlo. Para mejorar un enlace sin contexto, también puedes reenviártelo con una etiqueta. Brote no descarga ni analiza audio o vídeo y no consulta modelos de IA. El navegador accede a Instagram cuando eliges **Ver reel**.
+
+## Privacidad y pruebas
+
+La biblioteca SQLite y la sesión se almacenan en `%LOCALAPPDATA%\BroteLocal` en Windows, por separado del proyecto. El programa guarda enlaces, hasta 240 caracteres de texto por entrada, categorías, notas y progreso. No cifra esos archivos por separado. Protege tu sesión de Windows y no compartas esa carpeta. El panel solo escucha en la interfaz local. Está pensado para un equipo personal de confianza, sin autenticación adicional frente a otros usuarios o programas del mismo PC.
+
+Se probó en Node.js 24.19.0. Las dependencias ya están instaladas en este proyecto. Para reinstalar desde el archivo de bloqueo usa `npm.cmd ci --ignore-scripts`. Ejecuta `npm.cmd test` para validar con datos ficticios. El modo `node server.js --prueba` usa el puerto 3782, una base en memoria y la conexión a WhatsApp desactivada.

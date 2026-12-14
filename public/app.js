@@ -1,0 +1,277 @@
+import {parseExport,fold,pending,defaults} from './rules.js'
+
+const $=s=>document.querySelector(s)
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const icons={
+  plus:'M12 5v14M5 12h14', calendar:'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 15l3 3 5-5',
+  books:'M4 4h4v16H4zM11 4v16m3-15 4-1 3 15-4 1z',
+  settings:'M3 6h4m4 0h10M3 18h10m4 0h4M3 12h10m4 0h4M11 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0M17 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0M17 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+  chat:'M3 21l1.5-5a9 9 0 1 1 3.5 3.5L3 21ZM8 8c0 3 4 7 7 7l1-2-2-1-1 1-2-2 1-1-2-3Z',
+  check:'M5 12l5 5L20 7',play:'M7 4v16l12-8z',
+  pencil:'M5 15 17 3l4 4L9 19l-6 2zM14 6l4 4'
+}
+const icon=name=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`
+for(const [id,key] of Object.entries({today:'calendar',library:'books',settings:'settings',add:'plus'})) $('#'+id).insertAdjacentHTML('afterbegin',icon(key))
+let state, demo=false, library=false, filter='', search='', status='', limit=40, toastTimer, pairingTimer, revision=0
+const dialog=$('dialog')
+function notice(text) {
+  clearTimeout(toastTimer)
+  $('#toast').textContent=text
+  $('#toast').hidden=false
+  toastTimer=setTimeout(()=>$('#toast').hidden=true,4500)
+}
+function error(e) {
+  const msg=e.message==='Failed to fetch'?'No hay conexión con Brote. Vuelve a abrir el programa.':e.message
+  if(dialog.open) $('#error').textContent=msg
+  else notice(msg)
+}
+async function api(path,data={}) {
+  const response=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,demo})})
+  const result=await response.json()
+  if(!response.ok) throw new Error(result.error)
+  return result
+}
+function modal(title,body) {
+  $('#heading').textContent=title
+  $('#error').textContent=''
+  $('#dialogBody').innerHTML=body
+  dialog.showModal()
+}
+$('#close').onclick=()=>dialog.close()
+dialog.onclose=()=>{
+  clearInterval(pairingTimer)
+  $('#dialogBody').replaceChildren()
+  refresh()
+}
+function form(action) {
+  $('dialog form').onsubmit=async e=>{
+    e.preventDefault()
+    const button=e.currentTarget.querySelector('button[type=submit]')
+    button.disabled=true
+    try { await action();dialog.close() } catch(e) {error(e)} finally {button.disabled=false}
+  }
+}
+function page(view,topic='') {
+  library=view;filter=topic;search=status='';limit=40
+  render()
+}
+$('#today').onclick=()=>page(false)
+$('#library').onclick=()=>page(true)
+async function toggleDemo() {
+  // Solo cambiar el destino de las escrituras después de recibir la biblioteca correcta.
+  const target=!demo
+  const version=++revision
+  try {
+    const response=await fetch('/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({demo:target})})
+    if(!response.ok) throw Error('No se pudo abrir la biblioteca')
+    const next=await response.json()
+    if(version!==revision || dialog.open) return
+    demo=target;state=next;page(false)
+  } catch(e){error(e)}
+}
+$('#exitDemo').onclick=toggleDemo
+const shortDate=d=>new Date(d+'T12:00:00')
+const color=name=>'c'+(Object.keys(state.rules).indexOf(name)%5)
+const option=(value,label,selected)=>`<option value="${esc(value)}" ${selected===value?'selected':''}>${esc(label)}</option>`
+const titleOf=r=>r.title || 'Reel sin descripción · '+r.url.split('/').at(-2)
+const prompts={
+  'Programación':'Prueba el ejemplo y cambia una parte del código.',
+  'Idiomas':'Usa una expresión nueva en dos frases propias.',
+  'Finanzas':'Haz el cálculo con un ejemplo ficticio.',
+  'Diseño y creatividad':'Recrea la técnica con un ejemplo propio.',
+  'Cocina':'Anota los ingredientes y el paso más importante.',
+  'Bienestar':'Resume la idea y cómo encajaría en tu rutina.',
+  'Productividad':'Elige una acción que puedas probar hoy.',
+  'Por clasificar':'Mira el reel, ponle un título y elige su categoría.'
+}
+function reel(r,task) {
+  return `<article class="card task ${r.done?'done':''}">
+    ${task?`<button class="check" data-done="${r.id}" aria-label="${r.done?'Desmarcar':'Completar'} ${esc(titleOf(r))}" aria-pressed="${!!r.done}">${r.done?icon('check'):''}</button>`:''}
+    <div class="body"><div class="meta"><span class="tag ${color(r.category)}">${esc(r.category)}</span>
+      <small>${r.done?'Completado':task?'5 min aprox.':'Pendiente'}</small></div>
+      <h3>${esc(titleOf(r))}</h3>
+      ${r.note?`<p>${esc(r.note)}</p>`:task&&!r.done?`<p>${Object.hasOwn(prompts,r.category)?prompts[r.category]:'Explica la idea principal con tus palabras y escribe un ejemplo.'}</p>`:''}
+      <div class="actions">${demo?'<small>Ejemplo ficticio</small>':`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${icon('play')}Ver reel</a>`}
+      <button data-edit="${r.id}">${icon('pencil')}${r.note?'Editar nota':'Notas y categoría'}</button></div>
+    </div></article>`
+}
+function render() {
+  const {reels,week,day,tasks,goal}=state
+  const done=reels.filter(r=>r.done).length
+  const plan=tasks.map(id=>reels.find(r=>r.id===id))
+  const progress=plan.filter(r=>r.done).length
+  const counts=new Map()
+  for(const r of reels) counts.set(r.category,(counts.get(r.category)||0)+1)
+  $('#demoBar').hidden=!demo
+  $('#connect').hidden=demo
+  $('#connect').innerHTML=icon('chat')+(state.status==='Sin conectar'?'Conectar WhatsApp':'WhatsApp · '+esc(state.status))
+  $('#date').textContent=shortDate(day).toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})
+  $('#title').textContent=library?'Tu biblioteca':'Tu plan de hoy'
+  $('#today').classList.toggle('active',!library)
+  $('#library').classList.toggle('active',library)
+  const weekCard=`<div class="card"><h2>Últimos 7 días</h2>
+    <div class="week">${week.map(d=>`<div>${shortDate(d.date).toLocaleDateString('es-CO',{weekday:'short'}).slice(0,1).toUpperCase()}
+      <span class="${d.date===day?'current':''} ${d.count?'studied':''}" title="${d.date} · ${d.count} completados">${d.count}</span></div>`).join('')}</div>
+    <div class="row stat"><span>Reels completados</span><b>${week.reduce((n,d)=>n+d.count,0)}</b></div></div>`
+  const topics=`<div class="card topics"><h2>Temas guardados</h2>${[...counts].sort((a,b)=>b[1]-a[1]).map(([name,n])=>
+    `<button class="topic" data-topic="${esc(name)}"><i class="${color(name)}"></i>${esc(name)}<small>${n}</small></button>`).join('')}</div>`
+  const hint=`<div class="card hint"><h2>Una pista al guardar</h2><p>Escribe <b>#inglés</b> o <b>#python</b> junto al enlace. Brote usa tus palabras y la vista previa de WhatsApp para reconocer el tema.</p></div>`
+  let main=''
+  if(library && reels.length) {
+    main=`<div class="filters"><input id="search" aria-label="Buscar" placeholder="Buscar título, tema o nota" value="${esc(search)}">
+    <select aria-label="Tema" id="topic">${option('','Todos los temas',filter)}${[...counts.keys()].map(n=>option(n,n,filter)).join('')}</select>
+    <select aria-label="Estado" id="status">${option('','Todos',status)}${option('todo','Pendientes',status)}${option('done','Completados',status)}</select></div>
+    <small id="results"></small><div id="list"></div>`
+  } else if(plan.length) {
+    main=`<div class="card progress"><div class="row"><h2>${progress===plan.length?'¡Plan completado!':'Sesión de estudio'}</h2><b>${progress} de ${plan.length}</b></div>
+    <progress value="${progress}" max="${plan.length}"></progress>
+    <small>${progress===plan.length?'Mañana tendrás una nueva selección si quedan pendientes.':(plan.length-progress)*5+' min aprox. por completar · Mira, practica y toma notas'}</small></div>
+    ${plan.map(r=>reel(r,true)).join('')}`
+  } else {
+    main=`<div class="card empty"><img src="/brote.svg" alt=""><h2>${reels.length?'¡Estás al día!':'Empieza con un reel'}</h2>
+    <p>${reels.length?'Completaste toda tu biblioteca. Añade nuevos temas cuando quieras.':`Pega tus enlaces o importa tu chat de WhatsApp. Cada día tendrás hasta ${goal} ${goal===1?'reel':'reels'} para ver y poner en práctica.`}</p>
+    <div class="actions"><button class="primary" id="import">${icon('plus')}Importar enlaces</button>
+    ${demo?'':'<button class="outline" id="demo">Probar con ejemplos</button>'}</div></div>`
+  }
+  $('#content').innerHTML=`<section>${main}</section><aside>${weekCard}${counts.size?topics:
+    `<div class="card"><div class="row"><h2>Meta diaria</h2><button class="link" id="change">Ajustar</button></div><p>${goal} ${goal===1?'reel':'reels'} · ${goal*5} min aprox.</p></div>`}${hint}
+    ${reels.length?`<small>${reels.length} en la biblioteca · ${done} ${done===1?'completado':'completados'}</small>`:''}</aside>`
+  if($('#list')) {
+    $('#search').oninput=e=>{search=e.target.value;limit=40;list()}
+    $('#topic').onchange=e=>{filter=e.target.value;limit=40;list()}
+    $('#status').onchange=e=>{status=e.target.value;limit=40;list()}
+    list()
+  }
+}
+function list() {
+  const query=fold(search)
+  const rows=state.reels.filter(r=>(!filter||filter===r.category) && (!status||!!r.done===(status==='done'))
+    && (!query || fold([titleOf(r),r.category,r.note].join(' ')).includes(query)))
+  $('#results').textContent=rows.length+' resultados'
+  $('#list').innerHTML=rows.slice(0,limit).map(r=>reel(r,false)).join('')+(limit<rows.length?'<button id="more" class="outline">Ver más</button>':'')
+}
+async function refresh() {
+  const version=++revision
+  try {
+    const next=await api('state')
+    if(version!==revision) return
+    if(JSON.stringify(next)===JSON.stringify(state)) return
+    state=next
+    if(filter && !state.reels.some(r=>r.category===filter)) filter=''
+    render()
+  } catch(e){ error(e) }
+}
+$('#content').onclick=async e=>{
+  const btn=e.target.closest('button')
+  if(!btn) return
+  const {done,edit,topic}=btn.dataset
+  if(btn.id==='demo') toggleDemo()
+  if(btn.id==='import') add()
+  if(btn.id==='change') settings()
+  if(btn.id==='more'){limit+=40;list()}
+  if(topic) page(true,topic)
+  if(edit) editReel(state.reels.find(r=>r.id===Number(edit)))
+  if(done) {
+    const r=state.reels.find(r=>r.id===Number(done))
+    btn.disabled=true
+    try {
+      await api('edit',{id:r.id,done:!r.done})
+      await refresh()
+      if(!r.done) notice('¡Una idea más aprendida!')
+    } catch(e){btn.disabled=false;error(e)}
+  }
+}
+function editReel(r) {
+  const categories=new Set([...Object.keys(state.rules),pending,r.category])
+  modal('Notas y categoría',`<form><label>Título<input id="name" maxlength="240" value="${esc(r.title)}" placeholder="¿Qué enseña este reel?"></label>
+    <label>Categoría<select id="category">${option('','Automática · '+r.category,r.manual?r.category:'')}${[...categories].map(n=>option(n,n,r.manual?r.category:'')).join('')}</select></label>
+    <label>Mi aprendizaje<textarea rows="5" id="note" maxlength="3000" placeholder="¿Qué aprendí y cómo lo aplicaré?">${esc(r.note)}</textarea></label>
+    <button type="submit" class="primary">Guardar cambios</button></form>`)
+  form(async()=>{await api('edit',{id:r.id,title:$('#name').value,category:$('#category').value,note:$('#note').value});notice('Cambios guardados')})
+}
+function add() {
+  modal('Añadir reels',`<form><p>Pega un enlace por línea. Puedes incluir una etiqueta o una descripción en la misma línea.</p>
+    <textarea aria-label="Enlaces" id="links" rows="5" placeholder="https://www.instagram.com/reel/Ejemplo/ #inglés"></textarea>
+    <label>O elige el chat exportado sin archivos multimedia<input id="file" type="file" accept=".txt,text/plain"></label>
+    <p>Usa el archivo .txt descomprimido. Se importan los enlaces de Instagram de todos los remitentes de ese archivo y hasta 240 caracteres de contexto por mensaje. Los duplicados se combinan.</p>
+    <button class="primary" type="submit">Importar a ${demo?'la demostración':'mi biblioteca'}</button></form>`)
+  form(async()=>{
+    const file=$('#file').files[0]
+    if(file && (!/\.txt$/i.test(file.name) || file.size>32*1024*1024)) throw Error('Elige un archivo .txt de hasta 32 MB.')
+    const items=[...parseExport($('#links').value),...parseExport(file?await file.text():'')]
+    if(!items.length) throw Error('No encontré enlaces de Instagram. Revisa el texto o el archivo.')
+    const result=await api('import',{items})
+    filter=status=search=''
+    library=false
+    notice(`Nuevos: ${result.added} · Actualizados: ${result.improved} · Repetidos: ${result.repeated}`)
+    render()
+  })
+}
+$('#add').onclick=add
+function settings() {
+  const lines=rules=>Object.entries(rules).map(([name,keys])=>name+' = '+keys).join('\n')
+  modal('Ajustes de estudio',`<form><label>Reels al día<input type="number" min="1" max="10" required id="goal" value="${state.goal}"></label>
+  <p>Si reduces la meta, se conservarán las tareas ya asignadas hoy.</p>
+  ${demo?'':`<label>Recordatorio diario opcional<input type="time" id="reminder" value="${esc(localStorage.getItem('reminder')||'')}"></label>
+  <p>Deja el panel abierto para recibir el aviso en este navegador. Borra la hora para desactivarlo.</p>`}
+  <label>Categorías y palabras clave<textarea id="rules" rows="9" required>${esc(lines(state.rules))}</textarea></label>
+  <p>Escribe una regla por línea, por ejemplo <b>Música = guitarra, piano</b>. La primera gana en caso de empate. Se respetan las categorías que hayas elegido a mano.</p>
+  <button class="link" type="button" id="reset">Ver reglas iniciales</button>
+  <button class="primary" type="submit">Guardar ajustes</button></form>`)
+  $('#reset').onclick=()=>$('#rules').value=lines(defaults)
+  form(async()=>{
+    const rows=$('#rules').value.split('\n').filter(s=>s.trim()).map(s=>s.split('=').map(k=>k.trim()))
+    if(rows.some(parts=>parts.length!==2) || new Set(rows.map(p=>fold(p[0]))).size!==rows.length) throw Error('Usa nombres distintos y un signo = por línea.')
+    const reminder=$('#reminder')?.value
+    if(reminder && (!('Notification' in window) || await Notification.requestPermission()!=='granted'))
+      throw Error('Este navegador no permite avisos. Borra la hora o habilita las notificaciones de Brote.')
+    await api('settings',{goal:Number($('#goal').value),rules:Object.fromEntries(rows)})
+    if(!demo) localStorage.setItem('reminder',reminder || '')
+    notice('Ajustes guardados')
+  })
+}
+$('#settings').onclick=settings
+$('#connect').onclick=()=>{
+  modal('Conectar WhatsApp',`<p>Brote solo guardará los enlaces que envíes al <b>chat contigo mismo</b>. Para añadir el historial que falte, importa el archivo .txt.</p>
+    <p>Baileys es un cliente no oficial. Usarlo puede implicar restricciones de cuenta. El dispositivo vinculado recibe datos de otros chats antes del filtro. Brote no envía mensajes. Guarda la sesión en este PC y se reconecta al iniciarse.</p>
+    <p>Para vincularlo, abre WhatsApp en el teléfono, entra en <b>Dispositivos vinculados</b> y elige <b>Vincular un dispositivo</b>. Escanea el QR aquí y mantenlo en privado.</p>
+    <img hidden id="qr" alt="Código de vinculación"><b id="connection"></b><button id="pair" class="primary" disabled>Consultando estado…</button>
+    <p>Pausar detiene la lectura. Para revocar el acceso, desvincula el dispositivo desde el teléfono.</p>`)
+  let busy=false
+  async function poll(action) {
+    if(busy || !$('#pair')) return
+    busy=true
+    try {
+      $('#error').textContent=''
+      const info=await api('whatsapp',{action})
+      if(!$('#pair')) return
+      $('#connection').textContent=info.status
+      $('#qr').hidden=!info.image
+      if(info.image) $('#qr').src=info.image
+      else $('#qr').removeAttribute('src')
+      $('#pair').textContent=info.active?'Pausar conexión':'Iniciar conexión'
+      $('#pair').disabled=false
+      $('#pair').onclick=()=>poll(info.active?'stop':'start')
+    } catch(e) {error(e)} finally {busy=false}
+  }
+  poll()
+  pairingTimer=setInterval(()=>poll(),2500)
+}
+async function tick() {
+  const reminder=localStorage.getItem('reminder')
+  const canNotify=reminder && !demo && 'Notification' in window && Notification.permission==='granted'
+  if(dialog.open || (document.hidden && !canNotify)) return
+  await refresh()
+  if(!canNotify || !state || demo || new Date().toTimeString().slice(0,5)<reminder ||
+    localStorage.getItem('notified')===state.day) return
+  const left=state.tasks.filter(id=>state.reels.some(r=>r.id===id && !r.done)).length
+  if(!left) return
+  try {
+    const alert=new Notification('Brote · Tu plan de hoy',{body:'Tienes '+left+' '+(left===1?'reel pendiente':'reels pendientes')+'. ¿Empezamos?',tag:'brote-diario'})
+    alert.onclick=()=>{window.focus();page(false);alert.close()}
+    localStorage.setItem('notified',state.day)
+  } catch {notice('No se pudo mostrar el recordatorio en este navegador.')}
+}
+refresh()
+setInterval(tick,15000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden && !dialog.open) refresh()})

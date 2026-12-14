@@ -1,0 +1,24 @@
+# Brote · del reel a la práctica
+
+Objetivo: organizar los reels de un chat personal en una rutina diaria local, sin modelos de IA ni envíos automáticos.
+
+1. Extraer enlaces y metadatos de texto, eliminar duplicados y clasificar por reglas editables.
+2. Guardar la biblioteca y las sesiones diarias en SQLite. Alternar categorías, dar prioridad a los pendientes antiguos y conservar el avance por fecha local.
+3. Construir un panel de uso diario, con notas, importación de TXT y una demostración aislada.
+4. Integrar Baileys opcionalmente. Restringir la selección a mensajes propios en el chat contigo mismo. No guardar conversaciones completas.
+5. Validar con datos sintéticos, reloj simulado, eventos de WhatsApp simulados, servidor HTTP y navegador. Documentar límites de las pruebas.
+
+Riesgos: la sincronización puede ser parcial y el dispositivo vinculado tiene alcance de cuenta. El conector es extraoficial. Un enlace sin contexto no revela por sí mismo el tema del vídeo. Guardar los datos de uso fuera de OneDrive.
+
+## Cierre del prototipo · 14 de diciembre de 2026
+
+Se implementaron los cinco pasos. El usuario confirmó que guarda enlaces en el chat consigo mismo. El conector excluye grupos y otros destinatarios. La importación de TXT es independiente. La meta inicial de tres reels es editable. El aviso del navegador requiere activación voluntaria.
+
+Como la carpeta inicial estaba vacía y sin Git, la revisión se hizo con git diff --no-index respecto de archivos vacíos. Se corrigieron la edición de categorías manuales tras cambiar reglas y el cambio de biblioteca durante la carga de la demostración.
+
+- npm.cmd test · 13 pruebas superadas con datos ficticios. Incluye SQLite tras reinicio, rotación por fecha y filtrado de eventos simulados.
+- npm.cmd audit --omit=dev · cero vulnerabilidades informadas en la consulta.
+- node --check public/app.js · correcto.
+- Navegador en modo --prueba · importación, repetidos, progreso, notas, biblioteca, ajustes, aviso de privacidad y separación de ejemplos comprobados.
+
+Pendiente para el uso personal: escanear el QR si se acepta el cliente no oficial, verificar la llegada de un reel real y comprobar el aviso con el permiso de notificaciones del navegador. No se configuró el arranque automático de Windows.
