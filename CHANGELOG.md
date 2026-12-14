@@ -21,6 +21,7 @@ Los identificadores corresponden al historial original de la rama main. Las fase
 | 0.3 | Transferencia privada de los 13 commits y verificación de firmas y Actions | Sin reescribir el historial |
 | 2.2.2 | [SQLite incremental, cifrado y recuperación](docs/FASE_222.md) | `83abf4d`, `00ee81a` |
 | 2.2.3 | [Compatibilidad con Baileys, concurrencia y resistencia](docs/FASE_223.md) | `4665e09`, `81041f7`, `dc0d543` |
+| 2.2.4 | [Memoria y latencia durante 30 minutos](docs/FASE_224.md) | `eb88430`, `97b29a6` |
 
 ## 0.1.0 · 14 de diciembre de 2026 · Prototipo privado
 

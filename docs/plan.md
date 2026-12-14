@@ -76,3 +76,5 @@ Pasaron 46 pruebas locales y la repetición extendida tras corregir un bloqueo a
 ## Fase 2.2.4 · incidencia #5
 
 Medir memoria de Node, latencia y estabilidad en dos grupos de escritores con y sin Baileys. Alternar actividad y reposo, comparar los cortes de 10 y 30 minutos y verificar las filas al terminar. Guardar solo métricas agregadas. Proponer custodia de la huella externa. Revisar el diff y ejecutar pruebas en Windows antes de integrar. Sin acceso a cuentas de WhatsApp ni datos reales.
+
+Completados seis ciclos y 47 pruebas locales. Se comprobaron los valores finales y la limpieza de las bases temporales. El RSS aumentó en ambos grupos pese a la caída del montón usado después de la recolección. [Resultados y límites](FASE_224.md).
