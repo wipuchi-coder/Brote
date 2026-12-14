@@ -14,6 +14,17 @@ Ejecuta `npm.cmd run simular` en Windows para ver las sugerencias agregadas del 
 - [Arquitectura](docs/ARQUITECTURA.md) · [Decisiones](docs/DECISIONES_TECNICAS.md) · [Plan original](docs/plan.md)
 - [Privacidad](docs/PRIVACIDAD.md) · [Seguridad](SECURITY.md) · [Colaboración](CONTRIBUTING.md) · [Licencia pendiente](LICENSE)
 
+## Preferencias por creador
+
+Abre **Biblioteca → Notas y categoría** o **Editar nota** y elige una categoría concreta. Si Brote reconoce al creador, puedes elegir entre dos acciones.
+
+- **Guardar solo para futuros enlaces** guarda la regla y descarta los cambios del formulario. El enlace actual queda intacto.
+- Marca **Recordar esta categoría para enlaces nuevos** y pulsa **Guardar cambios** para editar también el enlace actual. Si dejas la casilla vacía, solo editas ese enlace.
+
+La cuenta incluida en la URL tiene prioridad. Cuando falta, puedes guardar una regla por nombre inferido de la vista previa. Dos cuentas pueden compartir nombre. Las reglas de nombre solo funcionan en enlaces sin cuenta y no se mezclan con reglas por usuario. Sin identidad reconocible se mantienen las reglas de texto.
+
+La preferencia prevalece sobre las palabras y etiquetas del nuevo enlace. Su categoría queda fijada como manual y puedes corregirla. Los duplicados y los registros anteriores conservan su categoría. En **Ajustes → Preferencias por creador** puedes dejar de recordar una regla. Para cambiarla, guarda otra categoría desde un enlace del mismo creador.
+
 ## Centro de clasificación
 
 Abre **Clasificar** para revisar el tema, las palabras y la puntuación. Ninguna recomendación viene marcada. Selecciona enlaces individuales o filtra por tema y usa **Seleccionar visibles**. Las selecciones se mantienen al cambiar de filtro. **Limpiar selección** desmarca todos los temas.

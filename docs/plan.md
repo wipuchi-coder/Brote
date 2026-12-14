@@ -32,3 +32,9 @@ Pendiente para el uso personal: escanear el QR si se acepta el cliente no oficia
 La vista previa usa el motor de la fase 1.2 y excluye casos manuales, ambiguos o sin evidencia suficiente. Se comprueba la versión de las recomendaciones antes de aplicar y se conserva un lote para deshacer en SQLite. Ambas operaciones usan transacciones.
 
 Validación con 24 pruebas y un recorrido en navegador sobre dos registros ficticios en memoria. La consulta en solo lectura produjo 26 identificadores distintos entre 50 pendientes. No se aplicaron cambios reales.
+
+## Fase 1.4 · Preferencias por creador
+
+El usuario puede guardar una regla local con o sin edición del reel actual. Se aplica únicamente al insertar enlaces nuevos. Se separan cuentas de nombres inferidos para reducir coincidencias por homónimos. Las correcciones individuales y los lotes anteriores no generan preferencias de forma implícita.
+
+Se validaron la persistencia, la edición, la retirada, la protección de duplicados y la separación de identidades. El navegador de prueba mostró el primer ejemplo pendiente y el segundo en Cocina. Se comparó la huella de las filas de reels en solo lectura.

@@ -1,4 +1,4 @@
-import {parseExport,fold,pending,defaults} from './rules.js'
+import {parseExport,fold,pending,defaults,creatorIdentity} from './rules.js'
 
 const $=s=>document.querySelector(s)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -187,12 +187,39 @@ $('#content').onclick=async e=>{
   }
 }
 function editReel(r) {
-  const categories=new Set([...Object.keys(state.rules),pending,r.category])
+  const categories=new Set([...Object.keys(state.rules),...state.topics,pending,r.category])
+  const creator=creatorIdentity(r.meta)
+  const previous=state.creators.find(p=>p.key===creator?.key)?.category || ''
+  const ref=creator && {key:creator.key,previous}
   modal('Notas y categoría',`<form><label>Título<input id="name" maxlength="240" value="${esc(r.title)}" placeholder="¿Qué enseña este reel?"></label>
     <label>Categoría<select id="category">${option('','Automática · '+r.category,r.manual?r.category:'')}${[...categories].map(n=>option(n,n,r.manual?r.category:'')).join('')}</select></label>
+    ${creator?`<fieldset class="pref"><legend>${esc(creator.label)}</legend>
+      <p>${r.meta.handle?'Cuenta identificada en el enlace.':'Nombre inferido de la vista previa. Puede coincidir con otras cuentas. Solo se usará cuando falte la cuenta en la URL.'}</p>
+      <p>${previous?'Preferencia actual · '+esc(previous):'Sin preferencia guardada'}</p>
+      <label><input id="remember" type="checkbox"> Recordar esta categoría para enlaces nuevos</label>
+      <button class="outline" type="button" id="future">Guardar solo para futuros enlaces</button>
+      <p>Este botón conserva el título, las notas y la categoría del enlace actual. Descarta las ediciones del formulario.</p>
+      </fieldset>`:'<p>Sin creador identificable. Solo puedes editar este enlace.</p>'}
     <label>Mi aprendizaje<textarea rows="5" id="note" maxlength="3000" placeholder="¿Qué aprendí y cómo lo aplicaré?">${esc(r.note)}</textarea></label>
     <button type="submit" class="primary">Guardar cambios</button></form>`)
-  form(async()=>{await api('edit',{id:r.id,title:$('#name').value,category:$('#category').value,note:$('#note').value});notice('Cambios guardados')})
+  if(creator){
+    const sync=()=>{
+      const value=$('#category').value
+      const blocked=!value || value===pending
+      $('#remember').disabled=$('#future').disabled=blocked
+      if(blocked) $('#remember').checked=false
+    }
+    $('#category').onchange=sync
+    sync()
+    $('#future').onclick=async()=>{
+      try{
+        await api('preference',{...ref,id:r.id,category:$('#category').value})
+        dialog.close()
+        notice('Preferencia guardada sin modificar el enlace')
+      }catch(e){error(e)}
+    }
+  }
+  form(async()=>{await api('edit',{id:r.id,title:$('#name').value,category:$('#category').value,note:$('#note').value,remember:$('#remember')?.checked?ref:null});notice('Cambios guardados')})
 }
 function add() {
   modal('Añadir reels',`<form><p>Pega un enlace por línea. Puedes incluir una etiqueta o una descripción en la misma línea.</p>
@@ -219,11 +246,26 @@ function settings() {
   <p>Si reduces la meta, se conservarán las tareas ya asignadas hoy.</p>
   ${demo?'':`<label>Recordatorio diario opcional<input type="time" id="reminder" value="${esc(localStorage.getItem('reminder')||'')}"></label>
   <p>Deja el panel abierto para recibir el aviso en este navegador. Borra la hora para desactivarlo.</p>`}
+  <details class="pref"><summary>Preferencias por creador (${state.creators.length})</summary>
+    <p>Se aplican a enlaces nuevos antes de las palabras clave. Para cambiarlas, abre Notas y categoría en un enlace del creador. Dejar de recordar conserva los enlaces existentes.</p>
+    ${state.creators.map((p,i)=>`<div class="row"><span>${esc(p.label)} → ${esc(p.category)}</span><button type="button" class="link" data-forget="${i}">Dejar de recordar</button></div>`).join('')}
+  </details>
   <label>Categorías y palabras clave<textarea id="rules" rows="9" required>${esc(lines(state.rules))}</textarea></label>
   <p>Escribe una regla por línea, por ejemplo <b>Música = guitarra, piano</b>. La primera gana en caso de empate. Se respetan las categorías que hayas elegido a mano.</p>
   <button class="link" type="button" id="reset">Ver reglas iniciales</button>
   <button class="primary" type="submit">Guardar ajustes</button></form>`)
   $('#reset').onclick=()=>$('#rules').value=lines(defaults)
+  for(const button of dialog.querySelectorAll('[data-forget]')){
+    const pref=state.creators[Number(button.dataset.forget)]
+    button.onclick=async()=>{
+      if(!confirm('¿Dejar de recordar la categoría de '+pref.label+'?')) return
+      try{
+        await api('preference',{key:pref.key,previous:pref.category,category:null})
+        button.closest('.row').remove()
+        dialog.querySelector('.pref summary').textContent='Preferencias por creador ('+dialog.querySelectorAll('[data-forget]').length+')'
+      }catch(e){error(e)}
+    }
+  }
   form(async()=>{
     const rows=$('#rules').value.split('\n').filter(s=>s.trim()).map(s=>s.split('=').map(k=>k.trim()))
     if(rows.some(parts=>parts.length!==2) || new Set(rows.map(p=>fold(p[0]))).size!==rows.length) throw Error('Usa nombres distintos y un signo = por línea.')

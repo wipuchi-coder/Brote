@@ -63,6 +63,7 @@ export function buildServer(library,wa) {
           check(Array.isArray(data.items) && data.items.length<=30000,'Importa hasta 30.000 enlaces por lote')
           return json(db.import(data.items.map(item=>({title:item?.title,url:item?.url,meta:item?.meta}))))
         case '/edit': db.edit(data); break
+        case '/preference': db.write(()=>db.preference(data)); break
         case '/settings': db.configure(data); break
         case '/whatsapp':
           check(db===library)

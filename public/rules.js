@@ -46,6 +46,13 @@ export function parseExport(text) {
   return blocks.flatMap(s=>extract(s))
 }
 
+export function creatorIdentity({handle,creator}) {
+  if(handle) return {key:'ig:'+handle.toLowerCase(),label:'@'+handle.toLowerCase()}
+  const name=creator?.normalize('NFC').trim().replace(/\s+/g,' ')
+  if(!name || !/[\p{L}\d]/u.test(name) || /^(?:instagram|log in|inicia sesión|ver esta publicación)$/iu.test(name)) return null
+  return {key:'name:'+name.toLowerCase(),label:name}
+}
+
 export function metadata(text, handle='') {
   const creator=clean(text).match(/^(.{1,80}?)\s+(?:en|on)\s+Instagram\b/iu)?.[1]?.trim() || ''
   const tags=[...text.normalize('NFC').matchAll(/#([\p{L}\p{M}\d_]{1,64})(?![\p{L}\p{M}\d_])/gu)]
