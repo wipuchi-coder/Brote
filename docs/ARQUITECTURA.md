@@ -9,6 +9,7 @@ El lanzador de Windows ejecuta Node.js 24. El servidor HTTP escucha en 127.0.0.1
 | public/rules.js | Separación de mensajes, normalización de enlaces y clasificación |
 | lib/whatsapp.js | Sesión de Baileys, filtro de identidad y recepción en directo |
 | lib/session-lab.js | Laboratorio DPAPI de Windows, exclusivo de pruebas con sesiones sintéticas |
+| lib/dpapi-lab.js y lib/incremental-lab.js | Protección DPAPI compartida por los laboratorios y almacenamiento por fila con SQLite y AES-GCM para pruebas aisladas |
 | test/session-load.test.js y test/session-load-worker.js | Supervisor y procesos secuenciales para verificar persistencia, coste y recuperación de 30.000 registros ficticios |
 | lib/store.js | Persistencia, eliminación de duplicados y rotación diaria |
 | server.js | Rutas HTTP, demostración aislada y temporizador |

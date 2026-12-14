@@ -60,3 +60,9 @@ Tres ensayos con 30.000 entradas sintéticas verificaron reapertura entre proces
 ## Fase 0.2 · preparación para GitHub
 
 Se pausó 2.2.2 para conservar el historial, revisar privacidad, actualizar documentación y preparar la colaboración. Se validaron el respaldo restaurado, los formularios YAML y las 40 pruebas en una instalación limpia de Windows. Pendientes la verificación de identidad en GitHub y la ejecución alojada del flujo. [Alcance y controles](FASE_02.md).
+
+## Fase 2.2.2 · incidencia #1
+
+Con el repositorio privado y las pruebas de Windows ya verificadas en 0.3, comparar escrituras individuales y por lote sobre 30.000 y 100.000 entradas ficticias. Usar SQLite en un proceso de laboratorio, cifrar por registro y envolver la clave mediante DPAPI. Verificar reapertura, integridad, interrupción y limpieza. Documentar memoria, latencia, tamaño y riesgos de recuperación. Revisar el diff y exigir pruebas correctas del PR antes de integrar. Sin cambios al servidor, sesiones ni bibliotecas personales.
+
+Validación local completada con 42 pruebas. Se conservaron todos los cambios confirmados tras la interrupción. El coste de lectura completa y el tamaño aumentaron. [Mediciones y límites](FASE_222.md).
