@@ -38,3 +38,9 @@ Validación con 24 pruebas y un recorrido en navegador sobre dos registros ficti
 El usuario puede guardar una regla local con o sin edición del reel actual. Se aplica únicamente al insertar enlaces nuevos. Se separan cuentas de nombres inferidos para reducir coincidencias por homónimos. Las correcciones individuales y los lotes anteriores no generan preferencias de forma implícita.
 
 Se validaron la persistencia, la edición, la retirada, la protección de duplicados y la separación de identidades. El navegador de prueba mostró el primer ejemplo pendiente y el segundo en Cocina. Se comparó la huella de las filas de reels en solo lectura.
+
+## Fase 1.5 · Evaluación de recomendaciones
+
+Se recuperó el lote original de 26 sugerencias en modo de solo lectura. La evaluación separa la cobertura actual, la precisión por categoría y el avance. Las valoraciones se conservan en settings. Los lotes se archivan al sustituirse o deshacerse. No se reescriben categorías al evaluar. La selección de un lote puede sesgar la precisión. Véase FASE_15.md.
+
+Validación con 32 pruebas y navegador en memoria. Un acierto y un error dieron 50 % incluso al añadir una duda. Se comprobó la retirada de la valoración y la persistencia al reabrir.

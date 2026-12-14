@@ -340,6 +340,7 @@ function showReview({items,counts,total,version,undo}){
     <p>${demo?'Demostración · ':''}<b>${items.length} sugerencias</b> de ${total} por clasificar · ${counts.ambigua||0} ambiguas · ${counts['débil']||0} débiles · ${counts['sin señal']||0} sin señal${counts.manual?' · '+counts.manual+' manuales':''}</p>
     <p>Selecciona los cambios que quieras revisar. Los puntos indican coincidencias con las reglas.</p>
     <div id="reviewPicker">
+      <button type="button" id="evaluate" class="outline">Evaluar recomendaciones anteriores</button>
       <select id="reviewTopic" aria-label="Filtrar recomendaciones">${option('','Todos los temas','')}${options.map(n=>option(n,n,'')).join('')}</select>
       <div class="row"><label><input type="checkbox" id="allVisible"> Seleccionar visibles</label>
       <button class="link" id="clearReview">Limpiar selección</button></div>
@@ -347,6 +348,7 @@ function showReview({items,counts,total,version,undo}){
       <button class="primary" id="applyReview"></button>
       ${undo?`<button class="link" id="undoReview">Deshacer último lote (${undo.count})</button>`:''}
     </div><div id="confirmation" hidden></div>`
+  $('#evaluate').onclick=()=>openEvaluation(panel)
   const boxes=$('#suggestions'),all=$('#allVisible'),apply=$('#applyReview')
   let visible=[]
   function sync(){
@@ -408,4 +410,72 @@ function showReview({items,counts,total,version,undo}){
   apply.onclick=()=>confirmBatch(false)
   if(undo) $('#undoReview').onclick=()=>confirmBatch(true)
   draw()
+}
+
+async function openEvaluation(panel){
+  try {
+    const initial=await api('evaluation')
+    if(!panel.isConnected) return
+    $('#heading').textContent='Evaluar recomendaciones'
+    const original=[...panel.childNodes]
+    panel.replaceChildren()
+    const percent=n=>n===null?'Sin datos':n.toLocaleString('es-CO',{style:'percent',maximumFractionDigits:2})
+    let index=0,data=initial
+    function draw(){
+      const {coverage:c,summary:s,batches,items,key,topics}=data
+      const item=items?.[index]
+      panel.innerHTML=`<button class="link" id="returnReview">← Volver a clasificar</button>
+        <p>Cobertura de la biblioteca · <b>${c.classified} de ${c.total} (${percent(c.ratio)})</b></p>
+        ${!item?'<p>Aún no hay lotes de recomendaciones aplicadas para evaluar.</p>':`
+        <select id="batchSelect" aria-label="Lote de recomendaciones">${batches.map((b,i)=>option(b.key,'Lote '+(batches.length-i)+' · '+b.count+' recomendaciones',key)).join('')}</select>
+        <div class="card progress">
+          <div class="row"><b>Precisión ${s.precision===null?'pendiente':percent(s.precision)}</b><span>${s.judged} de ${s.total} evaluadas</span></div>
+          <progress value="${s.judged}" max="${s.total}"></progress>
+          <small>Aciertos ${s.correct} · Errores ${s.wrong} · Dudas ${s.unsure} · Sin revisar ${s.left}</small>
+          <p>Precisión = aciertos / (aciertos + errores). Las dudas quedan fuera del cálculo.</p>
+        </div>
+        <details><summary>Resultados por categoría</summary>${topics.map(t=>`<p>${esc(t.name)} · ${t.correct} aciertos de ${t.judged} evaluadas · ${percent(t.precision)}</p>`).join('')}</details>
+        <div class="row"><button id="prevItem" ${index===0?'disabled':''}>← Anterior</button><b>${index+1} / ${s.total}</b><button id="nextItem" ${index===items.length-1?'disabled':''}>Siguiente →</button></div>
+        <h3>${esc(titleOf(item))}</h3>
+        <p>Sugerencia original · <b>${esc(item.suggestion)}</b> ${demo?'':`<a href="${esc(item.url)}" class="link" target="_blank" rel="noopener noreferrer">Ver reel</a>`}</p>
+        <p>¿Fue acertada? Tu valoración se guarda sin cambiar la categoría.</p>
+        <div class="actions" id="ratings">${[['yes','Acertada'],['no','Incorrecta'],['unsure','Tengo dudas']].map(([v,label])=>
+          `<button class="${item.vote===v?'active':'outline'}" aria-pressed="${v===item.vote}" data-vote="${v}">${label}</button>`).join('')}
+          ${item.vote?'<button data-vote="">Quitar valoración</button>':''}</div>
+        <button class="link" id="unseen" ${s.left?'':'disabled'}>Ir a la próxima sin revisar</button>
+        <small role="status" id="rated"></small>`}`
+      $('#returnReview').onclick=()=>{
+        $('#heading').textContent='Centro de clasificación'
+        panel.replaceChildren(...original)
+        $('#error').textContent=''
+      }
+      if(!item) return
+      $('#prevItem').onclick=()=>{index--;draw()}
+      $('#nextItem').onclick=()=>{index++;draw()}
+      $('#unseen').onclick=()=>{
+        for(let n=1;n<=items.length;n++){
+          const i=(index+n)%items.length
+          if(!items[i].vote){index=i;draw();break}
+        }
+      }
+      async function load(action,payload){
+        panel.inert=true
+        $('#error').textContent=''
+        try{
+          const result=await api(action,payload)
+          if(!panel.isConnected) return
+          data=result
+          if(action==='evaluation') index=0
+          draw()
+          if(action==='vote') $('#rated').textContent='Valoración guardada'
+        }catch(e){if(panel.isConnected) error(e)}
+        finally{panel.inert=false}
+      }
+      $('#batchSelect').onchange=e=>load('evaluation',{key:e.target.value})
+      for(const btn of panel.querySelectorAll('[data-vote]')){
+        btn.onclick=()=>load('vote',{key,id:item.id,value:btn.dataset.vote||null,previous:item.vote})
+      }
+    }
+    draw()
+  }catch(e){error(e)}
 }

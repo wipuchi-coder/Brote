@@ -7,6 +7,7 @@ import {Library,check} from './lib/store.js'
 import {Connector} from './lib/whatsapp.js'
 import {parseExport} from './public/rules.js'
 import {preview,changeReview} from './lib/review.js'
+import {evaluation,vote} from './lib/evaluation.js'
 
 const assets={'/':'index.html','/style.css':'style.css','/app.js':'app.js','/rules.js':'rules.js','/brote.svg':'brote.svg'}
 const types={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml'}
@@ -56,6 +57,8 @@ export function buildServer(library,wa) {
       check(data && typeof data==='object')
       const db=data.demo===true?demo:library
       switch(path) {
+        case '/evaluation': return json(evaluation(db,data.key))
+        case '/vote': return json(vote(db,data))
         case '/preview': return json(preview(db.db))
         case '/review': return json(changeReview(db,data))
         case '/state': return json({...db.state(),status:db===demo?'Demostración':wa.status})

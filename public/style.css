@@ -114,3 +114,9 @@ dialog:has(#reviewPanel){width:min(720px,95%);overflow-wrap:anywhere}
 .pref summary{cursor:pointer}
 .pref input[type=checkbox]{display:inline-block;width:18px;height:18px;vertical-align:middle;margin:0 5px 0 0;accent-color:var(--green)}
 .pref .row{flex-wrap:wrap}
+
+#reviewPicker #evaluate{width:100%;margin-bottom:12px}
+#reviewPanel .progress{margin:12px 0;padding:14px}
+#reviewPanel summary{cursor:pointer;color:var(--green);margin-bottom:10px}
+#reviewPanel #ratings [aria-pressed=true]{background:var(--green);color:white}
+#reviewPanel #ratings{justify-content:flex-start;gap:6px}

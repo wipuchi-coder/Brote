@@ -27,6 +27,8 @@ La preferencia prevalece sobre las palabras y etiquetas del nuevo enlace. Su cat
 
 ## Centro de clasificación
 
+Para evaluar un lote ya aplicado, entra en **Clasificar → Evaluar recomendaciones anteriores**. Revisa el reel y elige **Acertada**, **Incorrecta** o **Tengo dudas**. Cada clic guarda la valoración en SQLite. Puedes cambiarla, quitarla o continuar más tarde. Usa **Ir a la próxima sin revisar** para retomar la revisión. Las valoraciones no cambian las categorías. Consulta la [guía de métricas](docs/FASE_15.md).
+
 Abre **Clasificar** para revisar el tema, las palabras y la puntuación. Ninguna recomendación viene marcada. Selecciona enlaces individuales o filtra por tema y usa **Seleccionar visibles**. Las selecciones se mantienen al cambiar de filtro. **Limpiar selección** desmarca todos los temas.
 
 **Revisar selección** muestra el lote completo. **Cancelar** conserva las casillas y cerrar descarta la selección. Solo **Confirmar y aplicar** guarda las categorías como manuales. Si la lista ha cambiado, vuelve a abrir el centro.
