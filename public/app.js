@@ -1,4 +1,4 @@
-import {parseExport,fold,pending,defaults,creatorIdentity} from './rules.js'
+import {classify,parseExport,fold,pending,defaults,creatorIdentity} from './rules.js'
 import {request} from './access.js'
 
 const $=s=>document.querySelector(s)
@@ -70,7 +70,7 @@ $('#exitDemo').onclick=toggleDemo
 const shortDate=d=>new Date(d+'T12:00:00')
 const color=name=>'c'+(Object.keys(state.rules).indexOf(name)%5)
 const option=(value,label,selected)=>`<option value="${esc(value)}" ${selected===value?'selected':''}>${esc(label)}</option>`
-const titleOf=r=>r.title || 'Reel sin descripción · '+r.url.split('/').at(-2)
+const titleOf=r=>r.title || 'Vídeo · '+new URL(r.url).hostname.replace(/^www\./,'')+' · '+(new URL(r.url).searchParams.get('v') || new URL(r.url).pathname.split('/').filter(Boolean).at(-1))
 const prompts={
   'Programación':'Prueba el ejemplo y cambia una parte del código.',
   'Idiomas':'Usa una expresión nueva en dos frases propias.',
@@ -79,7 +79,7 @@ const prompts={
   'Cocina':'Anota los ingredientes y el paso más importante.',
   'Bienestar':'Resume la idea y cómo encajaría en tu rutina.',
   'Productividad':'Elige una acción que puedas probar hoy.',
-  'Por clasificar':'Mira el reel, ponle un título y elige su categoría.'
+  'Por clasificar':'Mira el vídeo, ponle un título y elige su categoría.'
 }
 function reel(r,task) {
   return `<article class="card task ${r.done?'done':''}">
@@ -93,7 +93,7 @@ function reel(r,task) {
         r.meta.tags.map(t=>'#'+t).join(' ')
       ].filter(Boolean).join('\n') || 'Sin datos adicionales')+'</p></details>'}
       ${r.note?`<p>${esc(r.note)}</p>`:task&&!r.done?`<p>${Object.hasOwn(prompts,r.category)?prompts[r.category]:'Explica la idea principal con tus palabras y escribe un ejemplo.'}</p>`:''}
-      <div class="actions">${demo?'<small>Ejemplo ficticio</small>':`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${icon('play')}Ver reel</a>`}
+      <div class="actions">${demo?'<small>Ejemplo ficticio</small>':`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${icon('play')}Ver vídeo</a>`}
       <button data-edit="${r.id}">${icon('pencil')}${r.note?'Editar nota':'Notas y categoría'}</button></div>
     </div></article>`
 }
@@ -105,6 +105,7 @@ function render() {
   const counts=new Map()
   for(const r of reels) counts.set(r.category,(counts.get(r.category)||0)+1)
   $('#demoBar').hidden=!demo
+  $('#mode').textContent=demo?'Ejemplos':state.temporaryLibrary?'Temporal · se borra al cerrar':'Biblioteca en este PC'
   $('#connect').hidden=demo
   $('#connect').innerHTML=icon('chat')+(state.status==='Sin conectar'?'Conectar WhatsApp':'WhatsApp · '+esc(state.status))
   $('#date').textContent=shortDate(day).toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})
@@ -114,7 +115,7 @@ function render() {
   const weekCard=`<div class="card"><h2>Últimos 7 días</h2>
     <div class="week">${week.map(d=>`<div>${shortDate(d.date).toLocaleDateString('es-CO',{weekday:'short'}).slice(0,1).toUpperCase()}
       <span class="${d.date===day?'current':''} ${d.count?'studied':''}" title="${d.date} · ${d.count} completados">${d.count}</span></div>`).join('')}</div>
-    <div class="row stat"><span>Reels completados</span><b>${week.reduce((n,d)=>n+d.count,0)}</b></div></div>`
+    <div class="row stat"><span>Tareas completadas</span><b>${week.reduce((n,d)=>n+d.count,0)}</b></div></div>`
   const topics=`<div class="card topics"><h2>Temas guardados</h2>${[...counts].sort((a,b)=>b[1]-a[1]).map(([name,n])=>
     `<button class="topic" data-topic="${esc(name)}"><i class="${color(name)}"></i>${esc(name)}<small>${n}</small></button>`).join('')}</div>`
   const hint=`<div class="card hint"><h2>Una pista al guardar</h2><p>Escribe <b>#inglés</b> o <b>#python</b> junto al enlace. Brote usa tus palabras y la vista previa de WhatsApp para reconocer el tema.</p></div>`
@@ -130,13 +131,12 @@ function render() {
     <small>${progress===plan.length?'Mañana tendrás una nueva selección si quedan pendientes.':(plan.length-progress)*5+' min aprox. por completar · Mira, practica y toma notas'}</small></div>
     ${plan.map(r=>reel(r,true)).join('')}`
   } else {
-    main=`<div class="card empty"><img src="/brote.svg" alt=""><h2>${reels.length?'¡Estás al día!':'Empieza con un reel'}</h2>
-    <p>${reels.length?'Completaste toda tu biblioteca. Añade nuevos temas cuando quieras.':`Pega tus enlaces o importa tu chat de WhatsApp. Cada día tendrás hasta ${goal} ${goal===1?'reel':'reels'} para ver y poner en práctica.`}</p>
+    main=`<div class="card empty"><img src="/brote.svg" alt=""><h2>${reels.length?'¡Estás al día!':'Guarda tu primer vídeo'}</h2>
+    <p>${reels.length?'Completaste toda tu biblioteca. Añade nuevos temas cuando quieras.':`Pega tus enlaces o importa tu chat de WhatsApp. Cada día tendrás hasta ${goal} ${goal===1?'vídeo':'vídeos'} para ver y poner en práctica.`}</p>
     <div class="actions"><button class="primary" id="import">${icon('plus')}Importar enlaces</button>
     ${demo?'':'<button class="outline" id="demo">Probar con ejemplos</button>'}</div></div>`
   }
-  $('#content').innerHTML=`<section>${main}</section><aside>${weekCard}${counts.size?topics:
-    `<div class="card"><div class="row"><h2>Meta diaria</h2><button class="link" id="change">Ajustar</button></div><p>${goal} ${goal===1?'reel':'reels'} · ${goal*5} min aprox.</p></div>`}${hint}
+  $('#content').innerHTML=`<section>${main}</section><aside><div class="card goal"><div class="row"><h2>Meta diaria</h2><button class="link" id="change">Ajustar</button></div><p><b>${goal}</b> ${goal===1?'tarea':'tareas'} · ${goal*5} min aprox.</p></div>${weekCard}${counts.size?topics:''}${hint}
     ${reels.length?`<small>${reels.length} en la biblioteca · ${done} ${done===1?'completado':'completados'}</small>`:''}</aside>`
   if($('#list')) {
     $('#search').oninput=e=>{search=e.target.value;limit=40;list()}
@@ -169,7 +169,7 @@ $('#content').onclick=async e=>{
   const {done,edit,topic}=btn.dataset
   if(btn.id==='demo') toggleDemo()
   if(btn.id==='import') add()
-  if(btn.id==='change') settings()
+  if(btn.id==='change') chooseGoal()
   if(btn.id==='more'){limit+=40;list()}
   if(topic) page(true,topic)
   if(edit) editReel(state.reels.find(r=>r.id===Number(edit)))
@@ -188,7 +188,7 @@ function editReel(r) {
   const creator=creatorIdentity(r.meta)
   const previous=state.creators.find(p=>p.key===creator?.key)?.category || ''
   const ref=creator && {key:creator.key,previous}
-  modal('Notas y categoría',`<form><label>Título<input id="name" maxlength="240" value="${esc(r.title)}" placeholder="¿Qué enseña este reel?"></label>
+  modal('Notas y categoría',`<form><label>Título<input id="name" maxlength="240" value="${esc(r.title)}" placeholder="¿Qué enseña este vídeo?"></label>
     <label>Categoría<select id="category">${option('','Automática · '+r.category,r.manual?r.category:'')}${[...categories].map(n=>option(n,n,r.manual?r.category:'')).join('')}</select></label>
     ${creator?`<fieldset class="pref"><legend>${esc(creator.label)}</legend>
       <p>${r.meta.handle?'Cuenta identificada en el enlace.':'Nombre inferido de la vista previa. Puede coincidir con otras cuentas. Solo se usará cuando falte la cuenta en la URL.'}</p>
@@ -219,16 +219,24 @@ function editReel(r) {
   form(async()=>{await api('edit',{id:r.id,title:$('#name').value,category:$('#category').value,note:$('#note').value,remember:$('#remember')?.checked?ref:null});notice('Cambios guardados')})
 }
 function add() {
-  modal('Añadir reels',`<form><p>Pega un enlace por línea. Puedes incluir una etiqueta o una descripción en la misma línea.</p>
+  modal('Añadir vídeos',`<form><p>Instagram, YouTube, TikTok, Facebook o Vimeo. Pega un enlace por línea y añade un título o una etiqueta para clasificarlo.</p>
     <textarea aria-label="Enlaces" id="links" rows="5" placeholder="https://www.instagram.com/reel/Ejemplo/ #inglés"></textarea>
+    <div id="previewLinks" role="status"></div>
     <label>O elige el chat exportado sin archivos multimedia<input id="file" type="file" accept=".txt,text/plain"></label>
-    <p>Usa el archivo .txt descomprimido. Se importan los enlaces de Instagram de todos los remitentes de ese archivo y hasta 240 caracteres de contexto, la cuenta de la URL y hasta 30 etiquetas por mensaje. Los duplicados se combinan.</p>
+    <p>Usa el archivo .txt descomprimido. Se importan los vídeos compatibles de todos los remitentes de ese archivo y hasta 240 caracteres de contexto, la cuenta de la URL y hasta 30 etiquetas por mensaje. Los duplicados se combinan.</p>
     <button class="primary" type="submit">Importar a ${demo?'la demostración':'mi biblioteca'}</button></form>`)
+  $('#links').oninput=()=>{
+    const input=$('#links').value
+    const items=parseExport(input.slice(0,16000))
+    $('#previewLinks').textContent=input.length>16000?'La vista previa se limita a textos cortos.':
+      items.length?'Categorías estimadas · '+items.slice(0,5).map(r=>classify(r.title,state.rules)).join(' · ')+(items.length>5?' …':''):
+      input.trim()?'Comprueba el enlace. No se reconoce un vídeo compatible.':''
+  }
   form(async()=>{
     const file=$('#file').files[0]
     if(file && (!/\.txt$/i.test(file.name) || file.size>32*1024*1024)) throw Error('Elige un archivo .txt de hasta 32 MB.')
     const items=[...parseExport($('#links').value),...parseExport(file?await file.text():'')]
-    if(!items.length) throw Error('No encontré enlaces de Instagram. Revisa el texto o el archivo.')
+    if(!items.length) throw Error('No encontré enlaces compatibles. Revisa el texto o el archivo.')
     const result=await api('import',{items})
     filter=status=search=''
     library=false
@@ -237,10 +245,16 @@ function add() {
   })
 }
 $('#add').onclick=add
+function chooseGoal() {
+  modal('Tu meta diaria',`<form><label for="goal">¿Cuántas tareas quieres hacer cada día?</label>
+  <select id="goal">${Array.from({length:10},(_,i)=>option(i+1,(i+1)+' · '+((i+1)*5)+' min aprox.',state.goal)).join('')}</select>
+  <p>Se ajustará el plan de hoy. Las tareas terminadas se conservan y los vídeos pendientes siguen en tu biblioteca.</p>
+  <button type="submit" class="primary">Actualizar mi plan</button></form>`)
+  form(async()=>{await api('goal',{goal:Number($('#goal').value)});notice('Meta actualizada')})
+}
 function settings() {
   const lines=rules=>Object.entries(rules).map(([name,keys])=>name+' = '+keys).join('\n')
-  modal('Ajustes de estudio',`<form><label>Reels al día<input type="number" min="1" max="10" required id="goal" value="${state.goal}"></label>
-  <p>Si reduces la meta, se conservarán las tareas ya asignadas hoy.</p>
+  modal('Ajustes de estudio',`<form><button class="outline" type="button" id="adjust">Meta diaria · ${state.goal} · Cambiar</button>
   ${demo?'':`<label>Recordatorio diario opcional<input type="time" id="reminder" value="${esc(localStorage.getItem('reminder')||'')}"></label>
   <p>Deja el panel abierto para recibir el aviso en este navegador. Borra la hora para desactivarlo.</p>`}
   <details class="pref"><summary>Preferencias por creador (${state.creators.length})</summary>
@@ -251,6 +265,7 @@ function settings() {
   <p>Escribe una regla por línea, por ejemplo <b>Música = guitarra, piano</b>. La primera gana en caso de empate. Se respetan las categorías que hayas elegido a mano.</p>
   <button class="link" type="button" id="reset">Ver reglas iniciales</button>
   <button class="primary" type="submit">Guardar ajustes</button></form>`)
+  $('#adjust').onclick=()=>{dialog.addEventListener('close',chooseGoal,{once:true});dialog.close()}
   $('#reset').onclick=()=>$('#rules').value=lines(defaults)
   for(const button of dialog.querySelectorAll('[data-forget]')){
     const pref=state.creators[Number(button.dataset.forget)]
@@ -269,7 +284,7 @@ function settings() {
     const reminder=$('#reminder')?.value
     if(reminder && (!('Notification' in window) || await Notification.requestPermission()!=='granted'))
       throw Error('Este navegador no permite avisos. Borra la hora o habilita las notificaciones de Brote.')
-    await api('settings',{goal:Number($('#goal').value),rules:Object.fromEntries(rows)})
+    await api('settings',{goal:state.goal,rules:Object.fromEntries(rows)})
     if(!demo) localStorage.setItem('reminder',reminder || '')
     notice('Ajustes guardados')
   })
@@ -278,7 +293,7 @@ $('#settings').onclick=settings
 $('#connect').onclick=()=>{
   modal('Conectar WhatsApp',`<p><b>Brote local</b> inicia sin conexión a WhatsApp. Puedes pegar enlaces o importar un TXT sin credenciales.</p>
     <p><b>Brote conectado</b> intenta captar enlaces nuevos del chat contigo mismo. Para recuperar los que falten, usa el TXT. Activa la conexión en cada inicio.</p>
-    <p>Baileys es un cliente no oficial. Usarlo puede implicar restricciones de cuenta. El dispositivo vinculado puede recibir datos de otros chats y guardar claves e identificadores en este PC. Puede reconectarse mientras el programa siga abierto.</p>
+    <p>Baileys es un cliente no oficial. Usarlo puede implicar restricciones de cuenta. El dispositivo vinculado puede recibir datos de otros chats. ${state.temporaryAuth?'Las claves de esta versión se mantienen en memoria hasta cerrar el programa. Desvincula el dispositivo en tu teléfono al terminar.':'Puede guardar claves e identificadores en este PC.'} Puede reconectarse mientras el programa siga abierto.</p>
     <p>Para vincularlo, abre WhatsApp en el teléfono, entra en <b>Dispositivos vinculados</b> y elige <b>Vincular un dispositivo</b>. Escanea el QR aquí y mantenlo en privado.</p>
     <img hidden id="qr" alt="Código de vinculación"><b id="connection"></b><button id="pair" class="primary" disabled>Consultando estado…</button>
     <p>Bloquear, recargar o cerrar la pestaña solicita pausar WhatsApp. Para revocar el acceso, desvincula el dispositivo desde el teléfono.</p>`)
@@ -312,7 +327,7 @@ async function tick() {
   const left=state.tasks.filter(id=>state.reels.some(r=>r.id===id && !r.done)).length
   if(!left) return
   try {
-    const alert=new Notification('Brote · Tu plan de hoy',{body:'Tienes '+left+' '+(left===1?'reel pendiente':'reels pendientes')+'. ¿Empezamos?',tag:'brote-diario'})
+    const alert=new Notification('Brote · Tu plan de hoy',{body:'Tienes '+left+' '+(left===1?'vídeo pendiente':'vídeos pendientes')+'. ¿Empezamos?',tag:'brote-diario'})
     alert.onclick=()=>{window.focus();page(false);alert.close()}
     localStorage.setItem('notified',state.day)
   } catch {notice('No se pudo mostrar el recordatorio en este navegador.')}
@@ -365,7 +380,7 @@ function showReview({items,counts,total,version,undo}){
       <div class="meta"><small>Por clasificar →</small><span class="tag">${esc(r.suggestion)}</span><b>${r.ranking[0].points} pts</b></div>
       <small>${r.ranking[0].evidence.map(e=>esc(e.term||e.source)+' +'+e.points).join(' · ')}</small>
       ${r.ranking.length>1?'<p>También coincide con '+r.ranking.slice(1).map(t=>esc(t.name)+' ('+t.points+')').join(', ')+'</p>':''}
-      ${demo?'':`<a class="link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Ver reel</a>`}
+      ${demo?'':`<a class="link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Ver vídeo</a>`}
       </article>`).join('') || '<p>No hay recomendaciones disponibles.</p>'
     sync()
   }
@@ -435,7 +450,7 @@ async function openEvaluation(panel){
         <details><summary>Resultados por categoría</summary>${topics.map(t=>`<p>${esc(t.name)} · ${t.correct} aciertos de ${t.judged} evaluadas · ${percent(t.precision)}</p>`).join('')}</details>
         <div class="row"><button id="prevItem" ${index===0?'disabled':''}>← Anterior</button><b>${index+1} / ${s.total}</b><button id="nextItem" ${index===items.length-1?'disabled':''}>Siguiente →</button></div>
         <h3>${esc(titleOf(item))}</h3>
-        <p>Sugerencia original · <b>${esc(item.suggestion)}</b> ${demo?'':`<a href="${esc(item.url)}" class="link" target="_blank" rel="noopener noreferrer">Ver reel</a>`}</p>
+        <p>Sugerencia original · <b>${esc(item.suggestion)}</b> ${demo?'':`<a href="${esc(item.url)}" class="link" target="_blank" rel="noopener noreferrer">Ver vídeo</a>`}</p>
         <p>¿Fue acertada? Tu valoración se guarda sin cambiar la categoría.</p>
         <div class="actions" id="ratings">${[['yes','Acertada'],['no','Incorrecta'],['unsure','Tengo dudas']].map(([v,label])=>
           `<button class="${item.vote===v?'active':'outline'}" aria-pressed="${v===item.vote}" data-vote="${v}">${label}</button>`).join('')}

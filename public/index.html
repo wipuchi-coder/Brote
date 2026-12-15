@@ -12,7 +12,7 @@
 <form id="unlock" class="card" autocomplete="off">
   <div class="brand"><img src="/brote.svg" width="42" height="42" alt="">Brote</div>
   <h1>Desbloquea tu panel</h1>
-  <p>En la consola de Brote, pulsa <b>Enter</b>. Comprueba que la dirección coincida con la de esta pestaña y escribe aquí el código de 8 dígitos.</p>
+  <p>En la ventana de Brote elige <b>Generar código</b> o pulsa Enter en la consola. Comprueba que la dirección coincida con la de esta pestaña y escribe aquí el código de 8 dígitos.</p>
   <label for="code">Código de un solo uso</label>
   <input id="code" type="password" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required>
   <small>Válido durante 2 minutos. No lo compartas.</small>
@@ -25,14 +25,15 @@
   <div class="brand"><svg width="36" height="40" viewBox="0 0 36 40" aria-hidden="true"><path fill="#f8b940" d="M2 28a16 16 0 0132 0Z"/><path fill="#205943" d="M17 19Q0 21 1 5Q17 4 17 19M18 16Q17 0 35 1Q36 17 18 16"/><path stroke="#205943" stroke-width="3" d="M18 14v17M6 32h24M12 37h12"/></svg>Brote</div>
   <nav><button id="today" class="active">Hoy</button><button id="library">Biblioteca</button><button id="review">Clasificar</button></nav>
   <button id="settings" class="icon" title="Ajustes" aria-label="Ajustes"></button>
-  <button id="add" class="primary">Añadir reels</button>
+  <button id="add" class="primary">Añadir vídeos</button>
 </div></header>
 <div id="demoBar" hidden>Estás probando con ejemplos ficticios. <button id="exitDemo" class="link">Volver a mi biblioteca</button></div>
 <main class="wrap">
   <div class="heading"><div><div id="date" class="eyebrow"></div><h1 id="title">Tu plan de hoy</h1></div>
-  <div class="actions"><button id="connect" class="outline"></button><button id="lock" class="outline" title="Bloquear y pausar WhatsApp">Bloquear</button></div></div>
+  <div class="actions"><small id="mode"></small><button id="connect" class="outline"></button><button id="lock" class="outline" title="Bloquear y pausar WhatsApp">Bloquear</button></div></div>
   <div id="content" class="grid"></div>
 </main>
+<footer class="wrap"><a class="link" target="_blank" rel="noopener noreferrer" href="https://github.com/wipuchi-coder/Brote-demo/issues/new">Dar mi opinión en GitHub ↗</a> · Los comentarios son públicos. Evita incluir datos personales.</footer>
 <dialog><div class="row"><h2 id="heading"></h2><button id="close" aria-label="Cerrar" class="icon">×</button></div><div id="dialogBody"></div><div id="error" role="alert"></div></dialog>
 <div id="toast" role="status" hidden></div>
 </div>
