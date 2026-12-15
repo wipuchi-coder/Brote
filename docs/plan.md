@@ -96,3 +96,7 @@ Medir tres tamaños, proteger huellas entre procesos y provocar cortes antes de 
 ## Fase 2.4.2 · incidencia #13
 
 Recuperar sin identificador, conservar copias válidas y simular falta de espacio con datos ficticios. Se verificó la ejecución en segundo plano y pasaron 63 pruebas locales. [Criterios para Windows, piloto y Android](FASE_242.md).
+
+## Fase 3.0 · incidencia #15
+
+Compilar una experiencia local con ejemplos, validar controles, revisar contenidos y separar la distribución pública del historial privado. [Pruebas y permisos](FASE_30.md).
