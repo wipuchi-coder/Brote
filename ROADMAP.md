@@ -23,4 +23,5 @@ Las fases posteriores son propuestas. No hay fechas de lanzamiento comprometidas
 - 2.2.3 · [Compatibilidad y resistencia](docs/FASE_223.md) con Baileys sin conexión.
 - 2.2.4 · [Diagnóstico de memoria](docs/FASE_224.md) con y sin Baileys. Pendientes aislar el consumo nativo a saturación y probar la custodia independiente de la huella de recuperación.
 - 2.3 · [Acceso al panel](docs/FASE_23.md) con código temporal, bloqueo y pausa del conector.
-- 2.4 · [Biblioteca y privacidad](docs/FASE_24.md) en laboratorio. Pendientes la recuperación entre procesos y la custodia persistente de la huella.
+- 2.4 · [Biblioteca y privacidad](docs/FASE_24.md) en laboratorio.
+- 2.4.1 · [Recuperación entre procesos](docs/FASE_241.md) con recibos cifrados y hasta 30.000 enlaces ficticios. Pendiente seleccionar la generación tras reiniciar el supervisor.
