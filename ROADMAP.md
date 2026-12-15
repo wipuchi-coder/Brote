@@ -8,6 +8,7 @@
 | 1 · Clasificación | Reglas por creador y edición por lotes | Comparar aciertos y elementos sin tema con un conjunto etiquetado |
 | 2 · Privacidad | Revisar sesión, acceso local y almacenamiento | Documentar riesgos y probar las correcciones con datos ficticios |
 | 3 · Instalación | Prototipo instalable en Windows | Probar instalación, actualización y desinstalación en un equipo limpio |
+| 3.1 · [Vista previa privada](docs/FASE_31.md) | Instalador, vídeos y meta configurable | Validar equipo limpio y vinculación autorizada antes de ampliar el piloto |
 | 4 · Beta privada | Prueba voluntaria de una semana | Recoger resultados de importación, clasificación y tareas completadas |
 | 5 · Presentación pública | Repositorio y demostración | Aprobar licencia, atribuciones, privacidad y publicación |
 

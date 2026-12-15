@@ -57,7 +57,7 @@ async function fixture(t) {
 test('todas las operaciones exigen sesión incluso en demostración y con origen válido',async t=>{
   const {post,counts,server,login}=await fixture(t)
   for(const path of ['evaluation','vote','preview','review','state','import','edit','preference',
-    'settings','whatsapp','logout','activity','session']) {
+    'settings','goal','whatsapp','logout','activity','session']) {
     assert.equal((await post(path,{action:'start'})).status,401,path)
     assert.equal((await post(path,{demo:true},'inventado')).status,401,path)
   }

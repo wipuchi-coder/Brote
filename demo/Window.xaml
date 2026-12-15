@@ -1,5 +1,5 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="Brote · Demostración" Background="#F6F6EE" Foreground="#173F34" FontFamily="Segoe UI" FontSize="15"
+ Title="Brote · Demostración" Background="#fff" Foreground="#173F34" FontFamily="Segoe UI" FontSize="15"
  Width="940" Height="670" MinWidth="720" MinHeight="480" WindowStartupLocation="CenterScreen">
  <Window.Resources>
   <Style TargetType="Button">

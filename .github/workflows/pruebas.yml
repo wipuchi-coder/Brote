@@ -33,3 +33,9 @@ jobs:
           powershell.exe -NoProfile -File demo/build.ps1
           if ($LASTEXITCODE) { exit 1 }
           powershell.exe -NoProfile -File demo/check.ps1
+      - name: Empaquetar y verificar la vista previa sin conectar WhatsApp
+        shell: powershell
+        run: |
+          $folder = powershell.exe -NoProfile -File desktop/build.ps1 | Select-Object -Last 1
+          if ($LASTEXITCODE -or !$folder) { exit 1 }
+          powershell.exe -NoProfile -File desktop/check.ps1 -Folder $folder

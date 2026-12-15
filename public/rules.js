@@ -60,6 +60,33 @@ export function metadata(text, handle='') {
   return {creator,handle,tags:[...new Set(tags)].slice(0,30)}
 }
 
+function video(raw) {
+  let url
+  try { url=new URL(/^https?:/i.test(raw)?raw:'https://'+raw) } catch {return}
+  if(url.username || url.password || url.port) return
+  const host=url.hostname.replace(/^www\./,'')
+  const path=url.pathname.replace(/\/$/,'')
+  const id=host==='youtu.be'?path.slice(1):
+    ['youtube.com','m.youtube.com','music.youtube.com'].includes(host)?
+      (path==='/watch'?url.searchParams.get('v'):path.match(/^\/(?:shorts|live|embed)\/([\w-]+)$/)?.[1]):null
+  if(id && /^[\w-]{11}$/.test(id))
+    return {code:'yt:'+id,url:'https://www.youtube.com/watch?v='+id}
+  const clip=path.match(/^\/@([\w.]{1,32})\/video\/(\d{6,22})$/)
+  if(host==='tiktok.com' && clip)
+    return {code:'tt:'+clip[2],url:'https://www.tiktok.com'+path}
+  if(['vm.tiktok.com','vt.tiktok.com'].includes(host) && /^\/[\w-]{4,40}$/.test(path))
+    return {code:host+':'+path.slice(1),url:'https://'+host+path+'/'}
+  if(host==='vimeo.com' && /^\/\d{3,15}$/.test(path))
+    return {code:'vimeo:'+path.slice(1),url:'https://vimeo.com'+path}
+  if(host==='tiktok.com' && /^\/t\/[\w-]{4,40}$/.test(path))
+    return {code:'tt-short:'+path.slice(3),url:'https://www.tiktok.com'+path+'/'}
+  if(host==='facebook.com' || host==='m.facebook.com') {
+    const fb=path==='/watch'?url.searchParams.get('v'):path.match(/^\/reel\/(\d+)$/)?.[1]
+    if(fb && /^\d{5,25}$/.test(fb))
+      return {code:'fb:'+fb,url:'https://www.facebook.com/watch/?v='+fb}
+  }
+}
+
 export function extract(text, preview='') {
   const reels = []
   const stripped = clean(text).replace(/(?:^|[\s(<\[¿¡"'«])((?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/+(?:[\w.]{1,30}\/+)?(?:reels?|p|tv)\/+(?:[a-zA-Z0-9_-]|%[a-f0-9]{2}){3,80}\/*(?=[\s,;.!?&#)>\]"'»]|$)(?:[?#][^\s]*)?)/gi, (_,raw)=>{
@@ -74,6 +101,11 @@ export function extract(text, preview='') {
     reels.push({handle,code:(share?'share:':'')+id,url:'https://www.instagram.com/'+path})
     return ' '
   })
-  const context = (stripped+' '+preview).replace(/https?:\/\/\S+/gi,' ').replace(/\s+/g,' ').replace(/^[,.;:!()\s-]+|[\s()]+$/g,'').trim()
+  const rest=stripped.replace(/(^|[\s(<\[¿¡"'«])((?:https?:\/\/)?(?:(?:www|m|music|vm|vt)\.)?(?:youtube\.com|youtu\.be|tiktok\.com|vimeo\.com|facebook\.com)\/[^\s<>"']+)/gi,(_,prefix,raw)=>{
+    const item=video(raw.replace(/[.,;!?)\]»]+$/,''))
+    if(item) reels.push({...item,handle:''})
+    return ' '
+  })
+  const context = (rest+' '+preview).replace(/https?:\/\/\S+/gi,' ').replace(/\s+/g,' ').replace(/^[,.;:!()\s-]+|[\s()]+$/g,'').trim()
   return reels.map(({handle,...item})=>({...item,title:context.slice(0,240),meta:metadata(context,handle)}))
 }

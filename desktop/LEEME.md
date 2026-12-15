@@ -1,0 +1,17 @@
+# Brote 0.3.1 · Vista previa privada de Windows
+
+Extrae toda la carpeta y abre Brote.exe. No muevas el ejecutable fuera de su carpeta. Usa **Abrir Brote** y copia el código de la ventana en la pestaña de 127.0.0.1, puerto 3783. Para detener el servicio cierra la ventana de Brote. Bloquear o recargar el panel pausa la conexión y requiere otro código.
+
+Elige **Conservar mi biblioteca** en cada arranque para recuperar tu progreso de esta versión. Se guardan vídeos, notas, etiquetas, reglas, evaluaciones y tareas en %LOCALAPPDATA%\BrotePreview31\library.sqlite sin cifrado propio. El modo temporal usa memoria y pierde los cambios al salir. Los recordatorios se configuran en el navegador. Los sitios de vídeo reciben tu visita al abrir sus enlaces.
+
+## Primer plan
+
+1. Usa **Ajustar** para elegir entre 1 y 10 tareas. Al reducir tu meta se conservan las terminadas.
+2. En **Añadir vídeos**, pega un enlace por línea junto a un título o etiqueta, por ejemplo #python. También puedes elegir el TXT descomprimido del chat contigo mismo. El importador procesa todos los remitentes del archivo.
+3. Abre **Biblioteca** para buscar o cambiar categorías. En **Hoy**, abre un vídeo, toma notas y marca la tarea. Los enlaces sin contexto pueden necesitar clasificación manual.
+
+## WhatsApp opcional
+
+Baileys es un cliente no oficial y puede implicar restricciones de cuenta. El dispositivo vinculado puede recibir datos de otros chats. Brote filtra mensajes nuevos del chat contigo mismo. Para el historial usa TXT. No compartas el QR. Usa **Conectar WhatsApp** solo si aceptas estos riesgos. Las claves del conector de esta versión permanecen en memoria hasta detener el programa. Desvincula el dispositivo en el teléfono al terminar. La entrega real aún no se ha validado.
+
+Paquete privado de prueba con componentes de desarrollo. Sin firma de editor ni autorización de redistribución. No adjuntes datos personales a comentarios públicos.
