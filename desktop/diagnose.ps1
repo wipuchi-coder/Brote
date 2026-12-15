@@ -1,4 +1,5 @@
-﻿Add-Type -AssemblyName System.Windows.Forms
+﻿param([switch]$Simulate)
+Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 $ErrorActionPreference='Stop'
 $form=New-Object Windows.Forms.Form
@@ -22,6 +23,10 @@ $p=New-Object Diagnostics.Process
 $p.StartInfo.FileName=(Get-Command node.exe).Source
 $p.StartInfo.WorkingDirectory=$PSScriptRoot
 $p.StartInfo.Arguments='diagnose.mjs --private-window'
+if($Simulate){
+ $form.Text='Brote · Simulación privada'
+ $p.StartInfo.Arguments+=' --simulate'
+}
 $p.StartInfo.UseShellExecute=$false
 $p.StartInfo.CreateNoWindow=$true
 $p.StartInfo.RedirectStandardOutput=$true

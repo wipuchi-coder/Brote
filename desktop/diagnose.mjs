@@ -2,6 +2,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {join} from 'node:path'
 import {Connector} from '../lib/whatsapp.js'
 import {temporaryAuth} from '../lib/temporary-auth.js'
+import {simulationProbe} from '../lib/simulation-probe.js'
 import {previewProbe} from '../lib/preview-probe.js'
 
 if(process.stdin.isTTY || process.stdout.isTTY || process.argv[2]!=='--private-window') process.exit(1)
@@ -12,7 +13,7 @@ function load() {
     db.exec('PRAGMA query_only=ON')
     const urls=db.prepare('SELECT DISTINCT url FROM reels').all().map(r=>r.url)
     if(urls.length!==113) throw Error()
-    return previewProbe(urls)
+    return process.argv[3]==='--simulate'?simulationProbe(urls):previewProbe(urls)
   } finally {db.close()}
 }
 let probe
