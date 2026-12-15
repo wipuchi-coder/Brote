@@ -8,7 +8,7 @@ Comunica los fallos de seguridad en privado al responsable del proyecto. Incluye
 
 ## Límites actuales
 
-- El servidor escucha en la interfaz local y carece de autenticación adicional. Usa un perfil de confianza. Brote local admite TXT y pegado manual sin vinculación.
+- El panel local requiere un [código de un solo uso](docs/FASE_23.md) generado en la consola. Protege el acceso a esa ventana y evita compartir capturas. Usa un perfil de confianza. Brote local admite TXT y pegado manual sin vinculación.
 - En Brote conectado, el vínculo abarca la cuenta. El filtrado reduce los datos procesados. Pausar conserva la sesión. El [laboratorio DPAPI](docs/FASE_221.md) sigue separado del almacenamiento real.
 - La cobertura de pruebas usa datos sintéticos. La compatibilidad de una cuenta activa y la seguridad frente a procesos del mismo usuario requieren validación específica.
 

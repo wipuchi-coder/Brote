@@ -1,6 +1,6 @@
 # Arquitectura de Brote 0.1.0
 
-El lanzador de Windows ejecuta Node.js 24. El servidor HTTP escucha en 127.0.0.1, puerto 3781. El modo de pruebas usa 3782 y almacenamiento en memoria.
+El lanzador de Windows ejecuta Node.js 24. El servidor HTTP escucha en 127.0.0.1, puerto 3781. El modo de pruebas usa 3782 y almacenamiento en memoria. Ambos modos usan [sesiones efímeras](FASE_23.md) gestionadas por lib/panel-access.js. public/access.js carga la interfaz después del desbloqueo. El servidor controla el acceso a cada operación.
 
 | Componente | Responsabilidad |
 |---|---|

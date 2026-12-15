@@ -82,3 +82,5 @@ Completados seis ciclos y 47 pruebas locales. Se comprobaron los valores finales
 ## Fase 2.3 · incidencia #7
 
 Proteger todas las rutas de datos con un código efímero emitido por la consola y una sesión en memoria. Mantener Host, Origin, JSON y la escucha local. Limitar intentos y duración, retirar acceso en bloqueo y pausar el conector. Validar con reloj controlado, conexiones de prueba, SQLite en memoria y dobles de WhatsApp. Revisar el diff y verificar Actions antes de integrar. La cuenta del sistema y la consola son de confianza.
+
+Implementado y revisado. Se verificaron en Edge el desbloqueo, la demostración, el bloqueo, la recarga y la caducidad con datos ficticios. [Alcance y pruebas](FASE_23.md).
