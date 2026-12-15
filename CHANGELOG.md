@@ -27,6 +27,7 @@ Los identificadores corresponden al historial original de la rama main. Las fase
 | 2.4.1 | [Recuperación entre procesos y resistencia a interrupciones](docs/FASE_241.md) | `df36115`, `d983707` |
 | 2.4.2 | [Recuperación autónoma y cuarentena reversible](docs/FASE_242.md) | `a3596de`, `a9b77b2` |
 | 3.0 | [Demo de evaluación 0.3.0 para Windows](docs/FASE_30.md) | `944908f`, `5099e18` |
+| 3.1 | [Vista previa privada con biblioteca y conexión opcional](docs/FASE_31.md) | `685bb69`, `51161e4`, `a24f8d6`, `23cb4e0` |
 
 ## 0.1.0 · 14 de diciembre de 2026 · Prototipo privado
 

@@ -100,3 +100,7 @@ Recuperar sin identificador, conservar copias válidas y simular falta de espaci
 ## Fase 3.0 · incidencia #15
 
 Compilar una experiencia local con ejemplos, validar controles, revisar contenidos y separar la distribución pública del historial privado. [Pruebas y permisos](FASE_30.md).
+
+## Fase 3.1 · incidencia #17
+
+Reutilizar el panel, aislar el perfil, adaptar el fondo, incorporar cinco plataformas y revisar la meta diaria. 67 pruebas locales aprobadas. [Validaciones y pendientes](FASE_31.md).
