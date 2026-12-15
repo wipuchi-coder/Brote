@@ -79,12 +79,14 @@ export function buildServer(library,wa,now) {
         case '/vote': return json(vote(db,data))
         case '/preview': return json(preview(db.db))
         case '/review': return json(changeReview(db,data))
-        case '/state': return json({...db.state(),status:db===demo?'Demostración':wa.status})
+        case '/state': return json({...db.state(),status:db===demo?'Demostración':wa.status,
+          temporaryAuth:!!wa.temporary,temporaryLibrary:db.db.location()===null})
         case '/import':
           check(Array.isArray(data.items) && data.items.length<=30000,'Importa hasta 30.000 enlaces por lote')
           return json(db.import(data.items.map(item=>({title:item?.title,url:item?.url,meta:item?.meta}))))
         case '/edit': db.edit(data); break
         case '/preference': db.write(()=>db.preference(data)); break
+        case '/goal': db.setGoal(data.goal); break
         case '/settings': db.configure(data); break
         case '/whatsapp':
           check(db===library)
