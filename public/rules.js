@@ -46,6 +46,18 @@ export function parseExport(text) {
   return blocks.flatMap(s=>extract(s))
 }
 
+// WhatsApp y TXT nunca aportan texto libre, etiquetas ni autor a la biblioteca.
+export function linksOnly(text) {
+  if(typeof text!=='string') return []
+  const results=[]
+  const pattern=/(?:^|[\s(<\[¿¡"'«])((?:https?:\/\/)?(?:(?:www|m|music|vm|vt)\.)?(?:instagram\.com|youtube\.com|youtu\.be|tiktok\.com|vimeo\.com|facebook\.com)\/[^\s<>"']+)/gi
+  for(const match of text.matchAll(pattern)) {
+    if(match[1].length>4096) continue
+    for(const {url} of extract(match[1])) results.push({url,title:''})
+  }
+  return results
+}
+
 export function creatorIdentity({handle,creator}) {
   if(handle) return {key:'ig:'+handle.toLowerCase(),label:'@'+handle.toLowerCase()}
   const name=creator?.normalize('NFC').trim().replace(/\s+/g,' ')
