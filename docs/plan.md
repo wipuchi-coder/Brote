@@ -78,3 +78,7 @@ Pasaron 46 pruebas locales y la repetición extendida tras corregir un bloqueo a
 Medir memoria de Node, latencia y estabilidad en dos grupos de escritores con y sin Baileys. Alternar actividad y reposo, comparar los cortes de 10 y 30 minutos y verificar las filas al terminar. Guardar solo métricas agregadas. Proponer custodia de la huella externa. Revisar el diff y ejecutar pruebas en Windows antes de integrar. Sin acceso a cuentas de WhatsApp ni datos reales.
 
 Completados seis ciclos y 47 pruebas locales. Se comprobaron los valores finales y la limpieza de las bases temporales. El RSS aumentó en ambos grupos pese a la caída del montón usado después de la recolección. [Resultados y límites](FASE_224.md).
+
+## Fase 2.3 · incidencia #7
+
+Proteger todas las rutas de datos con un código efímero emitido por la consola y una sesión en memoria. Mantener Host, Origin, JSON y la escucha local. Limitar intentos y duración, retirar acceso en bloqueo y pausar el conector. Validar con reloj controlado, conexiones de prueba, SQLite en memoria y dobles de WhatsApp. Revisar el diff y verificar Actions antes de integrar. La cuenta del sistema y la consola son de confianza.
