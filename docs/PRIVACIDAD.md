@@ -8,7 +8,7 @@ El navegador extrae enlaces y hasta 240 caracteres de contexto por entrada. Desd
 
 Baileys es un cliente no oficial. Un dispositivo vinculado puede recibir información de varias conversaciones antes de que Brote filtre los mensajes. Los archivos de sesión permanecen en el equipo. Pausar la conexión detiene la lectura. Para revocar el acceso, desvincula el dispositivo en WhatsApp desde el teléfono.
 
-El panel local carece de autenticación adicional. Los archivos se guardan sin cifrado propio. Usa un perfil de Windows de confianza. Abrir un reel comunica tu visita a Instagram. El navegador puede guardar historial.
+El panel local requiere un [código de un solo uso](FASE_23.md) generado en la consola. Protege el acceso a esa ventana y evita compartir capturas. Los archivos se guardan sin cifrado propio. Usa un perfil de Windows de confianza. Abrir un reel comunica tu visita a Instagram. El navegador puede guardar historial.
 
 Nunca compartas la carpeta de datos, exportaciones de chats, códigos QR ni capturas con enlaces personales. Para informar de fallos utiliza datos inventados. Antes de una beta hay que revisar la eliminación de datos, copias de seguridad y acceso desde el mismo equipo.
 

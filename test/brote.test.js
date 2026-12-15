@@ -182,7 +182,11 @@ test('HTTP local, demostración aislada, origen y rechazo de entradas inválidas
   await once(server,'listening')
   t.after(()=>server.close())
   const base='http://127.0.0.1:'+server.address().port
-  const post=(path,data={},origin=base)=>fetch(base+'/'+path,{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(data)})
+  const login=await fetch(base+'/login',{method:'POST',headers:{origin:base,'Content-Type':'application/json'},
+    body:JSON.stringify({code:server.issuePanelCode()})})
+  assert.equal(login.status,200)
+  const {token}=await login.json()
+  const post=(path,data={},origin=base)=>fetch(base+'/'+path,{method:'POST',headers:{origin,'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(data)})
   assert.equal((await fetch(base)).status,200)
   assert.equal((await post('state',{},'https://otra.test')).status,403)
   assert.equal((await post('whatsapp',{demo:true})).status,400)

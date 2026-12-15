@@ -7,6 +7,12 @@ button:hover,a:hover{background:#edf1e9}
 :focus-visible{outline:3px solid #d38b27;outline-offset:3px}
 button:disabled{opacity:.6;cursor:default}
 [hidden]{display:none!important}
+#unlock{width:min(440px,92%);margin:9vh auto;display:grid;gap:14px}
+#unlock h1,#unlock p{margin:0}
+#unlock h1{font-size:30px}
+#unlock input{letter-spacing:.3em;text-align:center;font-size:22px;min-width:0}
+#accessError{color:#983b29}
+#accessError:empty{display:none}
 .wrap{width:min(1110px,91%);margin:auto}
 header{background:#fffef9;border-bottom:1px solid var(--line)}
 .bar,.row,.heading,.brand,nav,.actions,.filters,.meta{display:flex;align-items:center;gap:12px}

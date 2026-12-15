@@ -1,4 +1,5 @@
 import {parseExport,fold,pending,defaults,creatorIdentity} from './rules.js'
+import {request} from './access.js'
 
 const $=s=>document.querySelector(s)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -21,15 +22,13 @@ function notice(text) {
   toastTimer=setTimeout(()=>$('#toast').hidden=true,4500)
 }
 function error(e) {
+  if(!$('#panel')) return // Una petición puede terminar mientras se bloquea la pestaña.
   const msg=e.message==='Failed to fetch'?'No hay conexión con Brote. Vuelve a abrir el programa.':e.message
   if(dialog.open) $('#error').textContent=msg
   else notice(msg)
 }
 async function api(path,data={}) {
-  const response=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,demo})})
-  const result=await response.json()
-  if(!response.ok) throw new Error(result.error)
-  return result
+  return request(path,{...data,demo})
 }
 function modal(title,body) {
   $('#heading').textContent=title
@@ -62,9 +61,7 @@ async function toggleDemo() {
   const target=!demo
   const version=++revision
   try {
-    const response=await fetch('/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({demo:target})})
-    if(!response.ok) throw Error('No se pudo abrir la biblioteca')
-    const next=await response.json()
+    const next=await request('state',{demo:target})
     if(version!==revision || dialog.open) return
     demo=target;state=next;page(false)
   } catch(e){error(e)}
@@ -284,7 +281,7 @@ $('#connect').onclick=()=>{
     <p>Baileys es un cliente no oficial. Usarlo puede implicar restricciones de cuenta. El dispositivo vinculado puede recibir datos de otros chats y guardar claves e identificadores en este PC. Puede reconectarse mientras el programa siga abierto.</p>
     <p>Para vincularlo, abre WhatsApp en el teléfono, entra en <b>Dispositivos vinculados</b> y elige <b>Vincular un dispositivo</b>. Escanea el QR aquí y mantenlo en privado.</p>
     <img hidden id="qr" alt="Código de vinculación"><b id="connection"></b><button id="pair" class="primary" disabled>Consultando estado…</button>
-    <p>Pausar detiene la lectura. Para revocar el acceso, desvincula el dispositivo desde el teléfono.</p>`)
+    <p>Bloquear, recargar o cerrar la pestaña solicita pausar WhatsApp. Para revocar el acceso, desvincula el dispositivo desde el teléfono.</p>`)
   let busy=false
   async function poll(action) {
     if(busy || !$('#pair')) return
