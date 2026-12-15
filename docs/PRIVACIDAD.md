@@ -4,7 +4,7 @@ Cuando eliges recordar una preferencia, Brote guarda en SQLite la cuenta o el no
 
 **Puedes probar Brote sin vincular WhatsApp.** La demostración se mantiene en memoria. Para importar tu historial, selecciona únicamente el TXT de tu conversación personal. El importador manual admite todos los remitentes del archivo elegido.
 
-El navegador extrae enlaces y hasta 240 caracteres de contexto por entrada. Desde la fase 1.1 también conserva la cuenta presente en la ruta y hasta 30 etiquetas de 64 caracteres antes del recorte. El posible creador se infiere del título guardado. La biblioteca guarda enlaces, títulos, categorías, notas, fechas, progreso y ajustes en `%LOCALAPPDATA%\BroteLocal` en Windows. El recordatorio y la fecha del último aviso quedan en el almacenamiento del navegador.
+Solo en el pegado manual, el navegador extrae enlaces y hasta 240 caracteres de contexto por entrada. Desde la fase 1.1 también conserva la cuenta presente en la ruta y hasta 30 etiquetas de 64 caracteres antes del recorte. El posible creador se infiere del título guardado. La biblioteca guarda enlaces, títulos, categorías, notas, fechas, progreso y ajustes en `%LOCALAPPDATA%\BroteLocal` en Windows. El recordatorio y la fecha del último aviso quedan en el almacenamiento del navegador.
 
 Baileys es un cliente no oficial. Un dispositivo vinculado puede recibir información de varias conversaciones antes de que Brote filtre los mensajes. Los archivos de sesión permanecen en el equipo. Pausar la conexión detiene la lectura. Para revocar el acceso, desvincula el dispositivo en WhatsApp desde el teléfono.
 
@@ -16,7 +16,7 @@ Nunca compartas la carpeta de datos, exportaciones de chats, códigos QR ni capt
 
 **Brote local** es el inicio predeterminado. Pegar enlaces o importar un TXT no requiere credenciales de WhatsApp. Si ya existía una sesión, sus archivos permanecen intactos al iniciar en local.
 
-**Brote conectado** requiere activación en cada arranque y puede reutilizar la sesión. El vínculo abarca la cuenta. WhatsApp puede entregar tráfico de otras conversaciones al equipo. Brote limita el procesamiento y descarta el historial. Puede omitir mensajes durante la vinculación o desconexión. Recupera esos enlaces mediante TXT.
+**Brote conectado** requiere activación en cada arranque y puede reutilizar la sesión. El vínculo abarca la cuenta. WhatsApp puede entregar tráfico de otras conversaciones al equipo. La sincronización general permanece desactivada. En 0.3.2, cada búsqueda confirmada puede solicitar hasta 50 mensajes anteriores del chat personal. El teléfono puede entregar contenido completo al conector. El importador de WhatsApp y TXT solo pasa URL normalizadas a la biblioteca. La URL puede contener un usuario o identificadores. No se eliminan metadatos guardados anteriormente. El instalador utiliza autenticación en memoria y permite guardar la biblioteca sin cifrado en BrotePreview31. Puede omitir mensajes durante la vinculación o desconexión. Recupera esos enlaces mediante TXT.
 
 El protocolo requiere identidad y claves para mantener la sesión. Baileys también puede conservar asociaciones de identificadores y registros message-secret vinculados a chat, remitente y mensaje para funciones como reacciones cifradas. No equivalen al texto del chat. Según Auth.d.ts carecen de caducidad general por antigüedad. Algunos registros efímeros expiran al consultarse. Esta fase no limpia archivos existentes ni garantiza una reducción concreta de disco.
 

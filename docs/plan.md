@@ -104,3 +104,7 @@ Compilar una experiencia local con ejemplos, validar controles, revisar contenid
 ## Fase 3.1 · incidencia #17
 
 Reutilizar el panel, aislar el perfil, adaptar el fondo, incorporar cinco plataformas y revisar la meta diaria. 67 pruebas locales aprobadas. [Validaciones y pendientes](FASE_31.md).
+
+## 0.3.2 · incidencia #19
+
+Limitar WhatsApp y TXT a URL y validar historial voluntario del chat personal. Pasaron 70 pruebas locales y un recorrido de Edge con dobles. Falta verificar en un teléfono autorizado que el identificador de respuesta coincida y que lleguen los mensajes. Se mantiene privada.

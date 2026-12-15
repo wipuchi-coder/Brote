@@ -4,8 +4,8 @@ using System.IO.Compression;
 using System.Diagnostics;
 using System.Reflection;
 using System.Windows.Forms;
-[assembly: AssemblyTitle("Instalar Brote 0.3.1")]
-[assembly: AssemblyVersion("0.3.1.0")]
+[assembly: AssemblyTitle("Instalar Brote 0.3.2")]
+[assembly: AssemblyVersion("0.3.2.0")]
 
 class Setup {
     public static void Install(string destination) {
@@ -22,7 +22,7 @@ class Setup {
 
     [STAThread] static void Main() {
         Application.EnableVisualStyles();
-        string dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","Brote-0.3.1");
+        string dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","Brote-0.3.2");
         string exe=Path.Combine(dir,"Brote","Brote.exe");
         if(Directory.Exists(dir)) {
             MessageBox.Show("La carpeta ya existe. No se reemplazó ningún archivo. Busca Brote.exe en "+dir+"\\Brote.","Brote");

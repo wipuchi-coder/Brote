@@ -38,3 +38,7 @@ Primera captura en Git de la biblioteca local, importación de texto y TXT, clas
 La fase 0 añade documentación de procedencia, huellas de integridad y plantillas para futuras pruebas. Se mantienen los archivos ejecutables originales.
 
 Las 13 pruebas automatizadas pasaron. La recepción con una cuenta real y la entrega de notificaciones del sistema no están certificadas por estas pruebas. No se distribuyó un instalador.
+
+## Vista previa privada 0.3.2
+
+Extracción de enlaces sin contexto de WhatsApp y TXT. Búsqueda experimental en lotes de hasta 50 mensajes del chat personal. Se mantiene el pegado manual con categorías. Implementación 0a88436 y pruebas dfdc9a9.
