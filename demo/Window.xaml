@@ -1,0 +1,64 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Brote · Demostración" Background="#F6F6EE" Foreground="#173F34" FontFamily="Segoe UI" FontSize="15"
+ Width="940" Height="670" MinWidth="720" MinHeight="480" WindowStartupLocation="CenterScreen">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Foreground" Value="#174A3B"/><Setter Property="Background" Value="#E0EFE5"/>
+   <Setter Property="Padding" Value="16,10"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="shell" CornerRadius="10" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="shell" Property="Opacity" Value=".8"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="shell" Property="BorderBrush" Value="#CA7320"/><Setter TargetName="shell" Property="BorderThickness" Value="2"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <ScrollViewer VerticalScrollBarVisibility="Auto">
+ <StackPanel Margin="32,22">
+  <DockPanel>
+   <Button Name="Feedback" DockPanel.Dock="Right" Content="Dar mi opinión  ↗" VerticalAlignment="Center"/>
+   <Border Background="#194E3D" CornerRadius="14" Width="50" Height="50">
+    <Path Fill="#FFDB81" Data="M23 39 Q25 26 14 26 Q7 25 6 14 Q21 13 24 24 Q23 8 43 7 Q42 24 27 24 L27 39 Z"/>
+   </Border>
+   <StackPanel Margin="12,0"><TextBlock FontSize="26" FontWeight="Bold" Text="Brote"/><TextBlock FontSize="13" Text="Demo 0.3.0   ·   wipuchi-coder"/></StackPanel>
+  </DockPanel>
+  <Border Background="#184939" CornerRadius="18" Margin="0,20,0,18" Padding="24,18">
+   <DockPanel>
+    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Width="150">
+     <TextBlock Name="Score" Foreground="White" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+     <ProgressBar Name="Progress" Height="8" Margin="0,9,0,0" Maximum="3" Foreground="#FFDC87" Background="#537868" BorderThickness="0"/>
+    </StackPanel>
+    <StackPanel><TextBlock Name="Day" Foreground="#FFDF92" FontWeight="Bold" FontSize="13"/>
+     <TextBlock Name="Headline" FontSize="24" FontWeight="SemiBold" Foreground="White" TextWrapping="Wrap" Margin="0,4,10,0"/>
+    </StackPanel>
+   </DockPanel>
+  </Border>
+  <Grid>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
+   <StackPanel Margin="0,0,16,0">
+    <TextBlock Text="Tu plan de estudio" FontWeight="SemiBold" FontSize="18" Margin="0,0,0,10"/>
+    <StackPanel Name="Cards"/>
+    <Button Name="Next" Margin="0,6,0,0" Background="#FFE2A1"/>
+   </StackPanel>
+   <Border Grid.Column="1" Background="White" CornerRadius="16" Padding="22,18">
+    <StackPanel>
+     <TextBlock Name="Topic" FontWeight="SemiBold" Foreground="#317355" FontSize="13"/>
+     <TextBlock Name="TitleText" TextWrapping="Wrap" FontWeight="Bold" FontSize="22" Margin="0,5,0,10"/>
+     <TextBlock Name="Question" TextWrapping="Wrap" LineHeight="22"/>
+     <Button Name="Reveal" Margin="0,12,0,0" HorizontalAlignment="Left" Padding="12,7"/>
+     <TextBlock Name="Answer" TextWrapping="Wrap" LineHeight="21" Margin="0,10,0,0"/>
+     <TextBlock Text="¿Qué aprendiste?" Margin="0,14,0,5" FontWeight="SemiBold"/>
+     <TextBox Name="Notes" Height="62" MaxLength="600" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="7" BorderBrush="#A0BCAF" AutomationProperties.Name="Notas temporales"/>
+     <Button Name="Done" Background="#216348" Foreground="White" Margin="0,14,0,0"/>
+    </StackPanel>
+   </Border>
+  </Grid>
+  <TextBlock Margin="0,17,0,0" TextWrapping="Wrap" FontSize="13" Foreground="#425F53" Text="Ejemplos sin conexión. Las notas y el progreso se pierden al cerrar. Evita escribir datos personales."/>
+  <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" FontSize="12" Foreground="#425F53" Text="Uso gratuito para evaluación. Sin permiso de redistribución. Los comentarios en GitHub son públicos."/>
+ </StackPanel>
+ </ScrollViewer>
+</Window>
