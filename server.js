@@ -24,7 +24,7 @@ export function sample() {
   return demo
 }
 assets['/access.js']='access.js'
-export function buildServer(library,wa,now) {
+export function buildServer(library,wa,now,persist) {
   const access=panelAccess(()=>wa.stop?.(),now)
   const demo=sample()
   const server=createServer(async(req,res)=>{
@@ -79,8 +79,12 @@ export function buildServer(library,wa,now) {
         case '/vote': return json(vote(db,data))
         case '/preview': return json(preview(db.db))
         case '/review': return json(changeReview(db,data))
+        case '/persist':
+          check(db===library && persist && data.confirmed===true && db.db.location()===null)
+          persist()
+          break
         case '/state': return json({...db.state(),status:db===demo?'Demostración':wa.status,
-          temporaryAuth:!!wa.temporary,temporaryLibrary:db.db.location()===null})
+          canPersist:!!persist && db===library,temporaryAuth:!!wa.temporary,temporaryLibrary:db.db.location()===null})
         case '/import':
           check(Array.isArray(data.items) && data.items.length<=30000,'Importa hasta 30.000 enlaces por lote')
           return json(db.import(data.items.map(item=>({title:item?.title,url:item?.url,meta:item?.meta}))))

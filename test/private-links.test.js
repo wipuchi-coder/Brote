@@ -123,6 +123,8 @@ test('historial continuo desde texto propio, sin duplicados y con recepción sim
   ev.emit('messaging-history.set',{...response,peerDataRequestSessionId:'req2',messages:[old]})
   assert.equal((await wa.pairing()).searching,false)
   assert.equal(db.state().reels.length,2)
+  const {historical,live:direct,pages,reviewed}=await wa.pairing()
+  assert.deepEqual([historical,direct,pages,reviewed],[1,1,2,2])
   wa.searchAll()
   await flush()
   wa.finishHistory('Detenida')

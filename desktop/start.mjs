@@ -14,7 +14,11 @@ if(persistent) mkdirSync(dir,{recursive:true})
 const library=new Library(persistent?join(dir,'library.sqlite'):':memory:')
 const wa=new Connector(library,dir,{auth:temporaryAuth()})
 wa.temporary=true
-const server=buildServer(library,wa)
+const server=buildServer(library,wa,undefined,()=>{
+  mkdirSync(dir,{recursive:true})
+  library.persist(join(dir,'library.sqlite'))
+  console.log('saved')
+})
 const input=createInterface({input:process.stdin})
 let closing=false
 function close() {

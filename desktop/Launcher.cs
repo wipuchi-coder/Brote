@@ -5,8 +5,8 @@ using System.IO;
 using System.Threading;
 using System.Windows.Forms;
 using System.Reflection;
-[assembly: AssemblyTitle("Brote 0.3.3")]
-[assembly: AssemblyVersion("0.3.3.0")]
+[assembly: AssemblyTitle("Brote 0.3.4")]
+[assembly: AssemblyVersion("0.3.4.0")]
 
 class Launcher : Form {
     Process child;
@@ -18,7 +18,7 @@ class Launcher : Form {
     DateTime expires;
     const string Url = "http://127.0.0.1:3783/";
     Launcher() {
-        Text="Brote · 0.3.3";
+        Text="Brote · 0.3.4";
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Font=new Font("Segoe UI",11);
         AutoScaleMode=AutoScaleMode.Dpi;
@@ -33,10 +33,12 @@ class Launcher : Form {
         help.Text="Abre tu panel local y escribe el código que aparecerá aquí. Deja esta ventana abierta mientras estudias.";
         help.SetBounds(32,79,428,64);
         save.Text="Conservar mi biblioteca en este PC";
+        save.Checked=File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"BrotePreview31","library.sqlite"));
         save.SetBounds(30,145,425,32);
         var info=new Label{Text="Sin marcar, al cerrar pierdes los cambios. Si la activas, tus enlaces y notas se guardan sin cifrado propio en BrotePreview31. WhatsApp es opcional y requiere volver a vincular al reiniciar.",Font=new Font("Segoe UI",10)};
         info.SetBounds(32,181,428,84);
-        open.Text="Abrir Brote";
+        open.Text=save.Checked?"Abrir mi biblioteca":"Abrir Brote";
+        save.CheckedChanged+=delegate {open.Text=save.Checked?"Abrir mi biblioteca":"Abrir en modo temporal";};
         open.FlatStyle=FlatStyle.Flat;
         open.ForeColor=Color.White;
         open.BackColor=Color.FromArgb(26,95,70);
@@ -52,7 +54,13 @@ class Launcher : Form {
         var timer=new System.Windows.Forms.Timer{Interval=1000};
         timer.Tick+=delegate { if(DateTime.UtcNow>=expires) code.Text=""; };
         timer.Start();
-        FormClosing+=delegate {
+        FormClosing+=(sender,e)=>{
+            if(ready && !save.Checked && child!=null && !child.HasExited && e.CloseReason==CloseReason.UserClosing &&
+                MessageBox.Show("Los cambios temporales se perderán. Vuelve al panel para revisar tus enlaces antes de salir. ¿Cerrar de todas formas?",
+                    "Brote",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes) {
+                e.Cancel=true;
+                return;
+            }
             closing=true;
             timer.Stop();
             if(child==null || child.HasExited) return;
@@ -71,6 +79,11 @@ class Launcher : Form {
             ready=true;
             help.Text="Introduce el código solo en "+Url+"\nCierra esta ventana para detener Brote.";
             RequestCode();
+            return;
+        }
+        if(line=="saved") {
+            save.Checked=true;
+            open.Text="Generar código y abrir panel";
             return;
         }
         if(!ready) return;

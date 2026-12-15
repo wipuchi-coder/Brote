@@ -106,6 +106,15 @@ function render() {
   for(const r of reels) counts.set(r.category,(counts.get(r.category)||0)+1)
   $('#demoBar').hidden=!demo
   $('#mode').textContent=demo?'Ejemplos':state.temporaryLibrary?'Temporal · se borra al cerrar':'Biblioteca en este PC'
+  $('#persist').hidden=demo || !state.canPersist || !state.temporaryLibrary
+  $('#persist').onclick=async()=>{
+    if(!confirm('¿Guardar vídeos, notas, reglas y progreso en BrotePreview31 sin cifrado propio? No se guardan las credenciales de WhatsApp ni se reemplaza una biblioteca existente.')) return
+    try {
+      await api('persist',{confirmed:true})
+      await refresh()
+      notice('Biblioteca guardada en este PC')
+    } catch(e){error(e)}
+  }
   $('#connect').hidden=demo
   $('#connect').innerHTML=icon('chat')+(state.status==='Sin conectar'?'Conectar WhatsApp':'WhatsApp · '+esc(state.status))
   $('#date').textContent=shortDate(day).toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})
@@ -190,6 +199,7 @@ function editReel(r) {
   const ref=creator && {key:creator.key,previous}
   modal('Notas y categoría',`<form><label>Título<input id="name" maxlength="240" value="${esc(r.title)}" placeholder="¿Qué enseña este vídeo?"></label>
     <label>Categoría<select id="category">${option('','Automática · '+r.category,r.manual?r.category:'')}${[...categories].map(n=>option(n,n,r.manual?r.category:'')).join('')}</select></label>
+    <small>Con Automática, al guardar el título se aplican primero tus reglas y después el diccionario temático local.</small>
     ${creator?`<fieldset class="pref"><legend>${esc(creator.label)}</legend>
       <p>${r.meta.handle?'Cuenta identificada en el enlace.':'Nombre inferido de la vista previa. Puede coincidir con otras cuentas. Solo se usará cuando falte la cuenta en la URL.'}</p>
       <p>${previous?'Preferencia actual · '+esc(previous):'Sin preferencia guardada'}</p>
@@ -298,7 +308,7 @@ $('#connect').onclick=()=>{
     <img hidden id="qr" alt="Código de vinculación"><b id="connection"></b><button id="pair" class="primary" disabled>Consultando estado…</button>
     <section id="history" class="pref" hidden>
       <h3>Enlaces de tu chat personal</h3>
-      <span id="received"></span>
+      <span id="received"></span><p id="progressHistory"></p>
       <p>Los vídeos nuevos llegan automáticamente mientras estés conectado. Para traer los anteriores, inicia la búsqueda. Si hace falta una referencia, envíate la palabra <b>Brote</b> desde tu teléfono. WhatsApp puede entregar solo parte del historial.</p>
       <button id="previous" class="outline" disabled>Importar todo el historial disponible</button>
       <small id="resultHistory" role="status"></small>
@@ -321,6 +331,7 @@ $('#connect').onclick=()=>{
       if(!$('#pair')) return
       $('#history').hidden=info.status!=='Conectado'
       $('#received').textContent='Vídeos añadidos en esta conexión · '+(info.added||0)
+      $('#progressHistory').textContent='Historial · '+info.historical+' — En directo · '+info.live+' — Última búsqueda · '+info.pages+' lotes y '+info.reviewed+' mensajes propios revisados'
       $('#previous').dataset.running=String(info.searching)
       $('#previous').textContent=info.searching?'Detener búsqueda':'Importar todo el historial disponible'
       $('#resultHistory').textContent=info.historyStatus || 'Listo para buscar. También puedes importar el TXT de tu chat personal.'

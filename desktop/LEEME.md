@@ -1,8 +1,10 @@
-# Brote 0.3.3 · Vista previa privada de Windows
+# Brote 0.3.4 · Vista previa privada de Windows
 
 Extrae toda la carpeta y abre Brote.exe. No muevas el ejecutable fuera de su carpeta. Usa **Abrir Brote** y copia el código de la ventana en la pestaña de 127.0.0.1, puerto 3783. Para detener el servicio cierra la ventana de Brote. Bloquear o recargar el panel pausa la conexión y requiere otro código.
 
-Elige **Conservar mi biblioteca** en cada arranque para recuperar tu progreso de esta versión. Se guardan vídeos, notas, etiquetas, reglas, evaluaciones y tareas en %LOCALAPPDATA%\BrotePreview31\library.sqlite sin cifrado propio. El modo temporal usa memoria y pierde los cambios al salir. Los recordatorios se configuran en el navegador. Los sitios de vídeo reciben tu visita al abrir sus enlaces.
+Si existe una biblioteca, **Conservar mi biblioteca** aparece marcado. Pulsa Enter para abrirla. Desmarca la opción solo para trabajar temporalmente. Si aún no existe otra biblioteca, puedes pulsar **Conservar biblioteca** en el panel temporal sin desconectar WhatsApp. Una biblioteca existente nunca se reemplaza desde ese botón. Se guardan vídeos, notas, etiquetas, reglas, evaluaciones y tareas en %LOCALAPPDATA%\BrotePreview31\library.sqlite sin cifrado propio. El modo temporal usa memoria y pierde los cambios al salir. Los recordatorios se configuran en el navegador. Los sitios de vídeo reciben tu visita al abrir sus enlaces.
+
+El panel de WhatsApp distingue las altas del historial y las recibidas en directo. Los lotes y mensajes revisados corresponden a la búsqueda más reciente y pueden incluir repeticiones. Una URL sin título puede quedar por clasificar. En Notas y categoría, escribe un título y selecciona Automática para usar el diccionario local.
 
 ## Primer plan
 
