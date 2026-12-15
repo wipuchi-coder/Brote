@@ -62,5 +62,5 @@ test('conector simulado importa vídeos del chat propio y descarta mensajes ajen
   send('100@s.whatsapp.net',youtube)
   connector.stop()
   send('100@s.whatsapp.net','vimeo.com/654321')
-  assert.deepEqual(db.state().reels.map(r=>r.category),['Programación'])
+  assert.deepEqual(db.state().reels.map(r=>r.category),[pending])
 })

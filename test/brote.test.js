@@ -98,7 +98,7 @@ const batch=[msg('100@s.whatsapp.net'),msg('999@lid',true,second),msg('100@s.wha
 test('aislamiento del chat propio incluso con datos incompletos',()=>{
   const own=collect(batch,me)
   assert.equal(own.length,2)
-  assert.equal(own[0].title,'Aprende Python Listas')
+  assert.deepEqual(own[0],{url:first,title:''})
   assert.equal(collect(batch,undefined).length,0)
 })
 function mock(identity={me}) {
@@ -121,7 +121,7 @@ test('inicio local y configuración mínima de Baileys',async()=>{
     assert.equal(socket[key],false,key)
   assert.equal(socket.shouldSyncHistoryMessage({}),false)
   assert.equal(await socket.getMessage({}),undefined)
-  assert.deepEqual(ev.eventNames().sort(),['connection.update','creds.update','messages.upsert'])
+  assert.deepEqual(ev.eventNames().sort(),['connection.update','creds.update','messages.upsert','messaging-history.set'])
   assert.equal(socket.shouldIgnoreJid(me.id),true)
   creds.me=me
   for(const jid of [me.id,me.lid,'100@s.whatsapp.net','999@lid','100@c.us'])
@@ -168,9 +168,11 @@ test('una nota manual se puede editar aunque su regla ya no exista',()=>{
   db.edit({id:1,category:'Idiomas',title:'ejemplo',note:'Notas de la clase'})
   assert.equal(db.state().reels.find(r=>r.id===1).note,'Notas de la clase')
 })
-test('el chat propio también funciona con identificador alternativo y pie de imagen',()=>{
+test('el identificador alternativo admite texto pero nunca pies de imagen',()=>{
   const message={key:{remoteJid:'998@lid',remoteJidAlt:'100@s.whatsapp.net',fromMe:true},message:{imageMessage:{caption:first+' #python'}}}
-  assert.equal(collect([message],{id:me.id})[0].title,'#python')
+  assert.deepEqual(collect([message],{id:me.id}),[])
+  message.message={conversation:first}
+  assert.equal(collect([message],{id:me.id})[0].url,first)
   message.key.remoteJid='123@g.us'
   assert.equal(collect([message],me).length,0)
   assert.equal(collect([msg('123@g.us'),msg('998@lid')],me).length,0)
