@@ -299,28 +299,31 @@ $('#connect').onclick=()=>{
     <section id="history" class="pref" hidden>
       <h3>Enlaces de tu chat personal</h3>
       <span id="received"></span>
-      <p>Envíate desde tu teléfono un enlace de vídeo como mensaje nuevo. Servirá de referencia para buscar hasta 50 mensajes anteriores por pulsación.</p>
-      <button id="previous" class="outline" disabled>Buscar enlaces anteriores</button>
+      <p>Los vídeos nuevos llegan automáticamente mientras estés conectado. Para traer los anteriores, inicia la búsqueda. Si hace falta una referencia, envíate la palabra <b>Brote</b> desde tu teléfono. WhatsApp puede entregar solo parte del historial.</p>
+      <button id="previous" class="outline" disabled>Importar todo el historial disponible</button>
       <small id="resultHistory" role="status"></small>
       <button id="manualImport" class="link">Importar desde un TXT</button>
     </section>
     <p>Bloquear, recargar o cerrar la pestaña solicita pausar WhatsApp. Para revocar el acceso, desvincula el dispositivo desde el teléfono.</p>`)
   $('#manualImport').onclick=()=>{dialog.addEventListener('close',add,{once:true});dialog.close()}
   $('#previous').onclick=()=>{
-    if(confirm('¿Solicitar al teléfono hasta 50 mensajes anteriores de tu chat personal? WhatsApp puede entregar contenido completo. Brote guarda solo las URL de vídeo compatibles.')) poll('previous')
+    if($('#previous').dataset.running==='true') return poll('cancelHistory')
+    if(confirm('¿Buscar todos los enlaces disponibles de tu chat personal en lotes de hasta 50 mensajes? WhatsApp puede entregar contenido completo. Brote guarda solo las URL de vídeo compatibles. Puedes detener la búsqueda en cualquier momento.')) poll('searchAll')
   }
   let busy=false
   async function poll(action) {
     if(busy || !$('#pair')) return
     busy=true
+    $('#previous').disabled=true
     try {
       $('#error').textContent=''
-      const info=await api('whatsapp',{action,confirmed:action==='previous'})
+      const info=await api('whatsapp',{action,confirmed:action==='searchAll'})
       if(!$('#pair')) return
       $('#history').hidden=info.status!=='Conectado'
       $('#received').textContent='Vídeos añadidos en esta conexión · '+(info.added||0)
-      $('#previous').disabled=!info.canSearch
-      $('#resultHistory').textContent=info.historyStatus || (info.canSearch?'Ya puedes buscar.':'Esperando tu primer enlace…')
+      $('#previous').dataset.running=String(info.searching)
+      $('#previous').textContent=info.searching?'Detener búsqueda':'Importar todo el historial disponible'
+      $('#resultHistory').textContent=info.historyStatus || 'Listo para buscar. También puedes importar el TXT de tu chat personal.'
       $('#connection').textContent=info.status
       $('#qr').hidden=!info.image
       if(info.image) $('#qr').src=info.image
@@ -328,7 +331,7 @@ $('#connect').onclick=()=>{
       $('#pair').textContent=info.active?'Pausar conexión':'Activar recepción de enlaces'
       $('#pair').disabled=false
       $('#pair').onclick=()=>poll(info.active?'stop':'start')
-    } catch(e) {error(e)} finally {busy=false}
+    } catch(e) {error(e)} finally {busy=false; if($('#previous')) $('#previous').disabled=false}
   }
   poll()
   pairingTimer=setInterval(()=>poll(),2500)

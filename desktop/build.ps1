@@ -26,7 +26,7 @@ $fw=Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319'
 & "$fw/csc.exe" /nologo /codepage:65001 /target:winexe /optimize+ /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /win32icon:.verificacion\demo\Brote.ico "/out:$dir/Brote.exe" desktop\Launcher.cs
 if($LASTEXITCODE){throw 'Error al compilar el lanzador'}
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-[IO.Compression.ZipFile]::CreateFromDirectory($dir.FullName,"$root/Brote-0.3.2.zip",[IO.Compression.CompressionLevel]::Optimal,$true)
-& "$fw/csc.exe" /nologo /codepage:65001 /target:winexe /optimize+ /reference:System.Windows.Forms.dll /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll /win32icon:.verificacion\demo\Brote.ico "/resource:$root/Brote-0.3.2.zip,package" "/out:$root/Instalar-Brote.exe" desktop\Setup.cs
+[IO.Compression.ZipFile]::CreateFromDirectory($dir.FullName,"$root/Brote-0.3.3.zip",[IO.Compression.CompressionLevel]::Optimal,$true)
+& "$fw/csc.exe" /nologo /codepage:65001 /target:winexe /optimize+ /reference:System.Windows.Forms.dll /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll /win32icon:.verificacion\demo\Brote.ico "/resource:$root/Brote-0.3.3.zip,package" "/out:$root/Instalar-Brote.exe" desktop\Setup.cs
 if($LASTEXITCODE){throw 'Error al compilar el instalador'}
 Write-Output $root.FullName

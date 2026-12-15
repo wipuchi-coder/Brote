@@ -92,7 +92,13 @@ export function buildServer(library,wa,now) {
           check(db===library)
           if(data.action==='start') await wa.start()
           if(data.action==='stop') wa.stop()
+          if(data.action==='cancelHistory') wa.finishHistory('Búsqueda detenida. Sigues recibiendo enlaces nuevos.')
+          if(data.action==='searchAll') {
+            check(data.confirmed===true,'Confirma la búsqueda en el chat personal.')
+            wa.searchAll()
+          }
           if(data.action==='previous') {
+            check(!wa.searching,'Ya hay una búsqueda en curso.')
             check(data.confirmed===true,'Confirma la búsqueda en el chat personal.')
             await wa.previous()
           }

@@ -1,4 +1,4 @@
-# Brote 0.3.2 · Vista previa privada de Windows
+# Brote 0.3.3 · Vista previa privada de Windows
 
 Extrae toda la carpeta y abre Brote.exe. No muevas el ejecutable fuera de su carpeta. Usa **Abrir Brote** y copia el código de la ventana en la pestaña de 127.0.0.1, puerto 3783. Para detener el servicio cierra la ventana de Brote. Bloquear o recargar el panel pausa la conexión y requiere otro código.
 
@@ -12,6 +12,6 @@ Elige **Conservar mi biblioteca** en cada arranque para recuperar tu progreso de
 
 ## WhatsApp opcional
 
-Baileys es un cliente no oficial y puede implicar restricciones de cuenta. El dispositivo vinculado puede recibir datos de otros chats. Brote filtra mensajes nuevos del chat contigo mismo. Una vez conectado, envíate un enlace nuevo al chat contigo mismo como texto. Pulsa Buscar enlaces anteriores para solicitar al teléfono un lote de hasta 50 mensajes. Repite solo si quieres otro lote. Si no llega una respuesta verificable, usa el TXT del chat personal. El dispositivo puede recibir contenido completo. Brote guarda solo las URL compatibles, sin texto, archivos ni etiquetas. Añade las categorías en Biblioteca. No compartas el QR. Usa **Conectar WhatsApp** solo si aceptas estos riesgos. Las claves del conector de esta versión permanecen en memoria hasta detener el programa. Desvincula el dispositivo en el teléfono al terminar. La entrega real aún no se ha validado.
+Baileys es un cliente no oficial y puede implicar restricciones de cuenta. El dispositivo vinculado puede recibir datos de otros chats. Brote filtra mensajes nuevos del chat contigo mismo. Pulsa Importar todo el historial disponible. Si se solicita, envíate la palabra Brote desde el teléfono. Se solicitan lotes sucesivos de hasta 50 mensajes mientras haya avance. Detener búsqueda mantiene la recepción de nuevos enlaces. WhatsApp puede entregar solo una parte. Si no llega una respuesta verificable, usa el TXT del chat personal. El dispositivo puede recibir contenido completo. Brote guarda solo las URL compatibles, sin texto, archivos ni etiquetas. Añade las categorías en Biblioteca. No compartas el QR. Usa **Conectar WhatsApp** solo si aceptas estos riesgos. Las claves del conector de esta versión permanecen en memoria hasta detener el programa. Desvincula el dispositivo en el teléfono al terminar. La entrega real aún no se ha validado.
 
 Paquete privado de prueba con componentes de desarrollo. Sin firma de editor ni autorización de redistribución. No adjuntes datos personales a comentarios públicos.
