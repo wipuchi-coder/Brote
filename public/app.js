@@ -1,4 +1,4 @@
-import {classify,parseExport,fold,pending,defaults,creatorIdentity} from './rules.js'
+import {classify,linksOnly,parseExport,fold,pending,defaults,creatorIdentity} from './rules.js'
 import {request} from './access.js'
 
 const $=s=>document.querySelector(s)
@@ -118,7 +118,7 @@ function render() {
     <div class="row stat"><span>Tareas completadas</span><b>${week.reduce((n,d)=>n+d.count,0)}</b></div></div>`
   const topics=`<div class="card topics"><h2>Temas guardados</h2>${[...counts].sort((a,b)=>b[1]-a[1]).map(([name,n])=>
     `<button class="topic" data-topic="${esc(name)}"><i class="${color(name)}"></i>${esc(name)}<small>${n}</small></button>`).join('')}</div>`
-  const hint=`<div class="card hint"><h2>Una pista al guardar</h2><p>Escribe <b>#inglés</b> o <b>#python</b> junto al enlace. Brote usa tus palabras y la vista previa de WhatsApp para reconocer el tema.</p></div>`
+  const hint=`<div class="card hint"><h2>Una pista al guardar</h2><p>Al pegar un enlace manualmente incluye <b>#inglés</b> o <b>#python</b>. Desde WhatsApp y TXT solo se guardan enlaces. Asigna el tema en Biblioteca.</p></div>`
   let main=''
   if(library && reels.length) {
     main=`<div class="filters"><input id="search" aria-label="Buscar" placeholder="Buscar título, tema o nota" value="${esc(search)}">
@@ -223,7 +223,7 @@ function add() {
     <textarea aria-label="Enlaces" id="links" rows="5" placeholder="https://www.instagram.com/reel/Ejemplo/ #inglés"></textarea>
     <div id="previewLinks" role="status"></div>
     <label>O elige el chat exportado sin archivos multimedia<input id="file" type="file" accept=".txt,text/plain"></label>
-    <p>Usa el archivo .txt descomprimido. Se importan los vídeos compatibles de todos los remitentes de ese archivo y hasta 240 caracteres de contexto, la cuenta de la URL y hasta 30 etiquetas por mensaje. Los duplicados se combinan.</p>
+    <p>Usa el .txt sin comprimir del chat contigo mismo. Del archivo se extraen solo URL compatibles de todos los remitentes. Al pegar a mano sí puedes incluir tu descripción.</p>
     <button class="primary" type="submit">Importar a ${demo?'la demostración':'mi biblioteca'}</button></form>`)
   $('#links').oninput=()=>{
     const input=$('#links').value
@@ -235,7 +235,7 @@ function add() {
   form(async()=>{
     const file=$('#file').files[0]
     if(file && (!/\.txt$/i.test(file.name) || file.size>32*1024*1024)) throw Error('Elige un archivo .txt de hasta 32 MB.')
-    const items=[...parseExport($('#links').value),...parseExport(file?await file.text():'')]
+    const items=[...parseExport($('#links').value),...linksOnly(file?await file.text():'')]
     if(!items.length) throw Error('No encontré enlaces compatibles. Revisa el texto o el archivo.')
     const result=await api('import',{items})
     filter=status=search=''
@@ -292,24 +292,40 @@ function settings() {
 $('#settings').onclick=settings
 $('#connect').onclick=()=>{
   modal('Conectar WhatsApp',`<p><b>Brote local</b> inicia sin conexión a WhatsApp. Puedes pegar enlaces o importar un TXT sin credenciales.</p>
-    <p><b>Brote conectado</b> intenta captar enlaces nuevos del chat contigo mismo. Para recuperar los que falten, usa el TXT. Activa la conexión en cada inicio.</p>
+    <p><b>Brote conectado</b> guarda automáticamente solo URL compatibles que envías como texto al chat contigo mismo. Ignora fotos, pies de foto, adjuntos, etiquetas y descripciones. Puedes poner el tema después en Biblioteca.</p>
     <p>Baileys es un cliente no oficial. Usarlo puede implicar restricciones de cuenta. El dispositivo vinculado puede recibir datos de otros chats. ${state.temporaryAuth?'Las claves de esta versión se mantienen en memoria hasta cerrar el programa. Desvincula el dispositivo en tu teléfono al terminar.':'Puede guardar claves e identificadores en este PC.'} Puede reconectarse mientras el programa siga abierto.</p>
     <p>Para vincularlo, abre WhatsApp en el teléfono, entra en <b>Dispositivos vinculados</b> y elige <b>Vincular un dispositivo</b>. Escanea el QR aquí y mantenlo en privado.</p>
     <img hidden id="qr" alt="Código de vinculación"><b id="connection"></b><button id="pair" class="primary" disabled>Consultando estado…</button>
+    <section id="history" class="pref" hidden>
+      <h3>Enlaces de tu chat personal</h3>
+      <span id="received"></span>
+      <p>Envíate desde tu teléfono un enlace de vídeo como mensaje nuevo. Servirá de referencia para buscar hasta 50 mensajes anteriores por pulsación.</p>
+      <button id="previous" class="outline" disabled>Buscar enlaces anteriores</button>
+      <small id="resultHistory" role="status"></small>
+      <button id="manualImport" class="link">Importar desde un TXT</button>
+    </section>
     <p>Bloquear, recargar o cerrar la pestaña solicita pausar WhatsApp. Para revocar el acceso, desvincula el dispositivo desde el teléfono.</p>`)
+  $('#manualImport').onclick=()=>{dialog.addEventListener('close',add,{once:true});dialog.close()}
+  $('#previous').onclick=()=>{
+    if(confirm('¿Solicitar al teléfono hasta 50 mensajes anteriores de tu chat personal? WhatsApp puede entregar contenido completo. Brote guarda solo las URL de vídeo compatibles.')) poll('previous')
+  }
   let busy=false
   async function poll(action) {
     if(busy || !$('#pair')) return
     busy=true
     try {
       $('#error').textContent=''
-      const info=await api('whatsapp',{action})
+      const info=await api('whatsapp',{action,confirmed:action==='previous'})
       if(!$('#pair')) return
+      $('#history').hidden=info.status!=='Conectado'
+      $('#received').textContent='Vídeos añadidos en esta conexión · '+(info.added||0)
+      $('#previous').disabled=!info.canSearch
+      $('#resultHistory').textContent=info.historyStatus || (info.canSearch?'Ya puedes buscar.':'Esperando tu primer enlace…')
       $('#connection').textContent=info.status
       $('#qr').hidden=!info.image
       if(info.image) $('#qr').src=info.image
       else $('#qr').removeAttribute('src')
-      $('#pair').textContent=info.active?'Pausar conexión':'Iniciar conexión'
+      $('#pair').textContent=info.active?'Pausar conexión':'Activar recepción de enlaces'
       $('#pair').disabled=false
       $('#pair').onclick=()=>poll(info.active?'stop':'start')
     } catch(e) {error(e)} finally {busy=false}

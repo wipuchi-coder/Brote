@@ -5,8 +5,8 @@ using System.IO;
 using System.Threading;
 using System.Windows.Forms;
 using System.Reflection;
-[assembly: AssemblyTitle("Brote 0.3.1")]
-[assembly: AssemblyVersion("0.3.1.0")]
+[assembly: AssemblyTitle("Brote 0.3.2")]
+[assembly: AssemblyVersion("0.3.2.0")]
 
 class Launcher : Form {
     Process child;
@@ -18,7 +18,7 @@ class Launcher : Form {
     DateTime expires;
     const string Url = "http://127.0.0.1:3783/";
     Launcher() {
-        Text="Brote · 0.3.1";
+        Text="Brote · 0.3.2";
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Font=new Font("Segoe UI",11);
         AutoScaleMode=AutoScaleMode.Dpi;

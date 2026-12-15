@@ -92,6 +92,10 @@ export function buildServer(library,wa,now) {
           check(db===library)
           if(data.action==='start') await wa.start()
           if(data.action==='stop') wa.stop()
+          if(data.action==='previous') {
+            check(data.confirmed===true,'Confirma la búsqueda en el chat personal.')
+            await wa.previous()
+          }
           if(!authorized()) return denied()
           const info=await wa.pairing()
           return authorized()?json(info):denied()
