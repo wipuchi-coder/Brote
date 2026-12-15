@@ -25,6 +25,7 @@ Los identificadores corresponden al historial original de la rama main. Las fase
 | 2.3 | [Acceso al panel y bloqueo automático](docs/FASE_23.md) | `56ea854`, `93180f5` |
 | 2.4 | [Respaldo cifrado y recuperación en laboratorio](docs/FASE_24.md) | `167b576`, `f64c9ce` |
 | 2.4.1 | [Recuperación entre procesos y resistencia a interrupciones](docs/FASE_241.md) | `df36115`, `d983707` |
+| 2.4.2 | [Recuperación autónoma y cuarentena reversible](docs/FASE_242.md) | `a3596de`, `a9b77b2` |
 
 ## 0.1.0 · 14 de diciembre de 2026 · Prototipo privado
 

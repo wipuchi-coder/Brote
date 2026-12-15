@@ -92,3 +92,7 @@ Inventariar los datos, evaluar cifrado y ensayar copias verificadas en memoria a
 ## Fase 2.4.1 · incidencia #11
 
 Medir tres tamaños, proteger huellas entre procesos y provocar cortes antes de confirmar la copia. Se verificaron las cuatro tablas y la conservación de la generación anterior. Pasaron 59 pruebas locales. [Resultados y límites](FASE_241.md).
+
+## Fase 2.4.2 · incidencia #13
+
+Recuperar sin identificador, conservar copias válidas y simular falta de espacio con datos ficticios. Se verificó la ejecución en segundo plano y pasaron 63 pruebas locales. [Criterios para Windows, piloto y Android](FASE_242.md).
