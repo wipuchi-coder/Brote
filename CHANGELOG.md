@@ -23,6 +23,7 @@ Los identificadores corresponden al historial original de la rama main. Las fase
 | 2.2.3 | [Compatibilidad con Baileys, concurrencia y resistencia](docs/FASE_223.md) | `4665e09`, `81041f7`, `dc0d543` |
 | 2.2.4 | [Memoria y latencia durante 30 minutos](docs/FASE_224.md) | `eb88430`, `97b29a6` |
 | 2.3 | [Acceso al panel y bloqueo automático](docs/FASE_23.md) | `56ea854`, `93180f5` |
+| 2.4 | [Respaldo cifrado y recuperación en laboratorio](docs/FASE_24.md) | `167b576`, `f64c9ce` |
 
 ## 0.1.0 · 14 de diciembre de 2026 · Prototipo privado
 
