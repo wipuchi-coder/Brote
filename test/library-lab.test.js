@@ -60,7 +60,7 @@ test('rechaza referencias huérfanas en una copia auténtica',windows,()=>{
 
 test('el laboratorio rechaza cambios de esquema y exceso de tamaño',t=>{
   const lib=sample(t)
-  lib.set('extra','x'.repeat(4*1024*1024))
+  lib.set('extra','x'.repeat(24*1024*1024))
   assert.throws(()=>protectLibrary(lib),/incompatible/)
   lib.db.exec("DELETE FROM settings; CREATE TABLE nueva(id INTEGER)")
   assert.throws(()=>protectLibrary(lib),/incompatible/)

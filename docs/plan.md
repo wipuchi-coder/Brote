@@ -88,3 +88,7 @@ Implementado y revisado. Se verificaron en Edge el desbloqueo, la demostración,
 ## Fase 2.4 · incidencia #9
 
 Inventariar los datos, evaluar cifrado y ensayar copias verificadas en memoria antes de diseñar el borrado. Se verificaron las cuatro tablas, los rechazos y la vista previa con 55 pruebas locales aprobadas en total. [Decisiones y límites](FASE_24.md).
+
+## Fase 2.4.1 · incidencia #11
+
+Medir tres tamaños, proteger huellas entre procesos y provocar cortes antes de confirmar la copia. Se verificaron las cuatro tablas y la conservación de la generación anterior. Pasaron 59 pruebas locales. [Resultados y límites](FASE_241.md).
