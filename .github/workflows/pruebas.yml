@@ -27,3 +27,9 @@ jobs:
         run: npm.cmd ci --ignore-scripts --no-audit --no-fund
       - name: Probar con datos ficticios y DPAPI
         run: npm.cmd test
+      - name: Compilar y comprobar la demostración de Windows
+        shell: powershell
+        run: |
+          powershell.exe -NoProfile -File demo/build.ps1
+          if ($LASTEXITCODE) { exit 1 }
+          powershell.exe -NoProfile -File demo/check.ps1

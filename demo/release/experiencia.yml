@@ -1,0 +1,28 @@
+name: Experiencia con Brote
+description: Comparte una sugerencia o un problema de la demo de Windows.
+title: "[Demo 0.3.0] "
+body:
+  - type: markdown
+    attributes:
+      value: "Tu respuesta será pública. Evita nombres, enlaces, capturas, notas personales y datos del equipo."
+  - type: dropdown
+    id: avance
+    attributes:
+      label: ¿Hasta dónde llegaste?
+      options:
+        - No pude abrir la aplicación
+        - Abrí la demo
+        - Completé una tarea
+        - Probé los dos días
+    validations:
+      required: true
+  - type: textarea
+    id: experiencia
+    attributes:
+      label: ¿Qué te resultó útil o te impidió avanzar?
+    validations:
+      required: true
+  - type: textarea
+    id: mejora
+    attributes:
+      label: ¿Qué cambiarías para volver mañana?

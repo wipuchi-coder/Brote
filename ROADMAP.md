@@ -1,6 +1,6 @@
 # Hoja de ruta
 
-**Estado actual** · Repositorio privado en GitHub desde la fase 0.3. La apertura pública sigue pendiente de autorización.
+**Estado actual** · Desarrollo privado. Se autoriza distribuir únicamente la [demo de evaluación de Windows](docs/FASE_30.md) mediante un repositorio público separado. Pendientes validación en equipo limpio, instalación y actualización.
 
 | Fase | Entrega | Criterio de cierre |
 |---|---|---|
