@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Brote · Validar recomendaciones</title>
+  <link rel="icon" href="/brote.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/validation.css">
+  <script type="module" src="/access.js"></script>
+</head>
+<body>
+<form id="unlock" class="card" autocomplete="off">
+  <div class="brand"><img src="/brote.svg" width="42" height="42" alt="">Brote</div>
+  <h1>Validar recomendaciones</h1>
+  <p>Comprueba que la dirección coincida con la consola de Brote. Introduce el código que aparece allí. Pulsa Enter en la consola para renovarlo.</p>
+  <label for="code">Código de un solo uso</label>
+  <input id="code" type="password" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required>
+  <small>Válido durante 2 minutos. No lo compartas.</small>
+  <button class="primary" type="submit">Desbloquear</button>
+  <div id="accessError" role="alert"></div>
+</form>
+<div id="panel" hidden>
+  <header><div class="wrap row bar">
+    <div class="brand"><img src="/brote.svg" width="38" height="38" alt="">Brote</div>
+    <button id="lock" class="outline">Bloquear</button>
+  </div></header>
+  <div id="demoBar" hidden>Ejemplos ficticios · Las decisiones se pierden al cerrar la consola.</div>
+  <main class="wrap">
+    <div class="heading"><div>
+      <div class="eyebrow">Biblioteca en solo lectura</div>
+      <h1>Centro de validación de recomendaciones</h1>
+      <p>Tu decisión se guarda por separado. Las categorías de tus vídeos se mantienen intactas.</p>
+    </div></div>
+    <div id="problem" role="alert"></div>
+    <div id="center"></div>
+    <div id="toast" role="status" hidden></div>
+  </main>
+</div>
+</body>
+</html>

@@ -84,7 +84,9 @@ const prompts={
 function reel(r,task) {
   return `<article class="card task ${r.done?'done':''}">
     ${task?`<button class="check" data-done="${r.id}" aria-label="${r.done?'Desmarcar':'Completar'} ${esc(titleOf(r))}" aria-pressed="${!!r.done}">${r.done?icon('check'):''}</button>`:''}
-    <div class="body"><div class="meta"><span class="tag ${color(r.category)}">${esc(r.category)}</span>
+    <div class="body"><div class="meta"><select class="tag quick ${color(r.category)}" data-category="${r.id}" aria-label="Cambiar categoría de ${esc(titleOf(r))}" title="Cambiar categoría">
+      ${[...new Set([...Object.keys(state.rules),...state.topics,pending,r.category])].map(n=>option(n,n,r.category)).join('')}
+    </select>
       <small>${r.done?'Completado':task?'5 min aprox.':'Pendiente'}</small></div>
       <h3>${esc(titleOf(r))}</h3>
       ${task?'':'<details><summary>Metadatos</summary><p>'+esc([
@@ -108,7 +110,7 @@ function render() {
   $('#mode').textContent=demo?'Ejemplos':state.temporaryLibrary?'Temporal · se borra al cerrar':'Biblioteca en este PC'
   $('#persist').hidden=demo || !state.canPersist || !state.temporaryLibrary
   $('#persist').onclick=async()=>{
-    if(!confirm('¿Guardar vídeos, notas, reglas y progreso en BrotePreview31 sin cifrado propio? No se guardan las credenciales de WhatsApp ni se reemplaza una biblioteca existente.')) return
+    if(!confirm('¿Guardar vídeos, notas, reglas y progreso en la carpeta local de Brote sin cifrado propio? No se guardan las credenciales de WhatsApp ni se reemplaza una biblioteca existente.')) return
     try {
       await api('persist',{confirmed:true})
       await refresh()
@@ -171,6 +173,17 @@ async function refresh() {
     if(filter && !state.reels.some(r=>r.category===filter)) filter=''
     render()
   } catch(e){ error(e) }
+}
+$('#content').onchange=async e=>{
+  const select=e.target
+  if(!select.dataset.category) return
+  const r=state.reels.find(row=>row.id===Number(select.dataset.category))
+  select.disabled=true
+  try {
+    await api('category',{id:r.id,category:select.value,previous:r.category,manual:r.manual})
+    notice('Categoría manual guardada')
+  } catch(err){select.value=r.category;error(err)}
+  finally {select.disabled=false;await refresh()}
 }
 $('#content').onclick=async e=>{
   const btn=e.target.closest('button')
@@ -302,14 +315,22 @@ function settings() {
 $('#settings').onclick=settings
 $('#connect').onclick=()=>{
   modal('Conectar WhatsApp',`<p><b>Brote local</b> inicia sin conexión a WhatsApp. Puedes pegar enlaces o importar un TXT sin credenciales.</p>
-    <p><b>Brote conectado</b> guarda automáticamente solo URL compatibles que envías como texto al chat contigo mismo. Ignora fotos, pies de foto, adjuntos, etiquetas y descripciones. Puedes poner el tema después en Biblioteca.</p>
+    <p><b>Brote conectado</b> guarda los enlaces de vídeo del chat contigo mismo. ${state.autoTopics?'Clasifica cada enlace con el título y la descripción de su vista previa verificada, sin guardar esos textos. Si no hay señales suficientes, queda por clasificar. Pulsa la categoría para cambiarla.':'Puedes asignar el tema en Biblioteca.'}</p>
     <p>Baileys es un cliente no oficial. Usarlo puede implicar restricciones de cuenta. El dispositivo vinculado puede recibir datos de otros chats. ${state.temporaryAuth?'Las claves de esta versión se mantienen en memoria hasta cerrar el programa. Desvincula el dispositivo en tu teléfono al terminar.':'Puede guardar claves e identificadores en este PC.'} Puede reconectarse mientras el programa siga abierto.</p>
     <p>Para vincularlo, abre WhatsApp en el teléfono, entra en <b>Dispositivos vinculados</b> y elige <b>Vincular un dispositivo</b>. Escanea el QR aquí y mantenlo en privado.</p>
+    <section hidden id="anchorHelp" role="status">
+      <h3>Un último paso para importar tus vídeos</h3>
+      <p>En WhatsApp, abre el chat contigo mismo y envíate esta palabra desde el teléfono.</p>
+      <strong>Brote</strong>
+      <b>Esperando tu mensaje…</b>
+      <p>En cuanto llegue, la búsqueda continuará sola. Puedes detenerla más abajo.</p>
+    </section>
+    <p id="importConsent" hidden>Al vincular, Brote buscará automáticamente los vídeos del historial disponible de tu chat personal y recibirá los nuevos. Puedes detener la búsqueda.</p>
     <img hidden id="qr" alt="Código de vinculación"><b id="connection"></b><button id="pair" class="primary" disabled>Consultando estado…</button>
     <section id="history" class="pref" hidden>
       <h3>Enlaces de tu chat personal</h3>
       <span id="received"></span><p id="progressHistory"></p>
-      <p>Los vídeos nuevos llegan automáticamente mientras estés conectado. Para traer los anteriores, inicia la búsqueda. Si hace falta una referencia, envíate la palabra <b>Brote</b> desde tu teléfono. WhatsApp puede entregar solo parte del historial.</p>
+      <p>Los vídeos nuevos llegan automáticamente mientras estés conectado. ${state.autoTopics?'La búsqueda inicial es automática.':'Para traer los anteriores, inicia la búsqueda.'} WhatsApp puede entregar solo parte del historial.</p>
       <button id="previous" class="outline" disabled>Importar todo el historial disponible</button>
       <small id="resultHistory" role="status"></small>
       <button id="manualImport" class="link">Importar desde un TXT</button>
@@ -318,7 +339,7 @@ $('#connect').onclick=()=>{
   $('#manualImport').onclick=()=>{dialog.addEventListener('close',add,{once:true});dialog.close()}
   $('#previous').onclick=()=>{
     if($('#previous').dataset.running==='true') return poll('cancelHistory')
-    if(confirm('¿Buscar todos los enlaces disponibles de tu chat personal en lotes de hasta 50 mensajes? WhatsApp puede entregar contenido completo. Brote guarda solo las URL de vídeo compatibles. Puedes detener la búsqueda en cualquier momento.')) poll('searchAll')
+    if(confirm('¿Buscar todos los enlaces disponibles de tu chat personal en lotes de hasta 50 mensajes? WhatsApp puede entregar contenido completo. Brote guarda los enlaces compatibles con sus categorías. Puedes detener la búsqueda en cualquier momento.')) poll('searchAll')
   }
   let busy=false
   async function poll(action) {
@@ -327,21 +348,31 @@ $('#connect').onclick=()=>{
     $('#previous').disabled=true
     try {
       $('#error').textContent=''
-      const info=await api('whatsapp',{action,confirmed:action==='searchAll'})
+      const info=await api('whatsapp',{action,confirmed:action==='searchAll'||action==='startImport'})
       if(!$('#pair')) return
+      const waiting=!!info.waitingForAnchor
+      const showHelp=waiting && $('#anchorHelp').hidden
+      $('#anchorHelp').hidden=!waiting
+      $('#importConsent').hidden=!state.autoTopics || info.active
       $('#history').hidden=info.status!=='Conectado'
       $('#received').textContent='Vídeos añadidos en esta conexión · '+(info.added||0)
       $('#progressHistory').textContent='Historial · '+info.historical+' — En directo · '+info.live+' — Última búsqueda · '+info.pages+' lotes y '+info.reviewed+' mensajes propios revisados'
       $('#previous').dataset.running=String(info.searching)
       $('#previous').textContent=info.searching?'Detener búsqueda':'Importar todo el historial disponible'
+      $('#resultHistory').hidden=waiting
       $('#resultHistory').textContent=info.historyStatus || 'Listo para buscar. También puedes importar el TXT de tu chat personal.'
       $('#connection').textContent=info.status
       $('#qr').hidden=!info.image
       if(info.image) $('#qr').src=info.image
       else $('#qr').removeAttribute('src')
-      $('#pair').textContent=info.active?'Pausar conexión':'Activar recepción de enlaces'
+      if(showHelp) $('#anchorHelp').scrollIntoView({block:'center'})
+      if(info.image && !$('#qr').dataset.seen) {
+        $('#qr').dataset.seen='yes'
+        $('#qr').scrollIntoView({block:'center'})
+      }
+      $('#pair').textContent=info.active?'Pausar conexión':state.autoTopics?'Vincular e importar mis vídeos':'Activar recepción de enlaces'
       $('#pair').disabled=false
-      $('#pair').onclick=()=>poll(info.active?'stop':'start')
+      $('#pair').onclick=()=>poll(info.active?'stop':state.autoTopics?'startImport':'start')
     } catch(e) {error(e)} finally {busy=false; if($('#previous')) $('#previous').disabled=false}
   }
   poll()

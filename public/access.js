@@ -38,6 +38,15 @@ function activity(event) {
     if(time===lastActivity) deadline=time+remaining
   }).catch(()=>lock())
 }
+const desktop=document.body.hasAttribute('data-desktop')
+let launch=desktop && /^#brote=([A-Za-z0-9_-]{43})$/.exec(location.hash)?.[1]
+if(desktop){
+  history.replaceState(null,'','/')
+  for(const child of form.children) child.hidden=!child.matches('.brand,h1,p,#accessError')
+  form.querySelector('h1').textContent='Tu panel de Brote'
+  form.querySelector('p').textContent='En la ventana de Brote, pulsa «Volver a abrir el panel» para entrar.'
+  form.hidden=!!launch
+}
 form.onsubmit=async event=>{
   event.preventDefault()
   const input=document.querySelector('#code')
@@ -45,14 +54,15 @@ form.onsubmit=async event=>{
   if(button.disabled) return
   button.disabled=true
   feedback.textContent=''
-  const code=input.value
+  const code=launch || input.value
+  launch=undefined
   input.value=''
   try {
     const time=Date.now()
     const response=await send('login',{code})
     const result=await response.json()
     if(!response.ok) {
-      feedback.textContent=result.error
+      feedback.textContent=desktop?'Acceso vencido. Vuelve a abrir el panel desde Brote.':result.error
       input.focus()
       return
     }
@@ -79,5 +89,7 @@ form.onsubmit=async event=>{
   } catch {
     if(token) lock()
     else feedback.textContent='No se pudo conectar. Comprueba la consola de Brote.'
-  } finally {button.disabled=false}
+  } finally {button.disabled=false;if(!token && !closing) form.hidden=false}
 }
+
+if(launch) form.dispatchEvent(new Event('submit',{cancelable:true}))

@@ -1,5 +1,6 @@
 import {createServer} from 'node:http'
 import {readFileSync,mkdirSync} from 'node:fs'
+import {existsSync} from 'node:fs'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {execFile} from 'node:child_process'
@@ -24,9 +25,8 @@ export function sample() {
   return demo
 }
 assets['/access.js']='access.js'
-export function buildServer(library,wa,now,persist) {
-  const access=panelAccess(()=>wa.stop?.(),now)
-  const demo=sample()
+export function panelServer({onLock,now,handle,files=assets}) {
+  const access=panelAccess(onLock,now)
   const server=createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store')
     res.setHeader('Referrer-Policy','no-referrer')
@@ -42,8 +42,8 @@ export function buildServer(library,wa,now,persist) {
       if(req.headers.host!==host || (req.headers.origin && req.headers.origin!=='http://'+host))
         return json({error:'Origen no permitido'},403)
       const path=req.url.split('?')[0]
-      if(req.method==='GET' && Object.hasOwn(assets,path)) {
-        const name=assets[path]
+      if(req.method==='GET' && Object.hasOwn(files,path)) {
+        const name=files[path]
         const content=readFileSync(new URL('./public/'+name,import.meta.url))
         res.writeHead(200,{'Content-Type':types[name.split('.').pop()]+'; charset=utf-8'})
         return res.end(content)
@@ -73,6 +73,23 @@ export function buildServer(library,wa,now,persist) {
       if(path==='/logout') { access.lock();return json({ok:true}) }
       if(path==='/activity') return json(access.touch())
       if(path==='/session') return json({ok:true})
+      const result=await handle(path,data,json,authorized,denied)
+      if(!res.writableEnded) return authorized()?json(result):denied()
+    } catch (e) {
+      if(e instanceof RangeError || e instanceof SyntaxError) json({error:e instanceof SyntaxError?'Datos no válidos':e.message},400)
+      else json({error:'No se pudo completar la operación'},500)
+    }
+  })
+  server.issuePanelCode=access.issue
+  const expiry=setInterval(access.expire,1000)
+  server.on('close',()=>{clearInterval(expiry);access.lock()})
+  return server
+}
+
+export function buildServer(library,wa,now,persist) {
+  const demo=sample()
+  const server=panelServer({onLock:()=>wa.stop?.(),now,
+    async handle(path,data,json,authorized,denied) {
       const db=data.demo===true?demo:library
       switch(path) {
         case '/evaluation': return json(evaluation(db,data.key))
@@ -84,16 +101,21 @@ export function buildServer(library,wa,now,persist) {
           persist()
           break
         case '/state': return json({...db.state(),status:db===demo?'Demostración':wa.status,
-          canPersist:!!persist && db===library,temporaryAuth:!!wa.temporary,temporaryLibrary:db.db.location()===null})
+          autoTopics:!!wa.autoTopics,canPersist:!!persist && db===library,temporaryAuth:!!wa.temporary,temporaryLibrary:db.db.location()===null})
         case '/import':
           check(Array.isArray(data.items) && data.items.length<=30000,'Importa hasta 30.000 enlaces por lote')
           return json(db.import(data.items.map(item=>({title:item?.title,url:item?.url,meta:item?.meta}))))
+        case '/category': db.changeCategory(data); break
         case '/edit': db.edit(data); break
         case '/preference': db.write(()=>db.preference(data)); break
         case '/goal': db.setGoal(data.goal); break
         case '/settings': db.configure(data); break
         case '/whatsapp':
           check(db===library)
+          if(data.action==='startImport') {
+            check(wa.autoTopics && data.confirmed===true,'Confirma la importación del chat personal.')
+            await wa.startImport()
+          }
           if(data.action==='start') await wa.start()
           if(data.action==='stop') wa.stop()
           if(data.action==='cancelHistory') wa.finishHistory('Búsqueda detenida. Sigues recibiendo enlaces nuevos.')
@@ -112,15 +134,10 @@ export function buildServer(library,wa,now,persist) {
         default: return json({error:'Ruta desconocida'},404)
       }
       json({ok:true})
-    } catch (e) {
-      if(e instanceof RangeError || e instanceof SyntaxError) json({error:e instanceof SyntaxError?'Datos no válidos':e.message},400)
-      else json({error:'No se pudo completar la operación'},500)
     }
   })
   const timer=setInterval(()=>{library.schedule();demo.schedule()},30000)
-  server.issuePanelCode=access.issue
-  const expiry=setInterval(access.expire,1000)
-  server.on('close',()=>{clearInterval(expiry);access.lock();clearInterval(timer);demo.db.close()})
+  server.on('close',()=>{clearInterval(timer);demo.db.close()})
   return server
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
@@ -129,12 +146,20 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
     process.exit(1)
   }
   const testing=process.argv.includes('--prueba')
-  const dir=testing?null:join(process.env.LOCALAPPDATA || process.cwd(),'BroteLocal')
+  const study=!testing && process.argv.includes('--estudio')
+  const dir=study?join(process.env.LOCALAPPDATA,'BrotePreview31'):testing?null:join(process.env.LOCALAPPDATA || process.cwd(),'BroteLocal')
   if(dir) mkdirSync(dir,{recursive:true})
-  const library=new Library(testing?':memory:':join(dir,'brote.sqlite'))
-  const wa=testing ? {status:'Sin conectar',start(){},stop(){},pairing(){return {status:'Conexión desactivada en pruebas'}}} : new Connector(library,dir)
+  const file=testing?':memory:':join(dir,study?'library.sqlite':'brote.sqlite')
+  if(study && !existsSync(file)) throw Error('No se encontró la biblioteca de BrotePreview31')
+  const library=new Library(file)
+  if(study) {
+    const {applyTopics}=await import('./lib/auto-topics.js')
+    applyTopics(library.db,join(dir,'validation-0354.sqlite'))
+  }
+  const wa=testing ? {status:'Sin conectar',start(){},stop(){},pairing(){return {status:'Conexión desactivada en pruebas'}}} : new Connector(library,dir,study?{auth:(await import('./lib/temporary-auth.js')).temporaryAuth()}:{})
+  if(study) wa.temporary=true
   const server=buildServer(library,wa)
-  const port=testing?3782:3781
+  const port=study?3786:testing?3782:3781
   const address='http://127.0.0.1:'+port
   function open() {
     if(process.argv.includes('--abrir')) execFile('explorer.exe',[address],()=>{})
@@ -153,6 +178,7 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
       const code=server.issuePanelCode()
       process.stdout.write(code?'Código para '+address+' (2 minutos)  '+code+'\n':'Espera 30 segundos y pulsa Enter.\n')
     })
+    if(study) terminal.emit('line')
     terminal.on('close',()=>server.close())
     library.schedule()
     open()

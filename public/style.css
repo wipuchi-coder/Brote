@@ -62,6 +62,7 @@ progress::-webkit-progress-value{background:var(--green);border-radius:8px}
 .check{border:1.6px solid #98ae9d;width:25px;height:25px;padding:0;border-radius:50%;flex-shrink:0;margin-top:1px}
 .done .check{background:var(--green);color:white;border-color:var(--green)}
 .done h3{text-decoration:line-through;color:var(--muted)}
+.tag.quick{width:auto;max-width:100%;min-width:0;cursor:pointer;border:1px solid var(--line);padding:6px 10px}
 .tag{padding:4px 10px;border-radius:20px;font-weight:600;font-size:12px;line-height:1.5;background:#e5efe3;color:#32583c;overflow-wrap:anywhere}
 .c1{background:#ede8f9;color:#5d4786}.c2{background:#ffebd2;color:#8b4f1a}.c3{background:#e2eff8;color:#305b75}.c4{background:#fce6e6;color:#8f4546}
 .meta{margin-bottom:9px;flex-wrap:wrap;gap:8px}
@@ -157,3 +158,10 @@ footer .link{padding-left:0}
   aside{grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#anchorHelp{background:#fff4ce;border:2px solid #d69018;border-radius:16px;padding:20px;text-align:center;gap:8px;margin:16px 0}
+#anchorHelp h3{font-size:21px}
+#anchorHelp p{font-size:16px;color:#493710;margin:2px}
+#anchorHelp strong{font-size:32px;color:#154c38;letter-spacing:1px}
+#anchorHelp b{color:#704600}
+#importConsent{font-weight:600;color:var(--green)}
