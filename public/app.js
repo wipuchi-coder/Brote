@@ -1,5 +1,5 @@
 import {classify,linksOnly,parseExport,fold,pending,defaults,creatorIdentity} from './rules.js'
-import {request} from './access.js'
+import {request} from './data-local.js'
 
 const $=s=>document.querySelector(s)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')

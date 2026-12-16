@@ -34,3 +34,5 @@ app-state-sync-*.json
 *.exe
 *.p7s
 *.cer
+
+dist-web/
