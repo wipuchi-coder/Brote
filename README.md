@@ -12,6 +12,16 @@ Copyright (c) 2026 Holger Andrés Meneses Jaramillo. El material propio de Brote
 
 [Code signing policy](docs/SIGNPATH.md) · [Seguridad](SECURITY.md) · [Privacidad](docs/PRIVACIDAD.md). La distribución del instalador está en revisión. La firma local del manifiesto no acredita la identidad del editor ante Windows. Brote aún no cuenta con firma de SignPath Foundation.
 
+## Inicio rápido en Windows / Quick Start
+
+Necesitas [Node.js 24 o superior](https://nodejs.org/) con npm y conexión a Internet para la primera instalación.
+
+1. Descarga el ZIP de [Brote](https://github.com/wipuchi-coder/Brote) y extráelo, o clona el repositorio.
+2. Haz doble clic en **iniciar-brote.bat**. Las dependencias se instalan automáticamente en el primer inicio. Mantén abierta la consola y pulsa Enter para generar el código temporal.
+3. Introduce el código en el navegador y empieza a organizar enlaces. Puedes pegarlos, importar un TXT o vincular WhatsApp opcionalmente.
+
+La ejecución desde código fuente es el canal oficial recomendado y auditable mientras avanza el proceso de firma digital pública de instaladores.
+
 ## Estudio con clasificación automática
 
 Abre **Estudiar Brote.cmd** para entrar en Hoy con tu biblioteca de BrotePreview31. El código aparece en la consola. Al iniciar se aplican las sugerencias altas y medias del lote guardado a vídeos pendientes sin marca manual. Se omiten los rechazos. Las correcciones del lote tienen prioridad sobre las propuestas y se guardan como manuales. Las categorías existentes se conservan.
