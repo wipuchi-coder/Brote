@@ -35,6 +35,7 @@ jobs:
       - name: Probar con datos ficticios y DPAPI
         run: npm.cmd test
       - name: Compilar y comprobar la demostración de Windows
+        if: github.event_name == 'workflow_dispatch' && inputs.solicitar_firma && github.ref == 'refs/heads/main' && github.ref_protected && github.actor == 'wipuchi-coder' && vars.BROTE_SIGNPATH_ENABLED == 'true'
         shell: powershell
         run: |
           powershell.exe -NoProfile -File demo/build.ps1
@@ -42,6 +43,7 @@ jobs:
           powershell.exe -NoProfile -File demo/check.ps1
       - id: package
         name: Empaquetar y verificar la vista previa sin conectar WhatsApp
+        if: github.event_name == 'workflow_dispatch' && inputs.solicitar_firma && github.ref == 'refs/heads/main' && github.ref_protected && github.actor == 'wipuchi-coder' && vars.BROTE_SIGNPATH_ENABLED == 'true'
         shell: powershell
         run: |
           $folder = powershell.exe -NoProfile -File desktop/build.ps1 | Select-Object -Last 1
