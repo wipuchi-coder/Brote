@@ -35,6 +35,6 @@ El primer comando debe terminar con código 0, el segundo devolver 11 y el terce
 1. Confirmar con el responsable la visibilidad y el nombre del repositorio. Para comprobar la atribución, cotejar la dirección noreply con la cuenta y registrar únicamente la parte pública de la clave como clave de firma si corresponde. La insignia Verified de GitHub sigue sin comprobarse.
 2. Con autorización, usar un repositorio privado vacío y transferir main y la etiqueta histórica conservando los commits. Comprobar los identificadores en destino. Evitar compartir la carpeta de trabajo entera o el paquete de respaldo como adjunto.
 3. Revisar permisos y disponibilidad de Actions antes de la transferencia. El flujo se ejecutará al enviar main si está habilitado. Comprobar en Windows el resultado de DPAPI antes de exigirlo como control de integración.
-4. Antes de abrir el acceso público, decidir la licencia, revisar avisos de terceros, confirmar atribuciones y habilitar un canal privado de seguridad. El [aviso de licencia](../LICENSE) sigue siendo provisional.
+4. Antes de abrir el acceso público, decidir la licencia, revisar avisos de terceros, confirmar atribuciones y habilitar un canal privado de seguridad. El aviso era provisional en esta fase. La [licencia actual](../LICENSE) es Apache 2.0.
 
 La fase 2.2.2 queda en pausa. Esta preparación no crea remotos, publicaciones, incidencias ni solicitudes de integración.

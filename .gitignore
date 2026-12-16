@@ -20,3 +20,17 @@ session-*/
 creds.json
 *.sqlite-*
 *.db-*
+
+# Datos locales, sesiones y artefactos fuera del árbol de fuentes
+BroteDemo036/
+BrotePreview31/
+auth_info_baileys/
+sessions/
+session-*.json
+pre-key-*.json
+sender-key-*.json
+app-state-sync-*.json
+*.sqlite3*
+*.exe
+*.p7s
+*.cer

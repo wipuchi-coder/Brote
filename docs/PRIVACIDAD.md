@@ -1,4 +1,12 @@
-# Privacidad del prototipo local
+# Privacidad de Brote
+
+## Edición de escritorio 0.3.8
+
+En modo temporal, la biblioteca está en memoria. Si eliges conservarla, Brote guarda la biblioteca sin cifrado propio en `%LOCALAPPDATA%\BroteDemo036`. Las claves del vínculo de escritorio permanecen en memoria. Para revocar el dispositivo, desvincúlalo desde el teléfono. Conectar WhatsApp es opcional y el dispositivo puede recibir mensajes de otras conversaciones antes del filtro local. Utiliza datos ficticios para probar el programa.
+
+Al vincular el equipo se aplica la [política de WhatsApp](https://www.whatsapp.com/legal/privacy-policy). Cuando abres un enlace, el navegador contacta con el sitio elegido. Consulta las políticas de [Instagram](https://privacycenter.instagram.com/policy/), [Facebook](https://www.facebook.com/privacy/policy/), [YouTube](https://policies.google.com/privacy), [TikTok](https://www.tiktok.com/legal/page/row/privacy-policy/es) y [Vimeo](https://vimeo.com/privacy). El navegador puede conservar historial.
+
+## Prototipo y arranque tradicional
 
 Cuando eliges recordar una preferencia, Brote guarda en SQLite la cuenta o el nombre inferido del creador junto con la categoría. Puedes retirar la asociación en Ajustes. Los metadatos de los enlaces ya importados se conservan.
 

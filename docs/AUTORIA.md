@@ -2,6 +2,10 @@
 
 **Holger Andrés Meneses Jaramillo** (wipuchi-coder) concibió Brote y dirige el proyecto. Esta constancia corresponde al prototipo 0.1.0 documentado el 14 de diciembre de 2026.
 
+## Licencia del proyecto
+
+Copyright (c) 2026 Holger Andrés Meneses Jaramillo. El titular ha elegido [Apache License 2.0](../LICENSE) para los derechos que puede conceder sobre el material propio de Brote. El [NOTICE](../NOTICE) recoge la atribución. Se conservan las licencias de terceros y el registro de asistencia de IA. La decisión actual de apertura mantiene intacta la historia del prototipo privado.
+
 ## Qué aportó cada parte
 
 Holger identificó el problema en su propia rutina, propuso convertir los reels que se envía a WhatsApp en tareas diarias, pidió categorías y automatización sin depender de modelos de IA durante el uso, y confirmó que la fuente debía limitarse al chat consigo mismo. También decidió conservar esta versión en privado antes de compartirla.

@@ -1,0 +1,15 @@
+Brote
+Copyright (c) 2026 Holger Andrés Meneses Jaramillo
+
+Brote organiza enlaces de estudio mediante reglas locales.
+El material propio de Brote se distribuye bajo Apache License, Version 2.0.
+
+Las distribuciones de escritorio incorporan Node.js (OpenJS Foundation y
+colaboradores), Baileys (WhiskeySockets y colaboradores), qrcode y sus
+dependencias. Cada componente conserva su licencia y atribuciones.
+Consulte app/LICENSE-node, los avisos de app/node_modules y el archivo
+THIRD_PARTY_LICENSES.md de baileys-core para sus componentes WebAssembly.
+
+Avisos suplementarios en THIRD_PARTY_NOTICES.md para baileys-core,
+dijkstrajs, wacore-libsignal y waproto. Se conservan las licencias
+originales y los avisos de los componentes incluidos en Node.js.
