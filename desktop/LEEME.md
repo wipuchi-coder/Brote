@@ -1,19 +1,21 @@
-# Brote 0.3.4 · Vista previa privada de Windows
+# Brote Demo 0.3.8 para Windows
 
-Extrae toda la carpeta y abre Brote.exe. No muevas el ejecutable fuera de su carpeta. Usa **Abrir Brote** y copia el código de la ventana en la pestaña de 127.0.0.1, puerto 3783. Para detener el servicio cierra la ventana de Brote. Bloquear o recargar el panel pausa la conexión y requiere otro código.
+Abre Instalar-Brote.exe y confirma la instalación local. Para volver a entrar, abre el mismo archivo. El navegador se abre automáticamente. Deja la ventana de Brote abierta. Si bloqueas o recargas, pulsa Volver a abrir el panel en esa ventana.
 
-Si existe una biblioteca, **Conservar mi biblioteca** aparece marcado. Pulsa Enter para abrirla. Desmarca la opción solo para trabajar temporalmente. Si aún no existe otra biblioteca, puedes pulsar **Conservar biblioteca** en el panel temporal sin desconectar WhatsApp. Una biblioteca existente nunca se reemplaza desde ese botón. Se guardan vídeos, notas, etiquetas, reglas, evaluaciones y tareas en %LOCALAPPDATA%\BrotePreview31\library.sqlite sin cifrado propio. El modo temporal usa memoria y pierde los cambios al salir. Los recordatorios se configuran en el navegador. Los sitios de vídeo reciben tu visita al abrir sus enlaces.
+## Tus propios reels
 
-El panel de WhatsApp distingue las altas del historial y las recibidas en directo. Los lotes y mensajes revisados corresponden a la búsqueda más reciente y pueden incluir repeticiones. Una URL sin título puede quedar por clasificar. En Notas y categoría, escribe un título y selecciona Automática para usar el diccionario local.
+Pulsa Conectar WhatsApp y lee el aviso antes de activar la recepción. Baileys es un cliente no oficial que puede implicar restricciones de cuenta. Un dispositivo vinculado puede recibir mensajes completos antes del filtro. No compartas el QR. En WhatsApp abre Dispositivos vinculados, vincula el equipo. La búsqueda del historial empieza automáticamente. Si lo solicita, envíate la palabra Brote al chat contigo mismo. El historial puede ser parcial.
 
-## Primer plan
+Brote usa el título y la descripción de tarjetas verificadas del chat personal para proponer un tema automáticamente. No guarda esos textos. Si faltan señales o hay ambigüedad, queda pendiente. En Hoy y Biblioteca cambia el tema pulsando la categoría. Los sitios de vídeo reciben tu visita cuando abres sus enlaces.
 
-1. Usa **Ajustar** para elegir entre 1 y 10 tareas. Al reducir tu meta se conservan las terminadas.
-2. En **Añadir vídeos**, pega un enlace por línea junto a un título o etiqueta, por ejemplo #python. También puedes elegir el TXT descomprimido del chat contigo mismo. El importador procesa todos los remitentes del archivo.
-3. Abre **Biblioteca** para buscar o cambiar categorías. En **Hoy**, abre un vídeo, toma notas y marca la tarea. Los enlaces sin contexto pueden necesitar clasificación manual.
+También puedes pegar enlaces con títulos o importar el TXT descomprimido desde Añadir vídeos. El TXT aporta solo URL de todos los remitentes, sin vistas previas. Para clasificar un enlace sin información, añade un título en Notas y categoría o selecciona su tema.
 
-## WhatsApp opcional
+## Privacidad
 
-Baileys es un cliente no oficial y puede implicar restricciones de cuenta. El dispositivo vinculado puede recibir datos de otros chats. Brote filtra mensajes nuevos del chat contigo mismo. Pulsa Importar todo el historial disponible. Si se solicita, envíate la palabra Brote desde el teléfono. Se solicitan lotes sucesivos de hasta 50 mensajes mientras haya avance. Detener búsqueda mantiene la recepción de nuevos enlaces. WhatsApp puede entregar solo una parte. Si no llega una respuesta verificable, usa el TXT del chat personal. El dispositivo puede recibir contenido completo. Brote guarda solo las URL compatibles, sin texto, archivos ni etiquetas. Añade las categorías en Biblioteca. No compartas el QR. Usa **Conectar WhatsApp** solo si aceptas estos riesgos. Las claves del conector de esta versión permanecen en memoria hasta detener el programa. Desvincula el dispositivo en el teléfono al terminar. La entrega real aún no se ha validado.
+El modo temporal pierde los datos al cerrar. Conservar mi biblioteca guarda enlaces, categorías, notas y progreso sin cifrado propio en %LOCALAPPDATA%\BroteDemo036. Las claves de WhatsApp permanecen en memoria. Desvincula el dispositivo desde el teléfono al terminar. Los comentarios en GitHub son públicos. Evita compartir información personal.
 
-Paquete privado de prueba con componentes de desarrollo. Sin firma de editor ni autorización de redistribución. No adjuntes datos personales a comentarios públicos.
+## Desinstalar la edición 0.3.8
+
+Cierra Brote y desvincula el dispositivo desde WhatsApp si lo vinculaste. En el Explorador de Windows abre la carpeta `%LOCALAPPDATA%\Programs`. Comprueba que la carpeta `Brote-0.3.8` corresponde a esta instalación antes de retirarla. El instalador descargado se conserva aparte. La biblioteca opcional permanece en `%LOCALAPPDATA%\BroteDemo036` y puede estar compartida con versiones anteriores. Conservarla evita perder notas y progreso. El historial del navegador se administra por separado.
+
+El paquete incluye LICENSE y NOTICE en la carpeta Brote. Node.js y los módulos de terceros conservan sus propios avisos en app.

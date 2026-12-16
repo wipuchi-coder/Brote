@@ -2,9 +2,25 @@
 
 ¿Te envías enlaces a WhatsApp para verlos después y terminan olvidados? Brote organiza esos reels por tema y te propone tres actividades al día. Puedes cambiar la meta, escribir lo que aprendiste y revisar tu progreso semanal.
 
-**Prototipo privado para Windows** · [Historial de desarrollo](CHANGELOG.md) · [Privacidad](docs/PRIVACIDAD.md) · [Pruebas de rendimiento](docs/FASE_221.md)
+**Proyecto para Windows · distribución del instalador en pausa** · [Historial de desarrollo](CHANGELOG.md) · [Privacidad](docs/PRIVACIDAD.md) · [Pruebas de rendimiento](docs/FASE_221.md)
 
 Proyecto de Holger Andrés Meneses Jaramillo (wipuchi-coder), desarrollado con [asistencia de Codex](AI_DISCLOSURE.md). La clasificación usa reglas locales, sin modelos de IA ni análisis del vídeo.
+
+## Licencia y distribución
+
+Copyright (c) 2026 Holger Andrés Meneses Jaramillo. El material propio de Brote se ofrece bajo [Apache License 2.0](LICENSE). Conserva los [avisos de atribución](NOTICE) y las licencias de terceros. Consulta el [registro de autoría](docs/AUTORIA.md).
+
+[Code signing policy](docs/SIGNPATH.md) · [Seguridad](SECURITY.md) · [Privacidad](docs/PRIVACIDAD.md). La distribución del instalador está en revisión. La firma local del manifiesto no acredita la identidad del editor ante Windows. Brote aún no cuenta con firma de SignPath Foundation.
+
+## Estudio con clasificación automática
+
+Abre **Estudiar Brote.cmd** para entrar en Hoy con tu biblioteca de BrotePreview31. El código aparece en la consola. Al iniciar se aplican las sugerencias altas y medias del lote guardado a vídeos pendientes sin marca manual. Se omiten los rechazos. Las correcciones del lote tienen prioridad sobre las propuestas y se guardan como manuales. Las categorías existentes se conservan.
+
+Para corregir un tema en Hoy o Biblioteca, pulsa su etiqueta y elige otro. Se guarda al instante. El centro de validación queda como herramienta opcional de evaluación. Las valoraciones posteriores no sobrescriben las categorías aplicadas.
+
+## Centro de validación de recomendaciones · 0.3.5.4
+
+En Windows con Node.js 24 y las dependencias del proyecto, abre **Validar recomendaciones.cmd**. Es un panel privado independiente para la biblioteca de BrotePreview31. Puedes aceptar, corregir o rechazar propuestas sin cambiar las categorías de los vídeos. La primera captura requiere tu autorización. Para probarlo con 60 sugerencias ficticias, ejecuta `node desktop/validate.mjs --prueba --abrir`. Consulta la [guía de validación](docs/PLAN_0354.md).
 
 ## Prueba Brote sin vincular WhatsApp
 
@@ -31,7 +47,7 @@ Si ya tienes una biblioteca local, ejecuta `npm.cmd run simular` en Windows para
 - [Origen](docs/ORIGEN_DEL_PROYECTO.md) · [Autoría](docs/AUTORIA.md) · [Uso de IA](AI_DISCLOSURE.md) · [Preparación para la DNDA](docs/REGISTRO_DNDA.md)
 - [Fase 0 y verificación](docs/FASE_0.md) · [Historial](CHANGELOG.md) · [Hoja de ruta](ROADMAP.md)
 - [Arquitectura](docs/ARQUITECTURA.md) · [Decisiones](docs/DECISIONES_TECNICAS.md) · [Plan original](docs/plan.md)
-- [Privacidad](docs/PRIVACIDAD.md) · [Seguridad](SECURITY.md) · [Colaboración](CONTRIBUTING.md) · [Licencia pendiente](LICENSE)
+- [Privacidad](docs/PRIVACIDAD.md) · [Seguridad](SECURITY.md) · [Colaboración](CONTRIBUTING.md) · [Apache 2.0](LICENSE) · [Atribuciones](NOTICE)
 
 ## Preferencias por creador
 
@@ -95,4 +111,4 @@ Un enlace sin texto puede aparecer como **Por clasificar**. También se incluir�
 
 Para el instalador privado consulta la [guía específica](desktop/LEEME.md). En el arranque tradicional la biblioteca SQLite y la sesión se almacenan en `%LOCALAPPDATA%\BroteLocal` en Windows, por separado del proyecto. El programa guarda enlaces, hasta 240 caracteres de texto por entrada, categorías, notas y progreso. No cifra esos archivos por separado. Protege tu sesión de Windows y no compartas esa carpeta. El panel solo escucha en la interfaz local. Está pensado para un equipo personal de confianza. El código protege el panel y deja el acceso directo a los archivos bajo los permisos de Windows.
 
-Se probó en Node.js 24.19.0. Para reinstalar desde el archivo de bloqueo usa `npm.cmd ci --ignore-scripts`. Ejecuta `npm.cmd test` para validar con datos ficticios. El modo `node server.js --prueba` usa el puerto 3782, una base en memoria y la conexión a WhatsApp desactivada.
+Consulta la [auditoría local de distribución 0.3.8](docs/AUDITORIA_038.md). Se probó en Node.js 24.24.0. Para reinstalar desde el archivo de bloqueo usa `npm.cmd ci --ignore-scripts`. Ejecuta `npm.cmd test` para validar con datos ficticios. El modo `node server.js --prueba` usa el puerto 3782, una base en memoria y la conexión a WhatsApp desactivada.
