@@ -1,6 +1,6 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="Brote · Demostración" Background="#fff" Foreground="#173F34" FontFamily="Segoe UI" FontSize="15"
- Width="940" Height="670" MinWidth="720" MinHeight="480" WindowStartupLocation="CenterScreen">
+ Width="940" Height="720" MinWidth="720" MinHeight="480" WindowStartupLocation="CenterScreen">
  <Window.Resources>
   <Style TargetType="Button">
    <Setter Property="Foreground" Value="#174A3B"/><Setter Property="Background" Value="#E0EFE5"/>
@@ -24,7 +24,7 @@
    <Border Background="#194E3D" CornerRadius="14" Width="50" Height="50">
     <Path Fill="#FFDB81" Data="M23 39 Q25 26 14 26 Q7 25 6 14 Q21 13 24 24 Q23 8 43 7 Q42 24 27 24 L27 39 Z"/>
    </Border>
-   <StackPanel Margin="12,0"><TextBlock FontSize="26" FontWeight="Bold" Text="Brote"/><TextBlock FontSize="13" Text="Demo 0.3.0   ·   wipuchi-coder"/></StackPanel>
+   <StackPanel Margin="12,0"><TextBlock FontSize="26" FontWeight="Bold" Text="Brote"/><TextBlock FontSize="13" Text="Demo 0.3.5.4   ·   wipuchi-coder"/></StackPanel>
   </DockPanel>
   <Border Background="#184939" CornerRadius="18" Margin="0,20,0,18" Padding="24,18">
    <DockPanel>
@@ -46,7 +46,10 @@
    </StackPanel>
    <Border Grid.Column="1" Background="White" CornerRadius="16" Padding="22,18">
     <StackPanel>
-     <TextBlock Name="Topic" FontWeight="SemiBold" Foreground="#317355" FontSize="13"/>
+     <DockPanel>
+      <TextBlock Name="Topic" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="#317355" FontSize="13"/>
+      <ComboBox Name="Category" AutomationProperties.Name="Cambiar categoría" ToolTip="Elige otro tema o vuelve a la categoría automática" HorizontalAlignment="Left" Padding="8,4" MaxWidth="270"/>
+     </DockPanel>
      <TextBlock Name="TitleText" TextWrapping="Wrap" FontWeight="Bold" FontSize="22" Margin="0,5,0,10"/>
      <TextBlock Name="Question" TextWrapping="Wrap" LineHeight="22"/>
      <Button Name="Reveal" Margin="0,12,0,0" HorizontalAlignment="Left" Padding="12,7"/>

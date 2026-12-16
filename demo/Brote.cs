@@ -9,13 +9,15 @@ using System.Windows.Markup;
 using System.Windows.Media;
 [assembly: AssemblyTitle("Brote Demo")]
 [assembly: AssemblyCompany("wipuchi-coder")]
-[assembly: AssemblyVersion("0.3.0.0")]
+[assembly: AssemblyVersion("0.3.5.4")]
 
 public class Brote {
     public readonly Window View;
     readonly string[][] rows;
     readonly bool[] done = new bool[6], shown = new bool[6];
     readonly string[] notes = new string[6];
+    readonly string[] manual = new string[6];
+    bool rendering;
     int index;
     public const string FeedbackUrl = "https://github.com/wipuchi-coder/Brote-demo/issues/new?template=experiencia.yml";
 
@@ -30,6 +32,12 @@ public class Brote {
     public Brote() {
         rows = Array.ConvertAll(Resource("plan").Split('\n'),line => line.Split('\t'));
         View = (Window)XamlReader.Parse(Resource("window"));
+        var category = Get<ComboBox>("Category");
+        category.SelectionChanged += delegate {
+            if(rendering || category.SelectedIndex < 0) return;
+            manual[index] = category.SelectedIndex == 0 ? null : (string)category.SelectedItem;
+            Render();
+        };
         Get<TextBox>("Notes").TextChanged += delegate { notes[index] = Get<TextBox>("Notes").Text; };
         Btn("Reveal").Click += delegate { shown[index] = !shown[index]; Render(); };
         Btn("Done").Click += delegate { done[index] = !done[index]; Render(); };
@@ -43,6 +51,15 @@ public class Brote {
         Render();
     }
     void Render() {
+        rendering = true;
+        var category = Get<ComboBox>("Category");
+        category.Items.Clear();
+        category.Items.Add("Auto · " + rows[index][0]);
+        foreach(var row in rows)
+            if(row[0]!=rows[index][0] && !category.Items.Contains(row[0])) category.Items.Add(row[0]);
+        if(manual[index]==null) category.SelectedIndex=0;
+        else category.SelectedItem=manual[index];
+        rendering = false;
         int start = index/3*3, count = 0;
         var cards = Get<StackPanel>("Cards");
         cards.Children.Clear();
@@ -50,7 +67,7 @@ public class Brote {
             int target = i;
             if(done[i]) count++;
             var label = new TextBlock { TextWrapping=TextWrapping.Wrap,
-                Text=(done[i] ? "✓   " : "0"+(i-start+1)+"   ")+rows[i][0]+"\n"+rows[i][1] };
+                Text=(done[i] ? "✓   " : "0"+(i-start+1)+"   ")+(manual[i] ?? rows[i][0])+"\n"+rows[i][1] };
             var card = new Button {Content=label, Margin=new Thickness(0,0,0,9),
                 Background=i==index ? new SolidColorBrush(Color.FromRgb(192,228,203)) : Brushes.White};
             System.Windows.Automation.AutomationProperties.SetName(card,label.Text);
@@ -62,7 +79,7 @@ public class Brote {
         Text("Score").Text = count+" de 3 completadas";
         Get<ProgressBar>("Progress").Value=count;
         Btn("Next").Content=start==0 ? "Simular otro día   →" : "←   Volver a hoy";
-        Text("Topic").Text=rows[index][0].ToUpperInvariant()+"   ·   2 MIN";
+        Text("Topic").Text=(manual[index]==null ? "Automática" : "Manual")+" · 2 min";
         Text("TitleText").Text=rows[index][1];
         Text("Question").Text=rows[index][2];
         Text("Answer").Text=rows[index][3];

@@ -14,6 +14,16 @@ try {
  $view.UpdateLayout()
  $cards=$view.FindName('Cards')
  Assert-Brote ($cards.Children.Count -eq 3)
+ $category=$view.FindName('Category')
+ Assert-Brote ($category.Items.Count -eq 6 -and $category.SelectedIndex -eq 0)
+ $category.SelectedIndex=1
+ Assert-Brote ($cards.Children[0].Content.Text.Contains($category.SelectedItem))
+ Invoke-BroteButton $cards.Children[1]
+ Assert-Brote ($category.SelectedIndex -eq 0)
+ Invoke-BroteButton $cards.Children[0]
+ Assert-Brote ($category.SelectedIndex -eq 1)
+ $category.SelectedIndex=0
+ Assert-Brote ($category.SelectedIndex -eq 0)
  $titles=@()
  foreach($day in 1,2) {
   foreach($i in 0,1,2) {

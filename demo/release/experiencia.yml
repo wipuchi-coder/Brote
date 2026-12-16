@@ -1,6 +1,6 @@
 name: Experiencia con Brote
 description: Comparte una sugerencia o un problema de la demo de Windows.
-title: "[Demo 0.3.0] "
+title: "[Demo 0.3.7] "
 body:
   - type: markdown
     attributes:
@@ -13,7 +13,7 @@ body:
         - No pude abrir la aplicación
         - Abrí la demo
         - Completé una tarea
-        - Probé los dos días
+        - Importé mis propios vídeos
     validations:
       required: true
   - type: textarea
