@@ -12,6 +12,10 @@ Copyright (c) 2026 Holger Andrés Meneses Jaramillo. El material propio de Brote
 
 [Code signing policy](docs/SIGNPATH.md) · [Seguridad](SECURITY.md) · [Privacidad](docs/PRIVACIDAD.md). La distribución del instalador está en revisión. La firma local del manifiesto no acredita la identidad del editor ante Windows. Brote aún no cuenta con firma de SignPath Foundation.
 
+## [Probar la demo web sin instalar nada](https://wipuchi-coder.github.io/Brote/)
+
+Pulsa **Probar con ejemplos** o importa enlaces. Guarda notas, cambia categorías y marca actividades completadas. La demo usa un plan diario simplificado y guarda los datos sin cifrado propio en este navegador. Usa datos ficticios. Puedes borrar la biblioteca con **Restablecer demo**. La conexión opcional con WhatsApp y la revisión avanzada requieren Brote en Windows.
+
 ## Inicio rápido en Windows / Quick Start
 
 Necesitas [Node.js 24 o superior](https://nodejs.org/) con npm y conexión a Internet para la primera instalación.

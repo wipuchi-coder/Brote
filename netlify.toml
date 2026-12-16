@@ -1,0 +1,7 @@
+[build]
+command = "npm run build:web-demo"
+publish = "dist-web"
+
+[build.environment]
+NODE_VERSION = "24"
+NPM_FLAGS = "--ignore-scripts --no-audit --no-fund"
