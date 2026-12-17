@@ -14,9 +14,9 @@ export function change(list,{id,name,keywords='',remove=false}){
   return {id:current?.id??crypto.randomUUID(),name,keywords:keywords.trim()}
 }
 
-export function manager(list,save){
+export function manager(list,reels,save){
   const box=document.createElement('details')
-  box.className='card'
+  box.className='card catalog'
   const label=document.createElement('summary')
   label.textContent='Gestionar categorías'
   box.append(label)
@@ -28,7 +28,10 @@ export function manager(list,save){
       input.setAttribute('aria-label',title)
       input.maxLength=max
       input.value=value||''
-      form.append(input)
+      const label=document.createElement('label')
+      label.textContent=title
+      label.append(input)
+      form.append(label)
       return input
     }
     const name=field('Nombre de categoría',c.name,40)
@@ -36,6 +39,7 @@ export function manager(list,save){
     const words=field('Palabras clave opcionales, separadas por comas',c.keywords,600)
     const button=document.createElement('button')
     button.textContent=c.id?'Guardar':'Crear categoría'
+    button.className='primary'
     form.append(button)
     form.onsubmit=e=>{
       e.preventDefault()
@@ -43,10 +47,11 @@ export function manager(list,save){
     }
     if(c.id){
       const del=document.createElement('button')
+      del.className='danger'
       del.type='button'
       del.textContent='Eliminar'
       del.onclick=()=>{
-        if(confirm('¿Eliminar '+c.name+'? Sus vídeos pasarán a Por clasificar.')) save({id:c.id,remove:true})
+        if(confirm('¿Eliminar '+c.name+'? '+reels.filter(r=>r.categoryId===c.id).length+' vídeos pasarán a Por clasificar.')) save({id:c.id,remove:true})
       }
       form.append(del)
     }

@@ -165,3 +165,20 @@ footer .link{padding-left:0}
 #anchorHelp strong{font-size:32px;color:#154c38;letter-spacing:1px}
 #anchorHelp b{color:#704600}
 #importConsent{font-weight:600;color:var(--green)}
+
+.catalog form{padding:20px 0;border-bottom:1px solid #dce6da}
+.catalog label{display:block;margin:0 0 12px}
+.catalog input{margin-top:5px}
+.catalog .danger{margin-left:8px;color:#a12b29;border:1px solid #e5b4ae}
+.catalog .danger:hover,.catalog .danger:focus-visible{background:#ffeae7}
+.importer{width:min(760px,95vw);overflow-wrap:anywhere}
+.import-tools,.import-line{display:flex;align-items:center;gap:12px;margin:12px 0;flex-wrap:wrap}
+.import-tools h2,.import-tools select,.import-line div{flex:1;min-width:120px}
+.importer .drop{padding:16px;border:1px dashed #8da492;border-radius:12px}
+.importer input[type=checkbox]{display:inline-block;width:18px;height:18px;accent-color:var(--green)}
+.import-line{padding:12px 0;border-top:1px solid #dce6da}
+.import-line select{width:min(220px,100%)}
+.import-line small{display:block}
+.import-error{color:#a12b29}
+.importer button{margin:4px}
+@media(max-width:540px){.import-line select,.import-tools select{width:100%;flex-basis:100%}}
