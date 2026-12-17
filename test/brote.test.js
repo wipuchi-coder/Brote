@@ -1,3 +1,4 @@
+import {sampleCategories} from './sample-categories.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {EventEmitter,once} from 'node:events'
@@ -28,7 +29,7 @@ test('palabras completas, acentos, prioridad de etiquetas y falta de datos',()=>
   assert.equal(classify('',defaults),pending)
 })
 test('deduplicación, actualización de metadatos y corrección manual',()=>{
-  const db=new Library()
+  const db=sampleCategories(new Library())
   db.import(extract(first))
   assert.deepEqual(db.import(items),{added:1,improved:1,repeated:0})
   assert.equal(db.import(items).repeated,2)
@@ -41,7 +42,7 @@ test('deduplicación, actualización de metadatos y corrección manual',()=>{
   assert.equal(b.category,'Otros')
 })
 test('importación atómica y validación de reglas',()=>{
-  const db=new Library()
+  const db=sampleCategories(new Library())
   assert.throws(()=>db.import([...items,{title:'',url:'javascript:alert(1)'}]))
   assert.equal(db.state().reels.length,0)
   assert.throws(()=>db.configure({goal:0,rules:defaults}))
@@ -69,7 +70,7 @@ test('el plan alterna temas, conserva el día y rota pendientes al cambiar de a�
   assert.deepEqual(db.state().tasks,[])
 })
 test('los nuevos rellenos respetan el cupo y la variedad',()=>{
-  const db=new Library()
+  const db=sampleCategories(new Library())
   db.configure({goal:2,rules:defaults})
   db.import([items[0]])
   assert.deepEqual(db.state().tasks,[1])
@@ -103,7 +104,7 @@ test('aislamiento del chat propio incluso con datos incompletos',()=>{
 })
 function mock(identity={me}) {
   let options
-  const db=new Library(),ev=new EventEmitter()
+  const db=sampleCategories(new Library()),ev=new EventEmitter()
   const connector=new Connector(db,'.verificacion',{
     auth:async()=>({state:{creds:identity},saveCreds:async()=>{}}),
     connect:config=>{options=config; return {ev,end:async()=>{}}}
@@ -161,7 +162,7 @@ test('solo avisos nuevos durante la conexión activa',async()=>{
   assert.equal(db.state().reels.length,2)
 })
 test('una nota manual se puede editar aunque su regla ya no exista',()=>{
-  const db=new Library()
+  const db=sampleCategories(new Library())
   db.import(items)
   db.edit({id:1,category:'Idiomas',title:'ejemplo',note:''})
   db.configure({goal:2,rules:{Música:'piano'}})

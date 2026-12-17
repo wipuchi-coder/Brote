@@ -25,6 +25,7 @@ test('web importa y conserva notas, categoría y progreso al recargar',async()=>
   const {api,storage}=fixture()
   const items=parseExport('Python https://www.instagram.com/reel/abc123/?utm=1')
   await api('import',{items})
+  await api('catalog',{name:'Idiomas'})
   await api('edit',{url:items[0].url,note:'idea',done:true,category:'Idiomas'})
   const {reels,today}=await webClient(storage)('state')
   assert.equal(reels[0].note,'idea')
@@ -53,7 +54,7 @@ test('build bajo /Brote/ usa texto seguro y excluye la API local',()=>{
   try {
     build(pathToFileURL(dir+'/'))
     const files=readdirSync(dir)
-    assert.deepEqual(files.sort(),['brote.svg','data-client.js','data-web.js','index.html','rules.js','style.css','web-demo-entry.js'])
+    assert.deepEqual(files.sort(),['brote.svg','categories.js','data-client.js','data-web.js','index.html','rules.js','style.css','web-demo-entry.js'])
     for(const file of files){
       const source=readFileSync(join(dir,file),'utf8')
       assert.doesNotMatch(source,/innerHTML|insertAdjacentHTML|fetch\(|id="unlock"|localhost|127\.0\.0\.1/)

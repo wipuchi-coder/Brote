@@ -1,3 +1,4 @@
+import {sampleCategories} from './sample-categories.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {mkdtempSync,rmSync,readFileSync} from 'node:fs'
@@ -11,7 +12,7 @@ const items=Array.from({length:112},(_,i)=>({title:'',url:'https://www.instagram
 test('guardar 112 vídeos en uso, proteger el destino y reabrir con el progreso intacto',async t=>{
   const dir=mkdtempSync(join(tmpdir(),'brote-test-'))
   const file=join(dir,'library.sqlite')
-  const db=new Library()
+  const db=sampleCategories(new Library())
   const server=buildServer(db,{status:'Conectado'},undefined,()=>db.persist(file))
   t.after(async()=>{
     await new Promise(resolve=>server.close(resolve))
@@ -53,7 +54,7 @@ test('guardar 112 vídeos en uso, proteger el destino y reabrir con el progreso 
   } finally {other.db.close()}
 })
 test('el título voluntario mejora un enlace sin contexto y respeta correcciones',t=>{
-  const db=new Library()
+  const db=sampleCategories(new Library())
   t.after(()=>db.db.close())
   db.import(items.slice(0,2))
   db.edit({id:2,title:'',category:'Cocina',note:''})

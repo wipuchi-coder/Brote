@@ -1,3 +1,4 @@
+import {sampleCategories} from './sample-categories.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Library} from '../lib/store.js'
@@ -5,7 +6,7 @@ import {preview,changeReview} from '../lib/review.js'
 import {extract,pending} from '../public/rules.js'
 
 function fixture(){
-  const db=new Library()
+  const db=sampleCategories(new Library())
   db.import(['Claude','Windows','Claude Windows','Python','empleo'].flatMap((t,i)=>extract(t+' instagram.com/reel/ABC'+i)))
   db.edit({id:5,title:'empleo',category:pending,note:''})
   return db

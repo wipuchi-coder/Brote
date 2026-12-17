@@ -1,3 +1,4 @@
+import {sampleCategories} from './sample-categories.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {EventEmitter} from 'node:events'
@@ -8,7 +9,7 @@ import {temporaryAuth} from '../lib/temporary-auth.js'
 
 const youtube='https://youtu.be/AbCD1234567'
 test('cinco plataformas, formatos cortos, rechazo de rutas ajenas y clasificación',t=>{
-  const db=new Library()
+  const db=sampleCategories(new Library())
   t.after(()=>db.db.close())
   const links=[youtube+'?si=x #python','youtube.com/shorts/AbCD1234567','instagram.com/reel/Prueba/ #ingles',
     'vimeo.com/123456?utm_test=0','tiktok.com/@autor/video/123456789?x=0 #receta',
@@ -23,7 +24,7 @@ test('cinco plataformas, formatos cortos, rechazo de rutas ajenas y clasificaci�
   assert.deepEqual(extract('https://youtube.com.ejemplo.test/watch?v=AbCD1234567 https://otra.test/'+youtube+' javascript:alert(1) vimeo.com/perfil'),[])
 })
 test('ajustar la meta conserva tareas terminadas, pendientes y categorías',t=>{
-  const db=new Library()
+  const db=sampleCategories(new Library())
   t.after(()=>db.db.close())
   db.import(Array.from({length:12},(_,i)=>extract('vimeo.com/'+(1000+i)+' #python')[0]))
   db.setGoal(10)
@@ -49,7 +50,7 @@ test('autenticación temporal conserva claves entre reinicios del socket y aísl
   assert.notEqual((await auth('two')).state.keys,keys)
 })
 test('conector simulado importa vídeos del chat propio y descarta mensajes ajenos o en pausa',async t=>{
-  const db=new Library(),ev=new EventEmitter(),auth=temporaryAuth()
+  const db=sampleCategories(new Library()),ev=new EventEmitter(),auth=temporaryAuth()
   const connector=new Connector(db,'.',{auth,connect:({auth})=>{
     auth.creds.me={id:'100@s.whatsapp.net'}
     return {ev,end:async()=>{}}

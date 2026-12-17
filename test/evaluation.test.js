@@ -1,3 +1,4 @@
+import {sampleCategories} from './sample-categories.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Library} from '../lib/store.js'
@@ -12,7 +13,7 @@ function apply(lib,ids){
   changeReview(lib,{version,action:ids?'apply':'undo',ids,key:undo?.key,confirmed:true})
 }
 function fixture(path){
-  const lib=new Library(path)
+  const lib=sampleCategories(new Library(path))
   lib.import(Array.from({length:27},(_,i)=>extract((i%2?'Windows':'Claude')+' instagram.com/reel/Demo'+i)[0]))
   apply(lib,Array.from({length:26},(_,i)=>i+1))
   return lib

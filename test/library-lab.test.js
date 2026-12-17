@@ -21,7 +21,7 @@ function sample(t) {
   return lib
 }
 
-test('respaldo cifrado en disco y recuperación independiente de las cuatro tablas',windows,t=>{
+test('respaldo cifrado en disco y recuperación independiente de las cinco tablas',windows,t=>{
   const lib=sample(t)
   const dir=mkdtempSync(join(tmpdir(),'brote-lab24-'))
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
@@ -32,7 +32,7 @@ test('respaldo cifrado en disco y recuperación independiente de las cuatro tabl
   for(const marker of ['Nota ficticia 24','autor_ficticio','Ensayo24']) assert.ok(!bytes.includes(marker))
   const recovered=recoverLibrary(bytes,fingerprint)
   t.after(()=>recovered.db.close())
-  const counts={reels:1,reel_meta:1,tasks:1,settings:2}
+  const counts={categories:1,reels:1,reel_meta:1,tasks:1,settings:2}
   assert.deepEqual(deletionPreview(recovered),counts)
   for(const table of Object.keys(counts)) {
     const sql='SELECT * FROM '+table

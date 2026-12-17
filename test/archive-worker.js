@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto'
 const [mode,id,count,cut]=process.argv.slice(2)
 function fingerprint(lib) {
   const hash=createHash('sha256')
-  for(const table of ['reels','tasks','reel_meta','settings']) {
+  for(const table of ['categories','reels','tasks','reel_meta','settings']) {
     hash.update(table)
     for(const row of lib.db.prepare('SELECT * FROM '+table+' ORDER BY rowid').iterate())
       hash.update(JSON.stringify(row))
@@ -14,8 +14,9 @@ function fingerprint(lib) {
 }
 function fixture(n) {
   const lib=new Library()
+  lib.catalog({name:"Cocina"})
   lib.write(()=>{
-    const reel=lib.db.prepare('INSERT INTO reels VALUES(?,?,?,?,?,?,?,?,?)')
+    const reel=lib.db.prepare('INSERT INTO reels(id,code,url,title,category,manual,note,done,saved) VALUES(?,?,?,?,?,?,?,?,?)')
     const task=lib.db.prepare('INSERT INTO tasks VALUES(?,?)')
     const meta=lib.db.prepare('INSERT INTO reel_meta VALUES(?,?,?)')
     for(let i=1;i<=n;i++) {

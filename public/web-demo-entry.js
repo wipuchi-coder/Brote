@@ -1,5 +1,6 @@
+import {manager} from './categories.js'
 import {webClient} from './data-web.js'
-import {parseExport,linksOnly,defaults,pending} from './rules.js'
+import {parseExport,linksOnly} from './rules.js'
 
 const $=s=>document.querySelector(s)
 const alertBox=$('[role=alert]')
@@ -17,12 +18,20 @@ function element(tag,text){
   el.textContent=text
   return el
 }
-function card(r){
+function card(r,categories){
   const box=element('section','')
   box.className='card'
   const category=element('select','')
   category.setAttribute('aria-label','Categoría')
-  for(const name of [...Object.keys(defaults),pending]) category.add(new Option(name,name,false,name===r.category))
+  for(const {name} of categories) category.add(new Option(name,name,false,name===r.category))
+  category.add(new Option('+ Nueva categoría…',''))
+  category.onchange=async()=>{
+    if(category.value) return
+    category.value=r.category
+    const name=prompt('Nombre de la nueva categoría')
+    if(!name) return
+    await action(()=>request('catalog',{name,reel:r.url,note:note.value}))()
+  }
   const note=element('textarea','')
   note.placeholder='¿Qué aprendiste?'
   note.setAttribute('aria-label','Mi aprendizaje')
@@ -47,7 +56,7 @@ function card(r){
   return box
 }
 async function render(){
-  const {reels,goal,today}=await request('state')
+  const {reels,goal,today,categories}=await request('state')
   const completed=reels.filter(r=>r.done===today)
   const plan=[...completed,...reels.filter(r=>!r.done)].slice(0,Math.max(goal,completed.length))
   const rows=library?reels:plan
@@ -58,9 +67,10 @@ async function render(){
   $('#goal').value=goal
   const cards=$('#cards')
   cards.replaceChildren()
+  if(library) cards.append(manager(categories,data=>action(()=>request('catalog',data))()))
   let offset=0
   function more(){
-    for(const row of rows.slice(offset,offset+40)) cards.append(card(row))
+    for(const row of rows.slice(offset,offset+40)) cards.append(card(row,categories))
     offset+=40
     if(offset<rows.length){
       const next=element('button','Mostrar más')

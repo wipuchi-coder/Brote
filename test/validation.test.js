@@ -1,3 +1,4 @@
+import {sampleCategories} from './sample-categories.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {once,EventEmitter} from 'node:events'
@@ -51,7 +52,7 @@ test('solo propuestas válidas y únicas, sin mensajes ni texto de la tarjeta',(
 
 test('60 decisiones persisten separadas sin modificar la huella SQLite, ni siquiera en una categoría manual',()=>{
   const source=path(),target=path()
-  const original=new Library(source)
+  const original=sampleCategories(new Library(source))
   original.import(rows.map(({url})=>({url,title:''})))
   original.edit({id:1,title:'TítuloPrivado',category:'Cocina',note:'NotaPrivada'})
   original.schedule()

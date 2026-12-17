@@ -1,4 +1,5 @@
-import {classify,linksOnly,parseExport,fold,pending,defaults,creatorIdentity} from './rules.js'
+import {manager} from './categories.js'
+import {classify,linksOnly,parseExport,fold,pending,creatorIdentity} from './rules.js'
 import {request} from './data-local.js'
 
 const $=s=>document.querySelector(s)
@@ -85,7 +86,7 @@ function reel(r,task) {
   return `<article class="card task ${r.done?'done':''}">
     ${task?`<button class="check" data-done="${r.id}" aria-label="${r.done?'Desmarcar':'Completar'} ${esc(titleOf(r))}" aria-pressed="${!!r.done}">${r.done?icon('check'):''}</button>`:''}
     <div class="body"><div class="meta"><select class="tag quick ${color(r.category)}" data-category="${r.id}" aria-label="Cambiar categoría de ${esc(titleOf(r))}" title="Cambiar categoría">
-      ${[...new Set([...Object.keys(state.rules),...state.topics,pending,r.category])].map(n=>option(n,n,r.category)).join('')}
+      ${[...new Set([...Object.keys(state.rules),...state.topics,pending,r.category])].map(n=>option(n,n,r.category)).join('')}<option value="">+ Nueva categoría…</option>
     </select>
       <small>${r.done?'Completado':task?'5 min aprox.':'Pendiente'}</small></div>
       <h3>${esc(titleOf(r))}</h3>
@@ -149,6 +150,10 @@ function render() {
   }
   $('#content').innerHTML=`<section>${main}</section><aside><div class="card goal"><div class="row"><h2>Meta diaria</h2><button class="link" id="change">Ajustar</button></div><p><b>${goal}</b> ${goal===1?'tarea':'tareas'} · ${goal*5} min aprox.</p></div>${weekCard}${counts.size?topics:''}${hint}
     ${reels.length?`<small>${reels.length} en la biblioteca · ${done} ${done===1?'completado':'completados'}</small>`:''}</aside>`
+  if(library) $('#content section').prepend(manager(state.categories,async data=>{
+    try {await api('catalog',data);await refresh();notice('Categorías actualizadas')}
+    catch(e){error(e)}
+  }))
   if($('#list')) {
     $('#search').oninput=e=>{search=e.target.value;limit=40;list()}
     $('#topic').onchange=e=>{filter=e.target.value;limit=40;list()}
@@ -180,7 +185,12 @@ $('#content').onchange=async e=>{
   const r=state.reels.find(row=>row.id===Number(select.dataset.category))
   select.disabled=true
   try {
-    await api('category',{id:r.id,category:select.value,previous:r.category,manual:r.manual})
+    if(!select.value){
+      select.value=r.category
+      const name=prompt('Nombre de la nueva categoría')
+      if(!name) return
+      await api('catalog',{name,reel:r.id,previous:r.category,manual:r.manual})
+    } else await api('category',{id:r.id,category:select.value,previous:r.category,manual:r.manual})
     notice('Categoría manual guardada')
   } catch(err){select.value=r.category;error(err)}
   finally {select.disabled=false;await refresh()}
@@ -211,7 +221,7 @@ function editReel(r) {
   const previous=state.creators.find(p=>p.key===creator?.key)?.category || ''
   const ref=creator && {key:creator.key,previous}
   modal('Notas y categoría',`<form><label>Título<input id="name" maxlength="240" value="${esc(r.title)}" placeholder="¿Qué enseña este vídeo?"></label>
-    <label>Categoría<select id="category">${option('','Automática · '+r.category,r.manual?r.category:'')}${[...categories].map(n=>option(n,n,r.manual?r.category:'')).join('')}</select></label>
+    <label>Categoría<select id="category">${option('','Automática · '+r.category,r.manual?r.category:'')}${[...categories].map(n=>option(n,n,r.manual?r.category:'')).join('')}<option data-new>+ Nueva categoría…</option></select></label>
     <small>Con Automática, al guardar el título se aplican primero tus reglas y después el diccionario temático local.</small>
     ${creator?`<fieldset class="pref"><legend>${esc(creator.label)}</legend>
       <p>${r.meta.handle?'Cuenta identificada en el enlace.':'Nombre inferido de la vista previa. Puede coincidir con otras cuentas. Solo se usará cuando falte la cuenta en la URL.'}</p>
@@ -222,6 +232,20 @@ function editReel(r) {
       </fieldset>`:'<p>Sin creador identificable. Solo puedes editar este enlace.</p>'}
     <label>Mi aprendizaje<textarea rows="5" id="note" maxlength="3000" placeholder="¿Qué aprendí y cómo lo aplicaré?">${esc(r.note)}</textarea></label>
     <button type="submit" class="primary">Guardar cambios</button></form>`)
+  const picker=$('#category')
+  let previousValue=picker.value
+  picker.addEventListener('change',async()=>{
+    if(!picker.selectedOptions[0]?.hasAttribute('data-new')){previousValue=picker.value;return}
+    picker.value=previousValue
+    const name=prompt('Nombre de la nueva categoría')?.trim()
+    if(!name) return
+    try {
+      await api('catalog',{name})
+      picker.add(new Option(name,name,true,true),picker.length-1)
+      picker.value=previousValue=name
+      picker.dispatchEvent(new Event('change'))
+    } catch(e){error(e)}
+  })
   if(creator){
     const sync=()=>{
       const value=$('#category').value
@@ -276,7 +300,6 @@ function chooseGoal() {
   form(async()=>{await api('goal',{goal:Number($('#goal').value)});notice('Meta actualizada')})
 }
 function settings() {
-  const lines=rules=>Object.entries(rules).map(([name,keys])=>name+' = '+keys).join('\n')
   modal('Ajustes de estudio',`<form><button class="outline" type="button" id="adjust">Meta diaria · ${state.goal} · Cambiar</button>
   ${demo?'':`<label>Recordatorio diario opcional<input type="time" id="reminder" value="${esc(localStorage.getItem('reminder')||'')}"></label>
   <p>Deja el panel abierto para recibir el aviso en este navegador. Borra la hora para desactivarlo.</p>`}
@@ -284,12 +307,9 @@ function settings() {
     <p>Se aplican a enlaces nuevos antes de las palabras clave. Para cambiarlas, abre Notas y categoría en un enlace del creador. Dejar de recordar conserva los enlaces existentes.</p>
     ${state.creators.map((p,i)=>`<div class="row"><span>${esc(p.label)} → ${esc(p.category)}</span><button type="button" class="link" data-forget="${i}">Dejar de recordar</button></div>`).join('')}
   </details>
-  <label>Categorías y palabras clave<textarea id="rules" rows="9" required>${esc(lines(state.rules))}</textarea></label>
-  <p>Escribe una regla por línea, por ejemplo <b>Música = guitarra, piano</b>. La primera gana en caso de empate. Se respetan las categorías que hayas elegido a mano.</p>
-  <button class="link" type="button" id="reset">Ver reglas iniciales</button>
+  <p>Gestiona tus categorías y palabras clave desde Biblioteca.</p>
   <button class="primary" type="submit">Guardar ajustes</button></form>`)
   $('#adjust').onclick=()=>{dialog.addEventListener('close',chooseGoal,{once:true});dialog.close()}
-  $('#reset').onclick=()=>$('#rules').value=lines(defaults)
   for(const button of dialog.querySelectorAll('[data-forget]')){
     const pref=state.creators[Number(button.dataset.forget)]
     button.onclick=async()=>{
@@ -302,12 +322,9 @@ function settings() {
     }
   }
   form(async()=>{
-    const rows=$('#rules').value.split('\n').filter(s=>s.trim()).map(s=>s.split('=').map(k=>k.trim()))
-    if(rows.some(parts=>parts.length!==2) || new Set(rows.map(p=>fold(p[0]))).size!==rows.length) throw Error('Usa nombres distintos y un signo = por línea.')
     const reminder=$('#reminder')?.value
     if(reminder && (!('Notification' in window) || await Notification.requestPermission()!=='granted'))
       throw Error('Este navegador no permite avisos. Borra la hora o habilita las notificaciones de Brote.')
-    await api('settings',{goal:state.goal,rules:Object.fromEntries(rows)})
     if(!demo) localStorage.setItem('reminder',reminder || '')
     notice('Ajustes guardados')
   })
