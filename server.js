@@ -6,16 +6,17 @@ import {pathToFileURL} from 'node:url'
 import {execFile} from 'node:child_process'
 import {Library,check} from './lib/store.js'
 import {Connector} from './lib/whatsapp.js'
-import {parseExport} from './public/rules.js'
+import {defaults,parseExport} from './public/rules.js'
 import {preview,changeReview} from './lib/review.js'
 import {evaluation,vote} from './lib/evaluation.js'
 import {panelAccess} from './lib/panel-access.js'
 import {createInterface} from 'node:readline'
 
-const assets={'/data-local.js':'data-local.js','/data-client.js':'data-client.js','/':'index.html','/style.css':'style.css','/app.js':'app.js','/rules.js':'rules.js','/brote.svg':'brote.svg'}
+const assets={'/categories.js':'categories.js','/data-local.js':'data-local.js','/data-client.js':'data-client.js','/':'index.html','/style.css':'style.css','/app.js':'app.js','/rules.js':'rules.js','/brote.svg':'brote.svg'}
 const types={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml'}
 export function sample() {
   const demo=new Library()
+  demo.configure({goal:3,rules:defaults})
   demo.import(parseExport([
     'Atajos de Python para trabajar con listas','Cómo recordar vocabulario en inglés',
     'La regla del 50/30/20 para tu presupuesto','Diseño de interfaces con Figma',
@@ -105,6 +106,7 @@ export function buildServer(library,wa,now,persist) {
         case '/import':
           check(Array.isArray(data.items) && data.items.length<=30000,'Importa hasta 30.000 enlaces por lote')
           return json(db.import(data.items.map(item=>({title:item?.title,url:item?.url,meta:item?.meta}))))
+        case '/catalog': db.catalog(data); break
         case '/category': db.changeCategory(data); break
         case '/edit': db.edit(data); break
         case '/preference': db.write(()=>db.preference(data)); break

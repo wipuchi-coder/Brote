@@ -1,3 +1,4 @@
+import {sampleCategories} from './sample-categories.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
@@ -13,7 +14,7 @@ test('clasifica una vez, respeta correcciones, rechazos y edición manual',()=>{
   mkdirSync('.verificacion',{recursive:true})
   const file='.verificacion/'+randomUUID()+'.sqlite'
   const rows=examples()
-  const lib=new Library()
+  const lib=sampleCategories(new Library())
   lib.import(rows.map(({url})=>({url,title:''})))
   const probe=simulationProbe(rows.map(r=>r.url),{validation:true})
   for(const {url,title} of rows) probe.observe({extendedTextMessage:{matchedText:url,title}},[{url}])

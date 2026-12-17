@@ -1,3 +1,4 @@
+import {sampleCategories} from './sample-categories.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {EventEmitter} from 'node:events'
@@ -7,7 +8,7 @@ import {Library} from '../lib/store.js'
 import {Connector} from '../lib/whatsapp.js'
 
 test('demo QR clasifica historial y directo, protege correcciones y descarta texto y chats ajenos',async t=>{
-  const db=new Library(),ev=new EventEmitter(),me={id:'100@s.whatsapp.net'}
+  const db=sampleCategories(new Library()),ev=new EventEmitter(),me={id:'100@s.whatsapp.net'}
   const wa=new Connector(db,'.',{autoTopics:true,auth:async()=>({state:{creds:{me}}}),
     connect:()=>({ev,end:async()=>{},fetchMessageHistory:async()=>'req'})})
   t.after(()=>{wa.stop();db.db.close()})

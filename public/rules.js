@@ -12,7 +12,7 @@ export const defaults = {
 
 const clean = text => text.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/gu,'')
 export const fold = s => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}+#]+/gu,' ').trim()
-export function classify(text, rules) {
+export function classify(text, rules, rejectTies=false) {
   const words = ' '+fold(text.replace(/#/g,' '))+' '
   const tags = new Set([...text.matchAll(/#([\p{L}\d_+]+)/gu)].map(m=>fold(m[1])))
   let best = 0, category = pending
@@ -23,6 +23,7 @@ export function classify(text, rules) {
       if (phrase && tags.has(phrase)) points += 1000
       else if (phrase && words.includes(' '+phrase+' ')) points++
     }
+    if (rejectTies && points===best) category=pending
     if (points > best) { category = name; best = points }
   }
   return category
