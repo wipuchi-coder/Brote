@@ -1,5 +1,6 @@
 import {manager} from './categories.js'
-import {classify,linksOnly,parseExport,fold,pending,creatorIdentity} from './rules.js'
+import {openImport} from './import-ui.js'
+import {fold,pending,creatorIdentity} from './rules.js'
 import {request} from './data-local.js'
 
 const $=s=>document.querySelector(s)
@@ -150,8 +151,8 @@ function render() {
   }
   $('#content').innerHTML=`<section>${main}</section><aside><div class="card goal"><div class="row"><h2>Meta diaria</h2><button class="link" id="change">Ajustar</button></div><p><b>${goal}</b> ${goal===1?'tarea':'tareas'} · ${goal*5} min aprox.</p></div>${weekCard}${counts.size?topics:''}${hint}
     ${reels.length?`<small>${reels.length} en la biblioteca · ${done} ${done===1?'completado':'completados'}</small>`:''}</aside>`
-  if(library) $('#content section').prepend(manager(state.categories,async data=>{
-    try {await api('catalog',data);await refresh();notice('Categorías actualizadas')}
+  if(library) $('#content section').prepend(manager(state.categories,state.reels,async data=>{
+    try {await api('catalog',data);await refresh();$('.catalog').open=true;notice('Categorías actualizadas')}
     catch(e){error(e)}
   }))
   if($('#list')) {
@@ -265,30 +266,10 @@ function editReel(r) {
   }
   form(async()=>{await api('edit',{id:r.id,title:$('#name').value,category:$('#category').value,note:$('#note').value,remember:$('#remember')?.checked?ref:null});notice('Cambios guardados')})
 }
-function add() {
-  modal('Añadir vídeos',`<form><p>Instagram, YouTube, TikTok, Facebook o Vimeo. Pega un enlace por línea y añade un título o una etiqueta para clasificarlo.</p>
-    <textarea aria-label="Enlaces" id="links" rows="5" placeholder="https://www.instagram.com/reel/Ejemplo/ #inglés"></textarea>
-    <div id="previewLinks" role="status"></div>
-    <label>O elige el chat exportado sin archivos multimedia<input id="file" type="file" accept=".txt,text/plain"></label>
-    <p>Usa el .txt sin comprimir del chat contigo mismo. Del archivo se extraen solo URL compatibles de todos los remitentes. Al pegar a mano sí puedes incluir tu descripción.</p>
-    <button class="primary" type="submit">Importar a ${demo?'la demostración':'mi biblioteca'}</button></form>`)
-  $('#links').oninput=()=>{
-    const input=$('#links').value
-    const items=parseExport(input.slice(0,16000))
-    $('#previewLinks').textContent=input.length>16000?'La vista previa se limita a textos cortos.':
-      items.length?'Categorías estimadas · '+items.slice(0,5).map(r=>classify(r.title,state.rules)).join(' · ')+(items.length>5?' …':''):
-      input.trim()?'Comprueba el enlace. No se reconoce un vídeo compatible.':''
-  }
-  form(async()=>{
-    const file=$('#file').files[0]
-    if(file && (!/\.txt$/i.test(file.name) || file.size>32*1024*1024)) throw Error('Elige un archivo .txt de hasta 32 MB.')
-    const items=[...parseExport($('#links').value),...linksOnly(file?await file.text():'')]
-    if(!items.length) throw Error('No encontré enlaces compatibles. Revisa el texto o el archivo.')
-    const result=await api('import',{items})
-    filter=status=search=''
-    library=false
-    notice(`Nuevos: ${result.added} · Actualizados: ${result.improved} · Repetidos: ${result.repeated}`)
-    render()
+function add(){
+  openImport(state,data=>api('manual-import',data),async view=>{
+    await refresh()
+    page(view)
   })
 }
 $('#add').onclick=add

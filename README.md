@@ -88,11 +88,21 @@ En **Clasificar → Deshacer último lote**, confirma para devolver esos enlaces
 
 1. Haz doble clic en **Iniciar Brote.cmd**. Si el navegador no se abre, entra en [Brote](http://127.0.0.1:3781/). Mantén la consola abierta, pulsa Enter en ella e introduce el código de ocho dígitos en el navegador. Dura dos minutos. Usa **Bloquear** antes de alejarte. El bloqueo pausa WhatsApp y se activa tras 20 minutos sin interacción o al cumplir ocho horas. [Guía de acceso](docs/FASE_23.md).
 2. Pulsa **Probar con ejemplos** para ensayar. La demostración usa enlaces ficticios, oculta el acceso a Instagram y se reinicia al cerrar el programa. Vuelve con **Volver a mi biblioteca** antes de añadir datos personales.
-3. Para cargar los enlaces antiguos, exporta **solo el chat contigo mismo** desde WhatsApp sin archivos multimedia. En Android, busca **⋮ → Más → Exportar chat** dentro de esa conversación. Si el resultado es un ZIP, extrae el TXT. En el panel elige **Añadir vídeos**, selecciona el TXT y pulsa **Importar a mi biblioteca**. También puedes pegar enlaces, uno por línea.
+3. Para cargar los enlaces antiguos, exporta **solo el chat contigo mismo** desde WhatsApp sin archivos multimedia. En Android, busca **⋮ → Más → Exportar chat** dentro de esa conversación. Si el resultado es un ZIP, extrae el TXT. En el panel elige **Añadir vídeos**, elige **Archivo TXT** y pulsa **Vista previa**. Revisa la selección antes de confirmar. También puedes pegar enlaces, uno por línea.
 4. En **Hoy**, abre el reel, prueba la actividad sugerida, escribe una idea en **Notas y categoría** y marca el círculo cuando termines. Puedes desmarcarlo el mismo día.
 5. Abre **Biblioteca** para buscar por título, nota o tema y filtrar los pendientes.
 
-En **Biblioteca → Metadatos** puedes consultar el posible creador, la cuenta de la ruta y las etiquetas disponibles. La importación normaliza el dominio, las barras, las rutas de reels y el código sin cambiar sus mayúsculas. Elimina parámetros y fragmentos. No sigue redirecciones. Reimportar puede completar metadatos o títulos vacíos sin cambiar categorías.
+En **Biblioteca → Metadatos** puedes consultar el posible creador, la cuenta de la ruta y las etiquetas disponibles. La importación normaliza el dominio, las barras, las rutas de reels y el código sin cambiar sus mayúsculas. Elimina parámetros y fragmentos. No sigue redirecciones. La importación manual omite los vídeos existentes y conserva sus notas, categorías y progreso.
+
+### Importar vídeos en Web y Windows
+
+Abre **Importar vídeos** en la demo o **Añadir vídeos** en Windows. Pega enlaces con un título por línea o selecciona un archivo descomprimido. También puedes arrastrarlo al diálogo.
+
+- **TXT** extrae únicamente enlaces.
+- **Marcadores** lee archivos HTML o HTM exportados por el navegador. Activa **Usar carpetas como categorías** para proponer el nombre de la carpeta inmediata.
+- **Instagram** admite JSON de guardados con enlaces en `string_map_data` o `string_list_data` y HTML de publicaciones guardadas, por ejemplo `saved_posts.html`. Selecciona solo ese archivo. Las variantes sin enlaces compatibles no se importan.
+
+En **Vista previa** filtra, desmarca o asigna categorías. El lote afecta a todos los seleccionados, incluso fuera del filtro. Una elección individual tiene prioridad. Al cancelar se descartan las categorías propuestas. Al confirmar se vuelven a comprobar los duplicados. El espacio de la demo depende de la cuota del navegador.
 
 El archivo se procesa en el navegador. La importación manual incluye enlaces de **todos los remitentes** del TXT seleccionado. Revisa que sea el chat correcto. Brote admite hasta 32 MB de texto, 30.000 enlaces por lote y 12 MB de datos extraídos por solicitud. Divide archivos más grandes. Las variantes de un mismo código se combinan. Los enlaces de tipo /share/reel/ tienen su propio identificador y podrían duplicar un enlace directo.
 

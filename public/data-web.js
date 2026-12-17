@@ -1,3 +1,4 @@
+import {prepare} from './importer.js'
 import {change,reserved,rulesFor} from './categories.js'
 import {client} from './data-client.js'
 import {classify,fold,defaults,parseExport,pending} from './rules.js'
@@ -37,7 +38,15 @@ export function webClient(storage,clock=()=>new Date()){
     const {reels,categories}=state
     const today=date(clock())
     if(op==='state') return {...state,today}
-    if(op==='examples'||op==='import'){
+    let summary
+    if(op==='manual-import'){
+      const known=new Set(reels.map(r=>parseExport(r.url)[0].code))
+      const {created,videos,result}=prepare(data.items,categories,code=>known.has(code))
+      categories.push(...created)
+      for(const {url,title,category,categoryId} of videos)
+        reels.push({url,title,category,categoryId,example:false,note:'',done:''})
+      summary=result
+    } else if(op==='examples'||op==='import'){
       if(op==='examples') for(const [name,keywords] of Object.entries(defaults)){
         if(!categories.some(c=>fold(c.name)===fold(name))) categories.push(change(categories,{name,keywords}))
       }
@@ -76,5 +85,6 @@ export function webClient(storage,clock=()=>new Date()){
     if(!reels.every(r=>valid(r,categories))) throw Error('Datos inválidos')
     try { storage.setItem(key,JSON.stringify(state)) }
     catch { throw Error('No se guardaron los cambios. Revisa el espacio y los permisos del navegador.') }
+    return summary
   })
 }

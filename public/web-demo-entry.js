@@ -1,6 +1,6 @@
 import {manager} from './categories.js'
 import {webClient} from './data-web.js'
-import {parseExport,linksOnly} from './rules.js'
+import {openImport} from './import-ui.js'
 
 const $=s=>document.querySelector(s)
 const alertBox=$('[role=alert]')
@@ -67,7 +67,10 @@ async function render(){
   $('#goal').value=goal
   const cards=$('#cards')
   cards.replaceChildren()
-  if(library) cards.append(manager(categories,data=>action(()=>request('catalog',data))()))
+  if(library) cards.append(manager(categories,reels,async data=>{
+    await action(()=>request('catalog',data))()
+    $('.catalog').open=true
+  }))
   let offset=0
   function more(){
     for(const row of rows.slice(offset,offset+40)) cards.append(card(row,categories))
@@ -95,13 +98,9 @@ $('#examples').onclick=action(async()=>{await request('examples');library=false}
 $('#reset').onclick=async()=>{
   if(confirm('¿Borrar la biblioteca, notas y progreso de esta demo?')) await action(()=>request('reset'))()
 }
-$('#add').onclick=action(async()=>{
-  const file=$('#file').files[0]
-  if(file && (file.size>32*1024*1024 || !/\.txt$/i.test(file.name))) throw Error('Elige un TXT de hasta 32 MB.')
-  const items=[...parseExport($('#links').value),...linksOnly(file?await file.text():'')]
-  if(!items.length) throw Error('No se encontraron enlaces compatibles.')
-  await request('import',{items})
-  $('#links').value=$('#file').value=''
-  library=true
-})
+$('#add').onclick=async()=>{
+  try{
+    openImport(await request('state'),data=>request('manual-import',data),view=>action(()=>{library=view})())
+  }catch(e){alertBox.textContent=e.message}
+}
 action(()=>{})()
