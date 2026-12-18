@@ -162,7 +162,9 @@ function render() {
       const template=document.createElement('template')
       template.innerHTML=reel(r,false)
       return template.content.firstElementChild
-    },async(op,data)=>{await api(op,data);await refresh();notice('Cambios guardados')},filter)
+    },async(op,data)=>{await api(op,data);await refresh();notice('Cambios guardados')},{
+      request:api,refresh:async()=>{await refresh();page(true)}
+    },filter)
   }else{
     section.prepend(priorityPanel(state,async(op,data)=>{
       try {await api(op,data);await refresh();notice('Prioridades guardadas')}

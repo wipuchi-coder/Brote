@@ -54,7 +54,7 @@ test('build bajo /Brote/ usa texto seguro y excluye la API local',()=>{
   try {
     build(pathToFileURL(dir+'/'))
     const files=readdirSync(dir)
-    assert.deepEqual(files.sort(),['brote.svg','categories.js','data-client.js','data-web.js','import-formats.js','import-ui.js','import-worker.js','importer.js','index.html','library-query.js','library-ui.js','rules.js','style.css','web-demo-entry.js'])
+    assert.deepEqual(files.sort(),['backup-ui.js','backup.js','brote.svg','categories.js','data-client.js','data-web.js','import-formats.js','import-ui.js','import-worker.js','importer.js','index.html','library-query.js','library-ui.js','rules.js','style.css','web-demo-entry.js'])
     for(const file of files){
       const source=readFileSync(join(dir,file),'utf8')
       assert.doesNotMatch(source,/innerHTML|insertAdjacentHTML|fetch\(|id="unlock"|localhost|127\.0\.0\.1/)

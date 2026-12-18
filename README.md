@@ -100,6 +100,16 @@ En **Clasificar → Deshacer último lote**, confirma para devolver esos enlaces
 
 En **Biblioteca → Metadatos** puedes consultar el posible creador, la cuenta de la ruta y las etiquetas disponibles. La importación normaliza el dominio, las barras, las rutas de reels y el código sin cambiar sus mayúsculas. Elimina parámetros y fragmentos. No sigue redirecciones. La importación manual omite los vídeos existentes y conserva sus notas, categorías y progreso.
 
+### Copia de seguridad y restauración JSON
+
+En **Biblioteca → Copia de seguridad** guarda los cambios de tus tarjetas antes de descargar. Guarda el archivo en una ubicación privada. Es un JSON legible con enlaces, notas, categorías, palabras clave, fechas, meta, prioridades y progreso. Puede contener cuentas de creadores, etiquetas, tareas y evaluaciones de Windows. No incluye las credenciales de WhatsApp, la sesión del panel, los vídeos multimedia ni los ajustes visuales del navegador. Evita escribir secretos en notas o títulos.
+
+1. Selecciona una copia de Brote de hasta 32 MB. Comprueba la fecha, los recuentos y los conflictos. SHA-256 detecta cambios accidentales, pero cualquiera que edite el archivo también podría recalcular la huella. Usa solo archivos de confianza.
+2. **Combinar** mantiene los datos del destino, incluidas meta, prioridades y evaluaciones. Añade vídeos nuevos y categorías. Los duplicados no sobrescriben tus notas. Si los nombres de categoría coinciden, prevalecen las palabras clave locales.
+3. **Reemplazar biblioteca** es la opción para trasladar la biblioteca completa, también entre Web y Windows. Descarga el respaldo previo, vuelve a seleccionarlo para verificarlo y confirma. Si cambió la biblioteca durante la revisión, vuelve a abrir la vista previa.
+
+La demo depende de la cuota del navegador. En Windows el modo temporal sigue siendo temporal tras restaurar. Al abrir Hoy se completa el plan según las reglas de cada versión. Para recuperar la biblioteca anterior, restaura el archivo Brote-previo con la opción Reemplazar.
+
 ### Importar vídeos en Web y Windows
 
 Abre **Importar vídeos** en la demo o **Añadir vídeos** en Windows. Pega enlaces con un título por línea o selecciona un archivo descomprimido. También puedes arrastrarlo al diálogo.
