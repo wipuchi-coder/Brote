@@ -1,6 +1,6 @@
-import {manager} from './categories.js'
+import {libraryView,priorityPanel} from './library-ui.js'
 import {openImport} from './import-ui.js'
-import {fold,pending,creatorIdentity} from './rules.js'
+import {pending,creatorIdentity} from './rules.js'
 import {request} from './data-local.js'
 
 const $=s=>document.querySelector(s)
@@ -15,7 +15,8 @@ const icons={
 }
 const icon=name=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`
 for(const [id,key] of Object.entries({today:'calendar',library:'books',settings:'settings',add:'plus'})) $('#'+id).insertAdjacentHTML('afterbegin',icon(key))
-let state, demo=false, library=false, filter='', search='', status='', limit=40, toastTimer, pairingTimer, revision=0
+let view,previousSide
+let state, demo=false, library=false, filter='', toastTimer, pairingTimer, revision=0
 const dialog=$('dialog')
 function notice(text) {
   clearTimeout(toastTimer)
@@ -52,8 +53,8 @@ function form(action) {
     try { await action();dialog.close() } catch(e) {error(e)} finally {button.disabled=false}
   }
 }
-function page(view,topic='') {
-  library=view;filter=topic;search=status='';limit=40
+function page(showLibrary,topic='') {
+  library=showLibrary;filter=topic;view=null
   render()
 }
 $('#today').onclick=()=>page(false)
@@ -133,12 +134,8 @@ function render() {
     `<button class="topic" data-topic="${esc(name)}"><i class="${color(name)}"></i>${esc(name)}<small>${n}</small></button>`).join('')}</div>`
   const hint=`<div class="card hint"><h2>Una pista al guardar</h2><p>Al pegar un enlace manualmente incluye <b>#inglés</b> o <b>#python</b>. Desde WhatsApp y TXT solo se guardan enlaces. Asigna el tema en Biblioteca.</p></div>`
   let main=''
-  if(library && reels.length) {
-    main=`<div class="filters"><input id="search" aria-label="Buscar" placeholder="Buscar título, tema o nota" value="${esc(search)}">
-    <select aria-label="Tema" id="topic">${option('','Todos los temas',filter)}${[...counts.keys()].map(n=>option(n,n,filter)).join('')}</select>
-    <select aria-label="Estado" id="status">${option('','Todos',status)}${option('todo','Pendientes',status)}${option('done','Completados',status)}</select></div>
-    <small id="results"></small><div id="list"></div>`
-  } else if(plan.length) {
+  if(library) main=''
+  else if(plan.length) {
     main=`<div class="card progress"><div class="row"><h2>${progress===plan.length?'¡Plan completado!':'Sesión de estudio'}</h2><b>${progress} de ${plan.length}</b></div>
     <progress value="${progress}" max="${plan.length}"></progress>
     <small>${progress===plan.length?'Mañana tendrás una nueva selección si quedan pendientes.':(plan.length-progress)*5+' min aprox. por completar · Mira, practica y toma notas'}</small></div>
@@ -149,34 +146,38 @@ function render() {
     <div class="actions"><button class="primary" id="import">${icon('plus')}Importar enlaces</button>
     ${demo?'':'<button class="outline" id="demo">Probar con ejemplos</button>'}</div></div>`
   }
-  $('#content').innerHTML=`<section>${main}</section><aside><div class="card goal"><div class="row"><h2>Meta diaria</h2><button class="link" id="change">Ajustar</button></div><p><b>${goal}</b> ${goal===1?'tarea':'tareas'} · ${goal*5} min aprox.</p></div>${weekCard}${counts.size?topics:''}${hint}
-    ${reels.length?`<small>${reels.length} en la biblioteca · ${done} ${done===1?'completado':'completados'}</small>`:''}</aside>`
-  if(library) $('#content section').prepend(manager(state.categories,state.reels,async data=>{
-    try {await api('catalog',data);await refresh();$('.catalog').open=true;notice('Categorías actualizadas')}
-    catch(e){error(e)}
-  }))
-  if($('#list')) {
-    $('#search').oninput=e=>{search=e.target.value;limit=40;list()}
-    $('#topic').onchange=e=>{filter=e.target.value;limit=40;list()}
-    $('#status').onchange=e=>{status=e.target.value;limit=40;list()}
-    list()
+  const side=`<div class="card goal"><div class="row"><h2>Meta diaria</h2><button class="link" id="change">Ajustar</button></div><p><b>${goal}</b> ${goal===1?'tarea':'tareas'} · ${goal*5} min aprox.</p></div>${weekCard}${counts.size?topics:''}${hint}
+    ${reels.length?`<small>${reels.length} en la biblioteca · ${done} ${done===1?'completado':'completados'}</small>`:''}`
+  if(library && view){
+    view.update(state)
+    if(previousSide!==side) $('#content aside').innerHTML=side
+    previousSide=side
+    return
   }
-}
-function list() {
-  const query=fold(search)
-  const rows=state.reels.filter(r=>(!filter||filter===r.category) && (!status||!!r.done===(status==='done'))
-    && (!query || fold([titleOf(r),r.category,r.note].join(' ')).includes(query)))
-  $('#results').textContent=rows.length+' resultados'
-  $('#list').innerHTML=rows.slice(0,limit).map(r=>reel(r,false)).join('')+(limit<rows.length?'<button id="more" class="outline">Ver más</button>':'')
+  $('#content').innerHTML='<section>'+main+'</section><aside>'+side+'</aside>'
+  const section=$('#content section')
+  if(library){
+    previousSide=side
+    view=libraryView(section,state,r=>{
+      const template=document.createElement('template')
+      template.innerHTML=reel(r,false)
+      return template.content.firstElementChild
+    },async(op,data)=>{await api(op,data);await refresh();notice('Cambios guardados')},filter)
+  }else{
+    section.prepend(priorityPanel(state,async(op,data)=>{
+      try {await api(op,data);await refresh();notice('Prioridades guardadas')}
+      catch(e){error(e)}
+    }))
+  }
 }
 async function refresh() {
   const version=++revision
   try {
     const next=await api('state')
     if(version!==revision) return
-    if(JSON.stringify(next)===JSON.stringify(state)) return
+    if(!library && JSON.stringify(next)===JSON.stringify(state)) return
     state=next
-    if(filter && !state.reels.some(r=>r.category===filter)) filter=''
+
     render()
   } catch(e){ error(e) }
 }
@@ -203,7 +204,7 @@ $('#content').onclick=async e=>{
   if(btn.id==='demo') toggleDemo()
   if(btn.id==='import') add()
   if(btn.id==='change') chooseGoal()
-  if(btn.id==='more'){limit+=40;list()}
+
   if(topic) page(true,topic)
   if(edit) editReel(state.reels.find(r=>r.id===Number(edit)))
   if(done) {

@@ -30,6 +30,12 @@ La ejecución desde código fuente es el canal oficial recomendado y auditable m
 
 Abre **Estudiar Brote.cmd** para entrar en Hoy con tu biblioteca de BrotePreview31. El código aparece en la consola. Al iniciar se aplican las sugerencias altas y medias del lote guardado a vídeos pendientes sin marca manual. Se omiten los rechazos. Las correcciones del lote tienen prioridad sobre las propuestas y se guardan como manuales. Las categorías existentes se conservan.
 
+**Biblioteca** muestra 24 vídeos por página. Puedes elegir 12 o 48, buscar por título, URL o nota y filtrar por categoría y estado. La vista automática contrae las tarjetas al superar 100 vídeos. Abre una fila para editarla. La preferencia de vista se guarda en el navegador.
+
+**Seleccionar página** marca solo los resultados visibles. La selección se conserva al cambiar de página o filtro. Revisa el total antes de asignar una categoría existente o crearla para el lote. Usa **Deseleccionar** para limpiar todas las páginas.
+
+En **Hoy → Priorizar hoy** marca uno o varios temas y pulsa **Aplicar**. Si faltan pendientes de esos temas, el plan se completa con otros. Para quitar la prioridad elige **Todas las categorías** y aplica. La meta y los completados se mantienen.
+
 Para corregir un tema en Hoy o Biblioteca, pulsa su etiqueta y elige otro. Se guarda al instante. El centro de validación queda como herramienta opcional de evaluación. Las valoraciones posteriores no sobrescriben las categorías aplicadas.
 
 ## Centro de validación de recomendaciones · 0.3.5.4

@@ -159,7 +159,8 @@ export function openImport(state,commit,finish){
     }
     const batch=el(body,'div','','import-tools')
     const list=el(body,'div')
-    const confirm=button(body,'Importar',save,'primary')
+    const footer=el(body,'div','','import-footer')
+    const confirm=button(footer,'Importar',save,'primary')
     function draw(){
       const filtered=rows.filter(r=>(!platform.value||r.platform===platform.value) &&
         (status.value==='skip'?['invalid','unsupported'].includes(r.status):r.status.startsWith(status.value)))

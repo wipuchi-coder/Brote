@@ -26,7 +26,7 @@ Copy-Item $node "$app/node.exe"
 Copy-Item "$cache/LICENSE-node" $app
 Copy-Item package.json,package-lock.json,server.js,desktop/start.mjs $app
 New-Item -ItemType Directory "$app/public" | Out-Null
-foreach($asset in 'access.js','data-local.js','categories.js','import-formats.js','import-ui.js','import-worker.js','importer.js','data-client.js','app.js','brote.svg','index.html','rules.js','style.css'){
+foreach($asset in 'access.js','data-local.js','categories.js','import-formats.js','import-ui.js','import-worker.js','importer.js','library-query.js','library-ui.js','data-client.js','app.js','brote.svg','index.html','rules.js','style.css'){
  Copy-Item "public/$asset" "$app/public/"
 }
 $index=Join-Path $app 'public/index.html'
