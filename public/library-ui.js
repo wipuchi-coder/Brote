@@ -1,3 +1,4 @@
+import {openBackup} from './backup-ui.js'
 import {query,compact,sizes} from './library-query.js'
 import {manager} from './categories.js'
 
@@ -46,7 +47,7 @@ export function priorityPanel(state,save){
   return box
 }
 
-export function libraryView(parent,initial,card,save,topic=''){
+export function libraryView(parent,initial,card,save,backup,topic=''){
   const root=node(parent,'div','','lib-view')
   const bar=node(root,'div','','lib-bar card')
   const filters=node(bar,'div','','lib-controls')
@@ -94,6 +95,7 @@ export function libraryView(parent,initial,card,save,topic=''){
   const feedback=node(bar,'small','','import-error')
   feedback.setAttribute('role','alert')
   const catalog=node(root,'div')
+  button(root,'Copia de seguridad',()=>openBackup(backup.request,backup.refresh))
   const list=node(root,'div','','lib-list')
   let state=initial,page=1,visible=[],timer,signature,cache=new Map()
   const selected=new Set()

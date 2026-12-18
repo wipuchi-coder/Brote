@@ -25,7 +25,7 @@ export function sample() {
     'Primeros pasos con Arduino','Vacantes de trabajo remoto con LinkedIn'].map((t,i)=>t+' https://www.instagram.com/reel/Ejemplo'+i+'/').join('\n')))
   return demo
 }
-for(const file of ['import-formats.js', 'import-ui.js', 'import-worker.js', 'importer.js','library-query.js','library-ui.js']) assets['/'+file]=file
+for(const file of ['import-formats.js', 'import-ui.js', 'import-worker.js', 'importer.js','library-query.js','library-ui.js','backup.js','backup-ui.js']) assets['/'+file]=file
 assets['/access.js']='access.js'
 export function panelServer({onLock,now,handle,files=assets}) {
   const access=panelAccess(onLock,now)
@@ -60,7 +60,7 @@ export function panelServer({onLock,now,handle,files=assets}) {
       for await(const chunk of req) {
         size+=chunk.length
         if(path==='/login' && size>256) return json({error:'Solicitud demasiado grande'},413)
-        check(size<=12*1024*1024,'Importa el archivo en partes más pequeñas')
+        check(size<=(path==='/restore'?33:12)*1024*1024,'Importa el archivo en partes más pequeñas')
         chunks.push(chunk)
       }
       if(path!=='/login' && !authorized()) return denied()
@@ -94,6 +94,8 @@ export function buildServer(library,wa,now,persist) {
     async handle(path,data,json,authorized,denied) {
       const db=data.demo===true?demo:library
       switch(path) {
+        case '/backup': return json(db.backup())
+        case '/restore': return json(await db.restore(data,authorized))
         case '/evaluation': return json(evaluation(db,data.key))
         case '/vote': return json(vote(db,data))
         case '/preview': return json(preview(db.db))

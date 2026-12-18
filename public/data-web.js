@@ -1,3 +1,4 @@
+import {portable,restoration,webDay} from './backup.js'
 import {batchTarget,priorities} from './library-query.js'
 import {prepare} from './importer.js'
 import {change,reserved,rulesFor} from './categories.js'
@@ -17,7 +18,7 @@ export function webClient(storage,clock=()=>new Date()){
   // Solo se reutiliza la validación si la cadena completa sigue idéntica.
   // Cada operación obtiene un objeto independiente, incluso al fallar una escritura.
   let validated
-  return client((op,data)=>{
+  return client(async(op,data)=>{
     if(op==='reset'){validated=undefined;return storage.removeItem(key)}
     const raw=storage.getItem(key)
     let state
@@ -44,6 +45,18 @@ export function webClient(storage,clock=()=>new Date()){
     const today=date(clock())
     if(op==='state') return {...state,today}
     let summary
+    if(op==='backup') return portable(state)
+    if(op==='restore'){
+      const next=await restoration(portable(state),data)
+      const names=new Map(next.categories.map(c=>[c.id,c.name]))
+      const restored={...next,reels:next.reels.map(r=>({...r,category:names.get(r.categoryId),done:webDay(r.done)}))}
+      if(storage.getItem(key)!==raw) throw Error('La biblioteca cambió. Revisa la copia.')
+      const serialized=JSON.stringify(restored)
+      try{storage.setItem(key,serialized)}
+      catch{throw Error('No se guardó la copia. Revisa el espacio disponible.')}
+      validated=serialized
+      return {total:restored.reels.length}
+    }
     if(op==='priorities'){
       state.priorities=priorities(categories,data.ids)
     } else if(op==='batch'){
@@ -51,6 +64,7 @@ export function webClient(storage,clock=()=>new Date()){
       const selected=new Set(data.urls)
       if(data.name!==undefined) categories.push(target)
       for(const r of reels) if(selected.delete(r.url)){
+        r.manual=true
         r.category=target.name
         r.categoryId=target.id
       }
@@ -79,6 +93,7 @@ export function webClient(storage,clock=()=>new Date()){
       const next=change(categories,data)
       if(data.id===undefined) categories.push(next)
       else {
+        if(data.remove && state.creators) state.creators=state.creators.filter(c=>c.categoryId!==data.id)
         if(data.remove && state.priorities) state.priorities=state.priorities.filter(id=>id!==data.id)
         categories.splice(categories.findIndex(c=>c.id===data.id),1,...(data.remove?[]:[next]))
         for(const r of reels) if(r.categoryId===data.id) Object.assign(r,{category:next.name,categoryId:next.id})
@@ -86,6 +101,7 @@ export function webClient(storage,clock=()=>new Date()){
       if(data.reel!==undefined){
         const r=reels.find(r=>r.url===data.reel)
         if(!r || data.id!==undefined) throw Error('Actualiza la biblioteca')
+        r.manual=true
         if(typeof data.note==='string') r.note=data.note
         Object.assign(r,{category:next.name,categoryId:next.id})
       }
@@ -96,6 +112,7 @@ export function webClient(storage,clock=()=>new Date()){
       const r=reels.find(item=>item.url===data.url)
       if(!r) throw Error('Actualiza la biblioteca')
       if(data.note!==undefined) r.note=data.note
+      if(data.category!==undefined && r.category!==data.category) r.manual=true
       if(data.category!==undefined) Object.assign(r,{category:data.category,categoryId:categories.find(c=>c.name===data.category)?.id})
       if(data.done!==undefined) r.done=data.done?today:''
     } else throw Error('Operación no disponible')

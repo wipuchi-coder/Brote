@@ -221,3 +221,20 @@ footer .link{padding-left:0}
  .lib-bar:has(.primary:not([hidden])) :is(select,input[type=search],button){padding-block:4px;min-height:32px}
  .lib-row>.card{padding:14px}
 }
+
+.backup{overflow-wrap:anywhere;padding:20px}
+.backup>button{float:right;padding:6px 12px}
+.backup h2{padding-right:72px}
+.backup h3{margin:12px 0 4px}
+.backup p,.backup label,.backup select{display:block;margin:8px 0}
+.backup input{margin-top:6px;min-width:0}
+.backup .primary{width:100%}
+.backup .import-error{font-weight:600}
+.backup p:empty{display:none}
+.backup .backup-apply{position:sticky;bottom:0;background:#225d46}
+.backup .backup-apply:disabled{opacity:1;background:#63736a}
+@media(max-width:540px){
+ .backup{padding:14px;font-size:14px}
+ .backup input,.backup select{padding:8px}
+ .backup button{padding:8px 10px}
+}

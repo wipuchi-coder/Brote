@@ -76,7 +76,7 @@ async function render(){
   const save=async(op,data)=>{await request(op,data);await render()}
   if(library && view){view.update(state);return}
   cards.replaceChildren()
-  if(library){view=libraryView(cards,state,card,save);return}
+  if(library){view=libraryView(cards,state,card,save,{request,refresh:async()=>{view=null;await render()}});return}
   view=null
   cards.append(priorityPanel(state,(op,data)=>action(()=>request(op,data))()))
   for(const row of rows) cards.append(card(row,categories))
