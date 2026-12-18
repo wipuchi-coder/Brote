@@ -1,3 +1,4 @@
+import {batchTarget,priorities} from './library-query.js'
 import {prepare} from './importer.js'
 import {change,reserved,rulesFor} from './categories.js'
 import {client} from './data-client.js'
@@ -13,8 +14,11 @@ function valid(r,list){
     typeof r.example==='boolean' && typeof r.done==='string' && /^(?:\d{4}-\d{1,2}-\d{1,2})?$/.test(r.done)
 }
 export function webClient(storage,clock=()=>new Date()){
+  // Solo se reutiliza la validación si la cadena completa sigue idéntica.
+  // Cada operación obtiene un objeto independiente, incluso al fallar una escritura.
+  let validated
   return client((op,data)=>{
-    if(op==='reset') return storage.removeItem(key)
+    if(op==='reset'){validated=undefined;return storage.removeItem(key)}
     const raw=storage.getItem(key)
     let state
     try {
@@ -33,13 +37,25 @@ export function webClient(storage,clock=()=>new Date()){
       }
       if(!state.categories.some(c=>c.id===reserved.id && c.name===pending) ||
         !state.categories.every(c=>typeof c.name==='string' && typeof c.id==='string' && typeof c.keywords==='string') ||
-        !state.reels.every(r=>valid(r,state.categories)) || !Number.isInteger(state.goal) || state.goal<1 || state.goal>10) throw Error()
+        (raw!==validated && !state.reels.every(r=>valid(r,state.categories))) || !Number.isInteger(state.goal) || state.goal<1 || state.goal>10) throw Error()
     } catch { throw Error('Datos dañados. Puedes restablecer la demo para empezar de nuevo.') }
+    validated=raw
     const {reels,categories}=state
     const today=date(clock())
     if(op==='state') return {...state,today}
     let summary
-    if(op==='manual-import'){
+    if(op==='priorities'){
+      state.priorities=priorities(categories,data.ids)
+    } else if(op==='batch'){
+      const target=batchTarget(categories,data)
+      const selected=new Set(data.urls)
+      if(data.name!==undefined) categories.push(target)
+      for(const r of reels) if(selected.delete(r.url)){
+        r.category=target.name
+        r.categoryId=target.id
+      }
+      if(selected.size) throw Error('Actualiza la selección.')
+    } else if(op==='manual-import'){
       const known=new Set(reels.map(r=>parseExport(r.url)[0].code))
       const {created,videos,result}=prepare(data.items,categories,code=>known.has(code))
       categories.push(...created)
@@ -63,6 +79,7 @@ export function webClient(storage,clock=()=>new Date()){
       const next=change(categories,data)
       if(data.id===undefined) categories.push(next)
       else {
+        if(data.remove && state.priorities) state.priorities=state.priorities.filter(id=>id!==data.id)
         categories.splice(categories.findIndex(c=>c.id===data.id),1,...(data.remove?[]:[next]))
         for(const r of reels) if(r.categoryId===data.id) Object.assign(r,{category:next.name,categoryId:next.id})
       }
@@ -83,7 +100,11 @@ export function webClient(storage,clock=()=>new Date()){
       if(data.done!==undefined) r.done=data.done?today:''
     } else throw Error('Operación no disponible')
     if(!reels.every(r=>valid(r,categories))) throw Error('Datos inválidos')
-    try { storage.setItem(key,JSON.stringify(state)) }
+    try {
+      const serialized=JSON.stringify(state)
+      storage.setItem(key,serialized)
+      validated=serialized
+    }
     catch { throw Error('No se guardaron los cambios. Revisa el espacio y los permisos del navegador.') }
     return summary
   })

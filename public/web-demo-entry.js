@@ -1,11 +1,17 @@
-import {manager} from './categories.js'
+import {libraryView,priorityPanel} from './library-ui.js'
+import {planFor} from './library-query.js'
+let view
 import {webClient} from './data-web.js'
 import {openImport} from './import-ui.js'
 
 const $=s=>document.querySelector(s)
 const alertBox=$('[role=alert]')
 let library=false
-const request=(...args)=>webClient(window.localStorage)(...args)
+let client
+function request(...args){
+  client??=webClient(window.localStorage)
+  return client(...args)
+}
 function action(fn){
   return async()=>{
     alertBox.textContent=''
@@ -56,9 +62,10 @@ function card(r,categories){
   return box
 }
 async function render(){
-  const {reels,goal,today,categories}=await request('state')
+  const state=await request('state')
+  const {reels,goal,today,categories}=state
   const completed=reels.filter(r=>r.done===today)
-  const plan=[...completed,...reels.filter(r=>!r.done)].slice(0,Math.max(goal,completed.length))
+  const plan=planFor(reels,today,goal,state.priorities)
   const rows=library?reels:plan
   $('h1').textContent=library?'Tu biblioteca':'Tu plan de hoy'
   $('#today').classList.toggle('active',!library)
@@ -66,22 +73,13 @@ async function render(){
   $('#stats').textContent=completed.length+' de '+goal+' hoy · '+reels.filter(r=>r.done).length+' de '+reels.length+' en total'
   $('#goal').value=goal
   const cards=$('#cards')
+  const save=async(op,data)=>{await request(op,data);await render()}
+  if(library && view){view.update(state);return}
   cards.replaceChildren()
-  if(library) cards.append(manager(categories,reels,async data=>{
-    await action(()=>request('catalog',data))()
-    $('.catalog').open=true
-  }))
-  let offset=0
-  function more(){
-    for(const row of rows.slice(offset,offset+40)) cards.append(card(row,categories))
-    offset+=40
-    if(offset<rows.length){
-      const next=element('button','Mostrar más')
-      next.onclick=()=>{next.remove();more()}
-      cards.append(next)
-    }
-  }
-  more()
+  if(library){view=libraryView(cards,state,card,save);return}
+  view=null
+  cards.append(priorityPanel(state,(op,data)=>action(()=>request(op,data))()))
+  for(const row of rows) cards.append(card(row,categories))
   if(!rows.length) {
     const empty=element('div','')
     empty.className='card empty'
@@ -96,7 +94,7 @@ $('#library').onclick=action(()=>{library=true})
 $('#today').onclick=action(()=>{library=false})
 $('#examples').onclick=action(async()=>{await request('examples');library=false})
 $('#reset').onclick=async()=>{
-  if(confirm('¿Borrar la biblioteca, notas y progreso de esta demo?')) await action(()=>request('reset'))()
+  if(confirm('¿Borrar la biblioteca, notas y progreso de esta demo?')) await action(async()=>{await request('reset');view=null})()
 }
 $('#add').onclick=async()=>{
   try{

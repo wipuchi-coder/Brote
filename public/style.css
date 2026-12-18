@@ -182,3 +182,36 @@ footer .link{padding-left:0}
 .import-error{color:#a12b29}
 .importer button{margin:4px}
 @media(max-width:540px){.import-line select,.import-tools select{width:100%;flex-basis:100%}}
+
+.lib-view,.lib-list{display:grid;gap:12px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.lib-bar{position:sticky;top:0;z-index:3;align-self:start;display:grid;gap:9px;padding:14px;box-shadow:0 5px 18px #173d3010}
+.lib-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13px}
+.lib-controls select,.lib-controls input[type=search]{width:auto;flex:1 1 105px;min-width:0;font-size:14px;padding:8px}
+.lib-controls input[type=search]{flex:2 1 150px}
+.lib-controls button,.priorities button{min-height:36px;padding:7px 10px;font-size:13px}
+.lib-controls label,.priorities label{display:inline-flex;align-items:center;margin:0 8px 0 0;gap:6px}
+.lib-controls button:disabled{opacity:.48;cursor:default}
+.lib-view input[type=checkbox],.priorities input{width:18px;height:18px;accent-color:var(--green);flex:none;margin:0}
+.lib-row{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;overflow-wrap:anywhere}
+.lib-row>input{margin-top:14px!important}
+.lib-row.compact{background:white;border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.compact summary{padding:11px 0;cursor:pointer;font-weight:600}
+.compact summary small{display:block;font-weight:400;margin:3px 0 0 15px}
+.compact .card{padding:12px 0;border:0}
+.lib-view .catalog,.priorities{padding:14px 18px;overflow-wrap:anywhere}
+.catalog summary,.priorities summary{cursor:pointer;color:var(--green);font-weight:600}
+.priorities label,.priorities button{margin:8px 10px 0 0}
+.lib-bar .import-error:empty{display:none}
+.importer:has(.import-footer){padding-bottom:0}
+.import-footer{position:sticky;bottom:0;z-index:2;background:white;border-top:1px solid var(--line);padding:8px 0}
+.import-footer .primary{width:100%;margin:0}
+@media(max-width:540px){
+ .lib-bar{padding:9px;gap:6px;max-height:52dvh;overflow:auto}
+ .lib-controls{gap:5px;font-size:12px}
+ .lib-controls button{font-size:12px;padding:6px}
+ .lib-controls input[type=search]{flex-basis:100%}
+ .lib-controls select{font-size:13px;flex-basis:95px}
+ .lib-controls:nth-child(2) select{flex-basis:45%}
+ .lib-controls:nth-child(2){justify-content:space-between}
+ .lib-row>.card{padding:14px}
+}

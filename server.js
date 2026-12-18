@@ -25,7 +25,7 @@ export function sample() {
     'Primeros pasos con Arduino','Vacantes de trabajo remoto con LinkedIn'].map((t,i)=>t+' https://www.instagram.com/reel/Ejemplo'+i+'/').join('\n')))
   return demo
 }
-for(const file of ['import-formats.js', 'import-ui.js', 'import-worker.js', 'importer.js']) assets['/'+file]=file
+for(const file of ['import-formats.js', 'import-ui.js', 'import-worker.js', 'importer.js','library-query.js','library-ui.js']) assets['/'+file]=file
 assets['/access.js']='access.js'
 export function panelServer({onLock,now,handle,files=assets}) {
   const access=panelAccess(onLock,now)
@@ -104,6 +104,8 @@ export function buildServer(library,wa,now,persist) {
           break
         case '/state': return json({...db.state(),status:db===demo?'Demostración':wa.status,
           autoTopics:!!wa.autoTopics,canPersist:!!persist && db===library,temporaryAuth:!!wa.temporary,temporaryLibrary:db.db.location()===null})
+        case '/batch': db.batch(data); break
+        case '/priorities': db.prioritize(data.ids); break
         case '/manual-import': return json(db.manualImport(data.items))
         case '/import':
           check(Array.isArray(data.items) && data.items.length<=30000,'Importa hasta 30.000 enlaces por lote')

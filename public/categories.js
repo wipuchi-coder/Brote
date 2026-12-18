@@ -14,7 +14,7 @@ export function change(list,{id,name,keywords='',remove=false}){
   return {id:current?.id??crypto.randomUUID(),name,keywords:keywords.trim()}
 }
 
-export function manager(list,reels,save){
+export function manager(list,getReels,save){
   const box=document.createElement('details')
   box.className='card catalog'
   const label=document.createElement('summary')
@@ -51,7 +51,7 @@ export function manager(list,reels,save){
       del.type='button'
       del.textContent='Eliminar'
       del.onclick=()=>{
-        if(confirm('¿Eliminar '+c.name+'? '+reels.filter(r=>r.categoryId===c.id).length+' vídeos pasarán a Por clasificar.')) save({id:c.id,remove:true})
+        if(confirm('¿Eliminar '+c.name+'? '+getReels().filter(r=>r.categoryId===c.id).length+' vídeos pasarán a Por clasificar.')) save({id:c.id,remove:true})
       }
       form.append(del)
     }
