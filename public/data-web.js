@@ -14,11 +14,37 @@ function valid(r,list){
     typeof r.title==='string' && typeof r.note==='string' && list.some(c=>c.name===r.category && c.id===r.categoryId) &&
     typeof r.example==='boolean' && typeof r.done==='string' && /^(?:\d{4}-\d{1,2}-\d{1,2})?$/.test(r.done)
 }
-export function webClient(storage,clock=()=>new Date()){
+export function noteDrafts(){
+  const pending=new Map()
+  return {
+    get:r=>pending.get(r.url)?.note??r.note,
+    input(r,note){
+      const base=pending.get(r.url)?.base??r.note
+      if(note===r.note) pending.delete(r.url)
+      else pending.set(r.url,{base,note})
+    },
+    patch(r,category){
+      const draft=pending.get(r.url)
+      return {url:r.url,...(category===r.category?{}:{category}),
+        ...(draft?{note:draft.note,expectedNote:draft.base}:{})}
+    },
+    saved({url,note}){
+      const draft=pending.get(url)
+      if(!draft || note===undefined) return
+      if(draft.note===note) pending.delete(url)
+      else draft.base=note
+    },
+    clear:()=>pending.clear()
+  }
+}
+
+export function webClient(storage,clock=()=>new Date(),locks){
   // Solo se reutiliza la validación si la cadena completa sigue idéntica.
   // Cada operación obtiene un objeto independiente, incluso al fallar una escritura.
   let validated
-  return client(async(op,data)=>{
+  // También state puede escribir tareas. Serializar toda lectura-modificación-escritura.
+  return client((op,data)=>locks?locks.request(key,()=>run(op,data)):run(op,data))
+  async function run(op,data){
     if(op==='reset'){validated=undefined;return storage.removeItem(key)}
     const raw=storage.getItem(key)
     let state
@@ -143,7 +169,6 @@ export function webClient(storage,clock=()=>new Date()){
         const r=reels.find(r=>r.url===data.reel)
         if(!r || data.id!==undefined) throw Error('Actualiza la biblioteca')
         r.manual=true
-        if(typeof data.note==='string') r.note=data.note
         Object.assign(r,{category:next.name,categoryId:next.id})
       }
     } else if(op==='goal') {
@@ -152,7 +177,12 @@ export function webClient(storage,clock=()=>new Date()){
     } else if(op==='edit'){
       const r=reels.find(item=>item.url===data.url)
       if(!r) throw Error('Actualiza la biblioteca')
-      if(data.note!==undefined) r.note=data.note
+      if(data.note!==undefined){
+        if(data.expectedNote!==undefined && data.expectedNote!==r.note && data.note!==r.note)
+          throw Object.assign(Error('La nota cambió en otra pestaña. Revisa la versión guardada.'),
+            {name:'NoteConflict',current:r.note})
+        r.note=data.note
+      }
       if(data.category!==undefined && r.category!==data.category) r.manual=true
       if(data.category!==undefined) Object.assign(r,{category:data.category,categoryId:categories.find(c=>c.name===data.category)?.id})
       if(data.done!==undefined){
@@ -180,5 +210,5 @@ export function webClient(storage,clock=()=>new Date()){
     }
     catch { throw Error('No se guardaron los cambios. Revisa el espacio y los permisos del navegador.') }
     return summary
-  })
+  }
 }

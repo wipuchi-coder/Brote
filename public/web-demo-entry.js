@@ -1,15 +1,18 @@
 import {libraryView,priorityPanel,decorateNav,uiIcon} from './library-ui.js'
 let view
-import {webClient} from './data-web.js'
+import {webClient,noteDrafts} from './data-web.js'
+const drafts=noteDrafts()
 import {openImport} from './import-ui.js'
 
 const $=s=>document.querySelector(s)
 const alertBox=$('[role=alert]')
 let library=false
 let client
-function request(...args){
-  client??=webClient(window.localStorage)
-  return client(...args)
+async function request(op,data){
+  client??=webClient(window.localStorage,undefined,window.navigator.locks)
+  const result=await client(op,data)
+  if(op==='reset'||(op==='restore' && data.mode==='replace')) drafts.clear()
+  return result
 }
 function action(fn){
   return async()=>{
@@ -35,22 +38,39 @@ function card(r,categories,today){
     category.value=r.category
     const name=prompt('Nombre de la nueva categoría')
     if(!name) return
-    await action(()=>request('catalog',{name,reel:r.url,note:note.value}))()
+    await action(()=>request('catalog',{name,reel:r.url}))()
   }
   const note=element('textarea','')
   note.placeholder='¿Qué aprendiste?'
   note.setAttribute('aria-label','Mi aprendizaje')
-  note.value=r.note
+  note.value=drafts.get(r)
+  const pending=element('small','Cambios sin guardar')
+  pending.setAttribute('role','status')
+  pending.hidden=note.value===r.note
+  note.oninput=()=>{
+    drafts.input(r,note.value)
+    pending.hidden=note.value===r.note
+  }
   note.maxLength=3000
   const save=element('button','Guardar nota y categoría')
   save.className='outline'
   const done=element('button',r.done?'✓ Completado · Desmarcar':'Completar actividad')
   done.className='primary'
   if(r.done && r.done!==today){done.disabled=true;done.textContent='✓ Completado'}
-  const edit=extra=>request('edit',{url:r.url,note:note.value,category:category.value,...extra})
-  save.onclick=action(()=>edit({}))
-  done.onclick=action(()=>edit({done:!r.done}))
-  box.append(element('h3',r.title||r.url),category,note,save,done)
+  save.onclick=action(async()=>{
+    const patch=drafts.patch(r,category.value)
+    if(patch.note===undefined && patch.category===undefined) return
+    try {await request('edit',patch)}
+    catch(e){
+      if(e.name!=='NoteConflict') throw e
+      if(!confirm(e.message+'\n\nNota guardada:\n'+e.current+'\n\n¿Reemplazarla con tu borrador?')) return
+      await request('edit',{...patch,expectedNote:e.current})
+    }
+    drafts.saved(patch)
+    if(patch.note!==undefined) pending.hidden=note.value===patch.note
+  })
+  done.onclick=action(()=>request('edit',{url:r.url,done:!r.done}))
+  box.append(element('h3',r.title||r.url),category,note,pending,save,done)
   if(r.example) box.append(element('small','Ejemplo ficticio'))
   else {
     const link=element('a','Ver vídeo ↗')

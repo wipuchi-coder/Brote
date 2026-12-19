@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {build} from '../scripts/build-web-demo.mjs'
-import {webClient,key} from '../public/data-web.js'
+import {webClient,key,noteDrafts} from '../public/data-web.js'
 import {parseExport} from '../public/rules.js'
 
 function fixture(){
@@ -13,6 +13,73 @@ function fixture(){
   const storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)}
   return {storage,api:webClient(storage)}
 }
+test('dos pestañas conservan la nota al completar y detectan ediciones incompatibles',async()=>{
+  const {api,storage}=fixture()
+  const other=webClient(storage)
+  await api('examples')
+  const row=(await other('state')).plan[0]
+  const {url}=row
+  const drafts=noteDrafts()
+  drafts.input(row,'borrador')
+  await api('edit',{url,note:'reciente'})
+  await other('edit',{url,done:true})
+  const state=await api('state')
+  const current=state.reels.find(r=>r.url===url)
+  assert.equal(current.note,'reciente')
+  assert.equal(current.done,state.today)
+  const patch=drafts.patch(current,current.category)
+  assert.deepEqual(patch,{url,note:'borrador',expectedNote:''})
+  await assert.rejects(other('edit',patch),{name:'NoteConflict',current:'reciente'})
+  assert.equal(drafts.get(current),'borrador')
+  await other('edit',{...patch,expectedNote:'reciente'})
+  drafts.saved(patch)
+  assert.deepEqual(drafts.patch(current,current.category),{url})
+  assert.equal((await api('state')).reels.find(r=>r.url===url).note,'borrador')
+})
+
+test('Hoy conserva el borrador y su aviso al cambiar meta y completar otra tarjeta',async t=>{
+  const {api,storage}=fixture()
+  await api('examples')
+  const [first,second]=(await api('state')).plan
+  class Element {
+    children=[]
+    classList={toggle(){}}
+    append(...nodes){this.children.push(...nodes)}
+    replaceChildren(){this.children=[]}
+    setAttribute(){}
+    add(option){if(option.selected) this.value=option.value}
+  }
+  const nodes=new Map()
+  function find(id){
+    if(!nodes.has(id)) nodes.set(id,new Element())
+    return nodes.get(id)
+  }
+  globalThis.document={querySelector:find,getElementById:()=>null,createElement:()=>new Element()}
+  globalThis.window={localStorage:storage,navigator:{}}
+  globalThis.Option=class {constructor(_,value,def,selected){Object.assign(this,{value,selected})}}
+  t.after(()=>{delete globalThis.document;delete globalThis.window;delete globalThis.Option})
+  await import('../public/web-demo-entry.js')
+  await find('#today').onclick()
+  const card=r=>find('#cards').children.find(c=>c.children[0].textContent===r.title)
+  const note=card(first).children[2]
+  note.value='en curso'
+  note.oninput()
+  assert.equal(card(first).children[3].hidden,false)
+  find('#goal').value='4'
+  await find('#goal').onchange()
+  assert.equal(card(first).children[2].value,'en curso')
+  await api('edit',{url:second.url,note:'otra pestaña'})
+  await card(second).children[5].onclick()
+  assert.equal(card(first).children[2].value,'en curso')
+  assert.equal(card(first).children[3].hidden,false)
+  const {reels}=await api('state')
+  assert.equal(reels.find(r=>r.url===second.url).note,'otra pestaña')
+  assert.equal(reels.find(r=>r.url===first.url).note,'')
+  await card(first).children[4].onclick()
+  assert.equal(card(first).children[3].hidden,true)
+  assert.equal((await api('state')).reels.find(r=>r.url===first.url).note,'en curso')
+})
+
 test('web inicia vacía y carga ejemplos sin duplicar',async()=>{
   const {api}=fixture()
   assert.deepEqual((await api('state')).reels,[])
