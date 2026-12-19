@@ -1,5 +1,5 @@
-import {portable,restoration,webDay} from './backup.js'
-import {batchTarget,priorities} from './library-query.js'
+import {portable,restoration,webDay,isoDay} from './backup.js'
+import {batchTarget,priorities,planFor} from './library-query.js'
 import {prepare} from './importer.js'
 import {change,reserved,rulesFor} from './categories.js'
 import {client} from './data-client.js'
@@ -43,7 +43,23 @@ export function webClient(storage,clock=()=>new Date()){
     validated=raw
     const {reels,categories}=state
     const today=date(clock())
-    if(op==='state') return {...state,today}
+    const day=isoDay(today)
+    if(op==='state'){
+      const plan=planFor(reels,today,state.goal,state.priorities,state.tasks)
+      const assigned=new Set((state.tasks||[]).filter(t=>t.day===day).map(t=>t.url))
+      const added=plan.filter(r=>!assigned.has(r.url)).map(({url})=>({day,url}))
+      if(added.length){
+        const tasks=(state.tasks||[]).concat(added)
+        // La cuota agotada no debe impedir consultar ni exportar la biblioteca.
+        try{
+          const serialized=JSON.stringify({...state,tasks})
+          storage.setItem(key,serialized)
+          validated=serialized
+          state.tasks=tasks
+        }catch{ return {...state,today,plan} }
+      }
+      return {...state,today,plan}
+    }
     let summary
     if(op==='backup') return portable(state)
     if(op==='restore'){
@@ -116,6 +132,11 @@ export function webClient(storage,clock=()=>new Date()){
       if(data.category!==undefined) Object.assign(r,{category:data.category,categoryId:categories.find(c=>c.name===data.category)?.id})
       if(data.done!==undefined) r.done=data.done?today:''
     } else throw Error('Operación no disponible')
+    if(state.tasks && (op==='priorities'||op==='goal')){
+      const done=new Set(reels.filter(r=>r.done===today).map(r=>r.url))
+      let slots=op==='priorities'?0:state.goal-done.size
+      state.tasks=state.tasks.filter(t=>t.day!==day||done.has(t.url)||slots-- > 0)
+    }
     if(!reels.every(r=>valid(r,categories))) throw Error('Datos inválidos')
     try {
       const serialized=JSON.stringify(state)

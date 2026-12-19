@@ -1,5 +1,4 @@
 import {libraryView,priorityPanel,decorateNav,uiIcon} from './library-ui.js'
-import {planFor} from './library-query.js'
 let view
 import {webClient} from './data-web.js'
 import {openImport} from './import-ui.js'
@@ -65,7 +64,7 @@ async function render(){
   const state=await request('state')
   const {reels,goal,today,categories}=state
   const completed=reels.filter(r=>r.done===today)
-  const plan=planFor(reels,today,goal,state.priorities)
+  const {plan}=state
   const rows=library?reels:plan
   $('h1').textContent=library?'Tu biblioteca':'Tu plan de hoy'
   $('#guide').textContent=library?'Busca, filtra y edita tus vídeos.':'Elige un vídeo para practicar hoy.'

@@ -32,12 +32,42 @@ export function priorities(categories,ids){
   if(!Array.isArray(ids)||ids.some(id=>!active.has(id))) throw new RangeError('Actualiza las categorías.')
   return [...new Set(ids)]
 }
-export function planFor(reels,today,goal,ids=[]){
+// Los empates conservan el orden de alta recibido de cada adaptador.
+export function selectDailyPlan(current,candidates,goal,ids=[]){
+  const slots=goal-current.length
+  if(slots<=0) return current.slice()
   const preferred=new Set(ids)
-  const done=[],first=[],rest=[]
-  for(const r of reels){
-    if(r.done===today) done.push(r)
-    else if(!r.done) (preferred.has(r.categoryId)?first:rest).push(r)
+  const turns=new Map()
+  function nextTurn({categoryId}){
+    const turn=(turns.get(categoryId)||0)+1
+    turns.set(categoryId,turn)
+    return turn
   }
-  return done.concat(first,rest).slice(0,Math.max(goal,done.length))
+  current.forEach(nextTurn)
+  const byHistory=(a,b)=>a.prior<b.prior?-1:a.prior>b.prior?1:0
+  const ranked=candidates.slice().sort(byHistory).map(({reel})=>({
+    reel,turn:nextTurn(reel),priority:preferred.has(reel.categoryId)
+  }))
+  ranked.sort((a,b)=>b.priority-a.priority||a.turn-b.turn)
+  return current.concat(ranked.slice(0,slots).map(x=>x.reel))
+}
+
+export function planFor(reels,today,goal,ids=[],tasks=[]){
+  const day=today.split('-').map(x=>x.padStart(2,'0')).join('-')
+  const byUrl=new Map(reels.map(r=>[r.url,r]))
+  const current=new Set(),history=new Map()
+  for(const task of tasks){
+    const r=byUrl.get(task.url)
+    if(!r) continue
+    if(task.day===day && (!r.done||r.done===today)) current.add(r)
+    if(task.day>(history.get(r)||'')) history.set(r,task.day)
+  }
+  // Las bibliotecas web anteriores solo registraban la fecha de finalización.
+  for(const r of reels) if(r.done===today) current.add(r)
+  const candidates=[]
+  for(const reel of reels){
+    const prior=history.get(reel)||''
+    if(!reel.done && prior<day) candidates.push({reel,prior})
+  }
+  return selectDailyPlan([...current],candidates,goal,ids)
 }
