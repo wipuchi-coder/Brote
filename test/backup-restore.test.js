@@ -135,13 +135,13 @@ function platforms(t){
         await api('goal',{goal})
         await api('manual-import',{items})
       },
-      complete:url=>api('edit',{url,done:true}),
+      complete:(url,done=true)=>api('edit',{url,done}),
       plan:async()=>(await api('state')).plan.map(r=>r.url),
       backup:()=>api('backup'),restore:req=>api('restore',req)
     },
     Windows:{
       load:(items,goal)=>{db.setGoal(goal);db.manualImport(items)},
-      complete:url=>db.edit({id:db.state().reels.find(r=>r.url===url).id,done:true}),
+      complete:(url,done=true)=>db.edit({id:db.state().reels.find(r=>r.url===url).id,done}),
       plan:()=>{
         const {tasks,reels}=db.state()
         return tasks.map(id=>reels.find(r=>r.id===id).url)
@@ -151,6 +151,43 @@ function platforms(t){
   }
 }
 const video=n=>({url:'https://vimeo.com/'+(900000+n),title:'Clase '+n})
+for(const name of ['Web','Windows']){
+  for(const mode of ['merge','replace']){
+    test(name+' '+mode+' de copia idéntica al desmarcar C',async t=>{
+      const dst=platforms(t)[name]
+      const items=[1,2,3].map(video)
+      const [a,b,c]=items.map(r=>r.url)
+      await dst.load(items,2)
+      assert.deepEqual(await dst.plan(),[a,b])
+      await dst.complete(c)
+      assert.deepEqual(await dst.plan(),[a,c])
+      const copy=await dst.backup()
+      assert.ok(!('swaps' in copy))
+      await dst.restore(await request(copy,copy,mode))
+      assert.deepEqual(await dst.plan(),[a,c])
+      await dst.complete(c,false)
+      assert.deepEqual(await dst.plan(),mode==='merge'?[a,b]:[a,c])
+      assert.ok((await dst.backup()).reels.every(r=>!r.done))
+    })
+  }
+  test(name+' no repone B si la copia lo marca completado ayer',async t=>{
+    const dst=platforms(t)[name]
+    const items=[1,2,3].map(video)
+    const [a,b,c]=items.map(r=>r.url)
+    await dst.load(items,2)
+    assert.deepEqual(await dst.plan(),[a,b])
+    await dst.complete(c)
+    const before=await dst.backup()
+    const incoming=structuredClone(before)
+    incoming.reels.find(r=>r.url===b).done='2026-02-02'
+    await dst.restore(await request(before,incoming,'merge'))
+    await dst.complete(c,false)
+    assert.deepEqual(await dst.plan(),[a,c])
+    const after=await dst.backup()
+    assert.equal(after.reels.find(r=>r.url===b).done,'2026-02-02')
+    assert.ok(!after.tasks.some(t=>t.url===b && t.day==='2026-02-03'))
+  })
+}
 for(const [from,to] of [['Web','Windows'],['Windows','Web']]){
   for(const [goal,localCount,completed,expected] of [
     [2,2,0,[8,9]], // Plan local completo.

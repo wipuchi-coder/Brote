@@ -1,5 +1,5 @@
 import {portable,restoration,webDay,isoDay} from './backup.js'
-import {batchTarget,priorities,planFor,adjustCompletion} from './library-query.js'
+import {batchTarget,priorities,planFor,adjustCompletion,mergedSwaps} from './library-query.js'
 import {prepare} from './importer.js'
 import {change,reserved,rulesFor} from './categories.js'
 import {client} from './data-client.js'
@@ -86,6 +86,11 @@ export function webClient(storage,clock=()=>new Date()){
       }
       const names=new Map(next.categories.map(c=>[c.id,c.name]))
       const restored={...next,reels:next.reels.map(r=>({...r,category:names.get(r.categoryId),done:webDay(r.done)}))}
+      if(data.mode==='merge' && state.swaps){
+        const progress=new Map(next.reels.map(r=>[r.url,r.done]))
+        const swaps=mergedSwaps(day,state.swaps,url=>progress.get(url))
+        if(swaps) restored.swaps=swaps
+      }
       if(storage.getItem(key)!==raw) throw Error('La biblioteca cambió. Revisa la copia.')
       const serialized=JSON.stringify(restored)
       try{storage.setItem(key,serialized)}

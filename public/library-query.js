@@ -32,6 +32,19 @@ export function priorities(categories,ids){
   if(!Array.isArray(ids)||ids.some(id=>!active.has(id))) throw new RangeError('Actualiza las categorías.')
   return [...new Set(ids)]
 }
+// Al combinar, la copia puede traer avance para el pendiente desplazado.
+// doneFor devuelve la fecha ISO, '' para pendientes y undefined si ya no existe.
+export function mergedSwaps(day,previous,doneFor){
+  if(previous?.day!==day) return null
+  const entries=[]
+  for(const [key,displaced] of previous.entries){
+    if(doneFor(key)!==day) continue
+    const pending=displaced && doneFor(displaced.item)===''
+    entries.push([key,pending?displaced:null])
+  }
+  return entries.length?{day,entries}:null
+}
+
 // Solo el destino guarda los intercambios de hoy. No forman parte del respaldo.
 export function adjustCompletion(day,assigned,completed,key,goal,previous){
   const swaps=new Map(previous?.day===day?previous.entries:[])
