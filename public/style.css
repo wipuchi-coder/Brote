@@ -238,3 +238,33 @@ footer .link{padding-left:0}
  .backup input,.backup select{padding:8px}
  .backup button{padding:8px 10px}
 }
+
+.ui-icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#guide{margin-top:6px;color:#496458;font-size:15px}
+.empty{min-height:300px;background:linear-gradient(160deg,#f3f9f1,#fff 75%)}
+.empty>.ui-icon,.library-empty>.ui-icon{width:58px;height:58px;padding:14px;border-radius:18px;color:var(--green);background:var(--mint);margin-bottom:16px}
+.empty p{margin:8px auto 0}
+.empty .actions{margin-top:20px}
+.library-empty{text-align:center}
+.library-empty>.ui-icon{margin-bottom:6px}
+.lib-view>button{justify-self:start}
+button:focus-visible{outline:3px solid #ad640b;outline-offset:3px}
+@media(hover:hover){
+  button:enabled:is(.outline,.primary):hover{box-shadow:0 3px 10px #17432f24}
+  button.outline:enabled:hover{border-color:#72a38b;background:#f1f8f2}
+}
+button:enabled:active{filter:brightness(.9);box-shadow:inset 0 2px 4px #102f2526}
+@media(prefers-reduced-motion:no-preference){
+  button{transition:background-color .15s,border-color .15s,box-shadow .16s,filter .16s,transform .14s}
+  button:enabled:active{transform:translateY(1px) scale(.98);transition-duration:50ms}
+}
+@media(max-width:540px){
+  .bar a{font-size:13px;padding:8px}
+  nav button{gap:5px;min-height:44px}
+  #guide,.empty p,.library-empty p{font-size:14px}
+  #demoBar{font-size:13px;padding:7px 16px}
+  .heading{margin:20px 0 16px;gap:12px}
+  .empty{min-height:0;padding:26px 12px}
+  .empty>.ui-icon{margin-bottom:10px}
+  #examples,.lib-view>button{width:100%}
+}

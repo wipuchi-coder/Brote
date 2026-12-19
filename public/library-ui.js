@@ -2,6 +2,28 @@ import {openBackup} from './backup-ui.js'
 import {query,compact,sizes} from './library-query.js'
 import {manager} from './categories.js'
 
+const paths={
+  today:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4',
+  library:'M3 4h5v16H3zM11 4v16m3-15 4-1 4 15-4 1z',
+  review:'M3 3h9l9 9-9 9-9-9ZM8 8h.01',
+  video:'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM10 9l5 3-5 3z',
+  backup:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5'
+}
+export function uiIcon(name){
+  const ns='http://www.w3.org/2000/svg'
+  const icon=document.createElementNS(ns,'svg')
+  icon.setAttribute('class','ui-icon')
+  icon.setAttribute('viewBox','0 0 24 24')
+  icon.setAttribute('aria-hidden','true')
+  const path=document.createElementNS(ns,'path')
+  path.setAttribute('d',paths[name])
+  icon.append(path)
+  return icon
+}
+export function decorateNav(){
+  for(const id of ['today','library','review']) document.getElementById(id)?.prepend(uiIcon(id))
+}
+
 function node(parent,tag,text='',cls=''){
   const n=document.createElement(tag)
   n.className=cls
@@ -95,7 +117,10 @@ export function libraryView(parent,initial,card,save,backup,topic=''){
   const feedback=node(bar,'small','','import-error')
   feedback.setAttribute('role','alert')
   const catalog=node(root,'div')
-  button(root,'Copia de seguridad',()=>openBackup(backup.request,backup.refresh))
+  button(root,'Copia de seguridad',()=>openBackup(backup.request,backup.refresh)).prepend(uiIcon('backup'))
+  const empty=node(root,'div','','card library-empty')
+  const guide=node(empty,'p')
+  empty.prepend(uiIcon('video'))
   const list=node(root,'div','','lib-list')
   let state=initial,page=1,visible=[],timer,signature,cache=new Map()
   const selected=new Set()
@@ -136,6 +161,8 @@ export function libraryView(parent,initial,card,save,backup,topic=''){
     const result=query(state.reels,{page,size:Number(size.value),category:category.value,status:status.value,text:search.value})
     page=result.page
     visible=result.rows
+    empty.hidden=!!visible.length
+    guide.textContent=state.reels.length?'Prueba con otros filtros.':'Importa vídeos para verlos aquí.'
     label.textContent='Página '+page+' de '+result.pages
     previous.disabled=page===1
     next.disabled=page===result.pages
