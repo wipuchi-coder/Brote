@@ -123,3 +123,90 @@ for(const n of [597,1000,10000]){
     assert.deepEqual(await api('backup'),windows)
   })
 }
+
+function platforms(t){
+  const db=new Library(':memory:',clock)
+  t.after(()=>db.db.close())
+  let raw=null
+  const api=webClient({getItem:()=>raw,setItem:(_,value)=>{raw=value}},clock)
+  return {
+    Web:{
+      load:async(items,goal)=>{
+        await api('goal',{goal})
+        await api('manual-import',{items})
+      },
+      complete:url=>api('edit',{url,done:true}),
+      plan:async()=>(await api('state')).plan.map(r=>r.url),
+      backup:()=>api('backup'),restore:req=>api('restore',req)
+    },
+    Windows:{
+      load:(items,goal)=>{db.setGoal(goal);db.manualImport(items)},
+      complete:url=>db.edit({id:db.state().reels.find(r=>r.url===url).id,done:true}),
+      plan:()=>{
+        const {tasks,reels}=db.state()
+        return tasks.map(id=>reels.find(r=>r.id===id).url)
+      },
+      backup:()=>db.backup(),restore:req=>db.restore(req)
+    }
+  }
+}
+const video=n=>({url:'https://vimeo.com/'+(900000+n),title:'Clase '+n})
+for(const [from,to] of [['Web','Windows'],['Windows','Web']]){
+  for(const [goal,localCount,completed,expected] of [
+    [2,2,0,[8,9]], // Plan local completo.
+    [3,1,0,[8,1,2]], // Solo quedan dos huecos.
+    [3,3,1,[8,9,1]], // El avance entrante desplaza al último pendiente.
+    [1,1,1,[8,1]] // Los completados se conservan incluso sobre la meta.
+  ]){
+    test(from+' -> '+to+' combina sin perder avance ni exceder el cupo de pendientes '+expected,async t=>{
+      const pair=platforms(t),src=pair[from],dst=pair[to]
+      await dst.load([8,9,10].slice(0,localCount).map(video),goal)
+      await dst.plan()
+      await dst.complete(video(8).url)
+      await src.load([3,1,2].map(video),3)
+      await src.plan()
+      if(completed) await src.complete(video(1).url)
+      const incoming=await src.backup()
+      for(let i=0;i<2;i++){
+        await dst.restore(await request(await dst.backup(),incoming,'merge'))
+        const visible=to==='Web'?expected.slice(0,goal):expected
+        assert.deepEqual(await dst.plan(),visible.map(n=>video(n).url))
+        const saved=await dst.backup()
+        assert.equal(saved.goal,goal)
+        assert.equal(saved.reels.filter(r=>r.done).length,1+completed)
+        assert.equal(saved.tasks.filter(t=>t.day==='2026-02-03').length,expected.length)
+      }
+    })
+  }
+  test(from+' -> '+to+' conserva el avance de duplicados de ambos lados',async t=>{
+    const pair=platforms(t),src=pair[from],dst=pair[to]
+    await src.load([1,2].map(video),2)
+    await dst.load([1,2].map(video),2)
+    await src.plan()
+    await dst.plan()
+    await src.complete(video(1).url)
+    await dst.complete(video(2).url)
+    const incoming=await src.backup()
+    incoming.reels.find(r=>r.url===video(1).url).note='Nota externa'
+    await dst.restore(await request(await dst.backup(),incoming,'merge'))
+    const saved=await dst.backup()
+    assert.equal(saved.reels.length,2)
+    assert.ok(saved.reels.every(r=>r.done==='2026-02-03' && r.note===''))
+    assert.deepEqual(await dst.plan(),[1,2].map(n=>video(n).url))
+  })
+  for(const saved of [clock().getTime(),null]){
+    test(from+' -> '+to+' desempata por URL tras restaurar con fecha '+saved,async t=>{
+      const pair=platforms(t),src=pair[from],dst=pair[to]
+      await src.load([3,1,2].map(video),2)
+      const copy=await src.backup()
+      for(const r of copy.reels) r.saved=saved
+      copy.tasks=copy.reels.map(({url})=>({day:'2026-02-02',url}))
+      for(const target of [dst,src]){
+        await target.restore(await request(await target.backup(),copy))
+        assert.deepEqual(await target.plan(),[1,2].map(n=>video(n).url))
+        assert.ok((await target.backup()).reels.every(r=>r.saved===saved))
+        copy.reels.reverse()
+      }
+    })
+  }
+}

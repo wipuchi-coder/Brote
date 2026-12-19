@@ -42,12 +42,15 @@ export function webClient(storage,clock=()=>new Date()){
     } catch { throw Error('Datos dañados. Puedes restablecer la demo para empezar de nuevo.') }
     validated=raw
     const {reels,categories}=state
-    const today=date(clock())
+    const now=clock()
+    const today=date(now)
     const day=isoDay(today)
     if(op==='state'){
-      const plan=planFor(reels,today,state.goal,state.priorities,state.tasks)
+      const scheduled=planFor(reels,today,state.goal,state.priorities,state.tasks)
+      // Conservar todo el avance, incluso si hay más completados que tarjetas.
+      const plan=scheduled.slice(0,state.goal)
       const assigned=new Set((state.tasks||[]).filter(t=>t.day===day).map(t=>t.url))
-      const added=plan.filter(r=>!assigned.has(r.url)).map(({url})=>({day,url}))
+      const added=scheduled.filter(r=>!assigned.has(r.url)).map(({url})=>({day,url}))
       if(added.length){
         const tasks=(state.tasks||[]).concat(added)
         // La cuota agotada no debe impedir consultar ni exportar la biblioteca.
@@ -63,7 +66,24 @@ export function webClient(storage,clock=()=>new Date()){
     let summary
     if(op==='backup') return portable(state)
     if(op==='restore'){
-      const next=await restoration(portable(state),data)
+      const local=portable(state)
+      const next=await restoration(local,data)
+      const previous=new Set(next.reels.filter(r=>r.done && r.done!==day).map(r=>r.url))
+      const done=new Set(next.reels.filter(r=>r.done===day).map(r=>r.url))
+      let slots=Math.max(0,next.goal-done.size)
+      // Al combinar, solo los pendientes locales tienen plaza reservada.
+      next.tasks=next.tasks.filter((task,index)=>{
+        if(task.day!==day || done.has(task.url)) return true
+        if(previous.has(task.url)) return false
+        if(data.mode==='merge' && index>=local.tasks.length) return false
+        if(!slots) return false
+        slots--
+        return true
+      })
+      const recorded=new Set(next.tasks.map(t=>t.day+' '+t.url))
+      for(const r of next.reels){
+        if(r.done && !recorded.has(r.done+' '+r.url)) next.tasks.push({day:r.done,url:r.url})
+      }
       const names=new Map(next.categories.map(c=>[c.id,c.name]))
       const restored={...next,reels:next.reels.map(r=>({...r,category:names.get(r.categoryId),done:webDay(r.done)}))}
       if(storage.getItem(key)!==raw) throw Error('La biblioteca cambió. Revisa la copia.')
@@ -90,7 +110,7 @@ export function webClient(storage,clock=()=>new Date()){
       const {created,videos,result}=prepare(data.items,categories,code=>known.has(code))
       categories.push(...created)
       for(const {url,title,category,categoryId} of videos)
-        reels.push({url,title,category,categoryId,example:false,note:'',done:''})
+        reels.push({url,title,category,categoryId,saved:now.getTime(),example:false,note:'',done:''})
       summary=result
     } else if(op==='examples'||op==='import'){
       if(op==='examples') for(const [name,keywords] of Object.entries(defaults)){

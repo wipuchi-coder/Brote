@@ -32,7 +32,7 @@ export function priorities(categories,ids){
   if(!Array.isArray(ids)||ids.some(id=>!active.has(id))) throw new RangeError('Actualiza las categorías.')
   return [...new Set(ids)]
 }
-// Los empates conservan el orden de alta recibido de cada adaptador.
+// La URL canónica es única y estable aunque una restauración reasigne los ID.
 export function selectDailyPlan(current,candidates,goal,ids=[]){
   const slots=goal-current.length
   if(slots<=0) return current.slice()
@@ -44,7 +44,9 @@ export function selectDailyPlan(current,candidates,goal,ids=[]){
     return turn
   }
   current.forEach(nextTurn)
-  const byHistory=(a,b)=>a.prior<b.prior?-1:a.prior>b.prior?1:0
+  const compare=(a,b)=>a<b?-1:a>b?1:0
+  const byHistory=(a,b)=>compare(a.prior,b.prior)||
+    compare(a.reel.saved??0,b.reel.saved??0)||compare(a.reel.url,b.reel.url)
   const ranked=candidates.slice().sort(byHistory).map(({reel})=>({
     reel,turn:nextTurn(reel),priority:preferred.has(reel.categoryId)
   }))

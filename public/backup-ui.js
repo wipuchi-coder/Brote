@@ -89,7 +89,7 @@ export function openBackup(request,refresh){
       apply.disabled=replace
       apply.textContent=replace?'Reemplazar biblioteca':'Combinar bibliotecas'
       if(!replace){
-        add(details,'p','Se conservan los vídeos, la meta, las prioridades y las evaluaciones locales. Los duplicados se omiten. Los nombres de categoría equivalentes usan tus reglas actuales.')
+        add(details,'p','Se conservan los vídeos, la meta, las prioridades y las evaluaciones locales. En duplicados solo se incorpora el avance si el vídeo local sigue pendiente. Los nombres de categoría equivalentes usan tus reglas actuales.')
         return
       }
       add(details,'p','Se sustituirán los '+local.reels.length+' vídeos actuales y sus ajustes. Descarga la copia previa y vuelve a elegirla para verificarla.','import-error')
