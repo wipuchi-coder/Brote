@@ -1,4 +1,4 @@
-import {libraryView,priorityPanel} from './library-ui.js'
+import {libraryView,priorityPanel,decorateNav,uiIcon} from './library-ui.js'
 import {planFor} from './library-query.js'
 let view
 import {webClient} from './data-web.js'
@@ -68,6 +68,7 @@ async function render(){
   const plan=planFor(reels,today,goal,state.priorities)
   const rows=library?reels:plan
   $('h1').textContent=library?'Tu biblioteca':'Tu plan de hoy'
+  $('#guide').textContent=library?'Busca, filtra y edita tus vídeos.':'Elige un vídeo para practicar hoy.'
   $('#today').classList.toggle('active',!library)
   $('#library').classList.toggle('active',library)
   $('#stats').textContent=completed.length+' de '+goal+' hoy · '+reels.filter(r=>r.done).length+' de '+reels.length+' en total'
@@ -83,13 +84,14 @@ async function render(){
   if(!rows.length) {
     const empty=element('div','')
     empty.className='card empty'
-    empty.append(element('h2',reels.length?'¡Estás al día!':'Convierte tus vídeos en un plan de estudio'),
-      element('p','Prueba con seis ejemplos o importa tus enlaces para empezar.'))
+    empty.append(uiIcon('video'),element('h2',reels.length?'¡Estás al día!':'Tu primer vídeo'),
+      element('p',reels.length?'Consulta tus notas en Biblioteca.':'Prueba ejemplos o importa enlaces.'))
     $('#cards').append(empty)
   }
 }
 for(let i=1;i<=10;i++) $('#goal').add(new Option(i,i))
 $('#goal').onchange=action(()=>request('goal',{goal:Number($('#goal').value)}))
+decorateNav()
 $('#library').onclick=action(()=>{library=true})
 $('#today').onclick=action(()=>{library=false})
 $('#examples').onclick=action(async()=>{await request('examples');library=false})

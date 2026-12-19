@@ -1,4 +1,4 @@
-import {libraryView,priorityPanel} from './library-ui.js'
+import {libraryView,priorityPanel,decorateNav,uiIcon} from './library-ui.js'
 import {openImport} from './import-ui.js'
 import {pending,creatorIdentity} from './rules.js'
 import {request} from './data-local.js'
@@ -57,6 +57,7 @@ function page(showLibrary,topic='') {
   library=showLibrary;filter=topic;view=null
   render()
 }
+decorateNav()
 $('#today').onclick=()=>page(false)
 $('#library').onclick=()=>page(true)
 async function toggleDemo() {
@@ -124,6 +125,7 @@ function render() {
   $('#connect').innerHTML=icon('chat')+(state.status==='Sin conectar'?'Conectar WhatsApp':'WhatsApp · '+esc(state.status))
   $('#date').textContent=shortDate(day).toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})
   $('#title').textContent=library?'Tu biblioteca':'Tu plan de hoy'
+  $('#guide').textContent=library?'Busca, filtra y edita tus vídeos.':'Elige un vídeo para practicar hoy.'
   $('#today').classList.toggle('active',!library)
   $('#library').classList.toggle('active',library)
   const weekCard=`<div class="card"><h2>Últimos 7 días</h2>
@@ -141,8 +143,8 @@ function render() {
     <small>${progress===plan.length?'Mañana tendrás una nueva selección si quedan pendientes.':(plan.length-progress)*5+' min aprox. por completar · Mira, practica y toma notas'}</small></div>
     ${plan.map(r=>reel(r,true)).join('')}`
   } else {
-    main=`<div class="card empty"><img src="/brote.svg" alt=""><h2>${reels.length?'¡Estás al día!':'Guarda tu primer vídeo'}</h2>
-    <p>${reels.length?'Completaste toda tu biblioteca. Añade nuevos temas cuando quieras.':`Pega tus enlaces o importa tu chat de WhatsApp. Cada día tendrás hasta ${goal} ${goal===1?'vídeo':'vídeos'} para ver y poner en práctica.`}</p>
+    main=`<div class="card empty">${uiIcon('video').outerHTML}<h2>${reels.length?'¡Estás al día!':'Guarda tu primer vídeo'}</h2>
+    <p>${reels.length?'Consulta tus notas en Biblioteca.':'Pega un enlace o importa un chat.'}</p>
     <div class="actions"><button class="primary" id="import">${icon('plus')}Importar enlaces</button>
     ${demo?'':'<button class="outline" id="demo">Probar con ejemplos</button>'}</div></div>`
   }
@@ -413,7 +415,7 @@ function showReview({items,counts,total,version,undo}){
   const options=[...new Set(items.map(r=>r.suggestion))].sort()
   panel.innerHTML=`
     <p>${demo?'Demostración · ':''}<b>${items.length} sugerencias</b> de ${total} por clasificar · ${counts.ambigua||0} ambiguas · ${counts['débil']||0} débiles · ${counts['sin señal']||0} sin señal${counts.manual?' · '+counts.manual+' manuales':''}</p>
-    <p>Selecciona los cambios que quieras revisar. Los puntos indican coincidencias con las reglas.</p>
+    <p>Revisa las categorías sugeridas.</p>
     <div id="reviewPicker">
       <button type="button" id="evaluate" class="outline">Evaluar recomendaciones anteriores</button>
       <select id="reviewTopic" aria-label="Filtrar recomendaciones">${option('','Todos los temas','')}${options.map(n=>option(n,n,'')).join('')}</select>
