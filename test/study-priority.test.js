@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Library} from '../lib/store.js'
 import {webClient} from '../public/data-web.js'
-import {planFor,priorities} from '../public/library-query.js'
+import {planFor,priorities,query} from '../public/library-query.js'
 const rows=['a','b','c','a','c'].map((categoryId,id)=>({categoryId,id,done:id===0?'hoy':''}))
 for(const [ids,expected] of [[[],[0,1,2]],[['a'],[0,3,1]],[['c'],[0,2,4]],[['b','a'],[0,1,3]]]){
   test('plan web con '+ids.join(','),()=>assert.deepEqual(planFor(rows,'hoy',3,ids).map(r=>r.id),expected))
@@ -36,3 +36,87 @@ test('SQLite recompone pendientes, rellena huecos y conserva meta y avance',t=>{
   db.prioritize(['pending'])
   assert.equal(db.state().tasks.length,3)
 })
+
+test('importar manualmente -> Biblioteca -> Hoy mantiene paridad Web y SQLite',async t=>{
+  let now=new Date(2026,11,31,12)
+  const clock=()=>new Date(now)
+  const db=new Library(':memory:',clock)
+  t.after(()=>db.db.close())
+  let raw=null
+  const storage={getItem:()=>raw,setItem:(_,value)=>{raw=value}}
+  const api=webClient(storage,clock)
+  const items=['A1','A2','B1'].map((title,i)=>({
+    title,url:'https://vimeo.com/98765'+i,create:title[0]==='A'?'Arte':'Baile'
+  }))
+  db.setGoal(2)
+  await api('goal',{goal:2})
+  assert.equal(db.manualImport(items).added,3)
+  assert.equal((await api('manual-import',{items})).added,3)
+  const titles=rows=>rows.map(r=>r.title)
+  async function check(expected){
+    const web=await webClient(storage,clock)('state')
+    const win=db.state()
+    for(const state of [web,win]){
+      assert.deepEqual(titles(query(state.reels).rows).sort(),['A1','A2','B1'])
+    }
+    assert.deepEqual(titles(web.plan),expected)
+    assert.deepEqual(titles(win.tasks.map(id=>win.reels.find(r=>r.id===id))),expected)
+  }
+  await check(['A1','B1'])
+  await check(['A1','B1'])
+  now=new Date(2027,0,1,12)
+  await check(['A2','B1'])
+  db.edit({id:2,done:true})
+  await api('edit',{url:items[1].url,done:true})
+  db.prioritize([db.categories().find(c=>c.name==='Arte').id])
+  const art=(await api('state')).categories.find(c=>c.name==='Arte')
+  await api('priorities',{ids:[art.id]})
+  await check(['A2','A1'])
+  db.setGoal(1)
+  await api('goal',{goal:1})
+  await check(['A2'])
+})
+
+for(const prior of [[],['A'],['B'],['A','B']]){
+  test('Biblioteca y Hoy: completar y desmarcar C con avance '+(prior.join(',')||'vacío'),async t=>{
+    let day=1
+    const clock=()=>new Date(2026,4,day,12)
+    const db=new Library(':memory:',clock)
+    t.after(()=>db.db.close())
+    let raw=null
+    const storage={getItem:()=>raw,setItem:(_,value)=>{raw=value}}
+    const api=webClient(storage,clock)
+    const items=['A','B','C'].map((title,i)=>({title,url:'https://vimeo.com/65432'+i}))
+    db.setGoal(2)
+    await api('goal',{goal:2})
+    db.manualImport(items)
+    await api('manual-import',{items})
+    async function mark(title,done){
+      const index=items.findIndex(r=>r.title===title)
+      db.edit({id:index+1,done})
+      await api('edit',{url:items[index].url,done})
+    }
+    async function check(expected,completed){
+      const win=db.state()
+      const web=await webClient(storage,clock)('state')
+      assert.deepEqual(win.tasks.map(id=>win.reels.find(r=>r.id===id).title),expected)
+      assert.deepEqual(web.plan.map(r=>r.title),expected.slice(0,2))
+      for(const copy of [db.backup(),await api('backup')]){
+        const titles=new Map(copy.reels.map(r=>[r.url,r.title]))
+        assert.deepEqual(copy.tasks.map(task=>titles.get(task.url)),expected)
+        assert.deepEqual(copy.reels.filter(r=>r.done).map(r=>r.title).sort(),completed)
+        assert.ok(!('swaps' in copy))
+      }
+    }
+    await check(['A','B'],[])
+    for(const title of prior) await mark(title,true)
+    await mark('C',true)
+    await check(prior.length?[...prior,'C']:['A','C'],[...prior,'C'])
+    await mark('C',false)
+    await check(['A','B'],prior)
+    await mark('C',true)
+    day++
+    assert.throws(()=>db.edit({id:3,done:false}),/Actualiza/)
+    await assert.rejects(api('edit',{url:items[2].url,done:false}),/Actualiza/)
+  })
+}

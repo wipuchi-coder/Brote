@@ -127,18 +127,22 @@ export function combine(local,incoming){
     mapping.set(c.id,target.id)
   }
   const known=new Map(local.reels.map(r=>[extract(r.url)[0].code,r]))
-  const added=[]
+  const added=[],progress=new Map()
   for(const r of incoming.reels){
     const old=known.get(extract(r.url)[0].code)
     const categoryId=mapping.get(r.categoryId)
     if(!old) added.push({...r,categoryId})
-    else if(old.categoryId!==categoryId||old.title!==r.title||old.note!==r.note||old.done!==r.done) conflicts++
+    else {
+      if(old.categoryId!==categoryId||old.title!==r.title||old.note!==r.note||old.done!==r.done) conflicts++
+      if(!old.done && r.done) progress.set(old.url,r.done)
+    }
   }
+  const reels=local.reels.map(r=>progress.has(r.url)?{...r,done:progress.get(r.url)}:r)
   const urls=new Set(added.map(r=>r.url))
   const keys=new Set(local.creators.map(c=>c.key))
   const creators=incoming.creators.filter(c=>!keys.has(c.key)).map(c=>({...c,categoryId:mapping.get(c.categoryId)}))
   return {added:added.length,duplicates:incoming.reels.length-added.length,conflicts,
-    data:{...local,categories,reels:local.reels.concat(added),creators:local.creators.concat(creators),
+    data:{...local,categories,reels:reels.concat(added),creators:local.creators.concat(creators),
       tasks:local.tasks.concat(incoming.tasks.filter(t=>urls.has(t.url)))}}
 }
 

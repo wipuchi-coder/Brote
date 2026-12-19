@@ -87,7 +87,7 @@ const prompts={
 }
 function reel(r,task) {
   return `<article class="card task ${r.done?'done':''}">
-    ${task?`<button class="check" data-done="${r.id}" aria-label="${r.done?'Desmarcar':'Completar'} ${esc(titleOf(r))}" aria-pressed="${!!r.done}">${r.done?icon('check'):''}</button>`:''}
+    ${!r.done||r.done===state.day?`<button class="check" data-done="${r.id}" aria-label="${r.done?'Desmarcar':'Completar'} ${esc(titleOf(r))}" aria-pressed="${!!r.done}">${r.done?icon('check'):''}</button>`:''}
     <div class="body"><div class="meta"><select class="tag quick ${color(r.category)}" data-category="${r.id}" aria-label="Cambiar categoría de ${esc(titleOf(r))}" title="Cambiar categoría">
       ${[...new Set([...Object.keys(state.rules),...state.topics,pending,r.category])].map(n=>option(n,n,r.category)).join('')}<option value="">+ Nueva categoría…</option>
     </select>

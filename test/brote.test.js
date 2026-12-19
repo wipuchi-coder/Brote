@@ -53,7 +53,7 @@ test('el plan alterna temas, conserva el dÃ­a y rota pendientes al cambiar de aÃ
   let now=new Date(2026,11,31,23,59)
   const db=new Library(':memory:',()=>new Date(now))
   db.configure({goal:2,rules:defaults})
-  db.import([items[0],...extract('instagram.com/reel/Tres #python'),items[1]])
+  db.import([items[0],...extract('instagram.com/reel/Tres #python'),items[1]].map((r,i)=>({...r,saved:now.getTime()+i})))
   assert.deepEqual(db.state().tasks,[1,3])
   db.edit({id:1,done:true})
   db.edit({id:1,done:false})

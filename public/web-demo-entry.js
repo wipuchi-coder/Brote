@@ -1,5 +1,4 @@
 import {libraryView,priorityPanel,decorateNav,uiIcon} from './library-ui.js'
-import {planFor} from './library-query.js'
 let view
 import {webClient} from './data-web.js'
 import {openImport} from './import-ui.js'
@@ -24,7 +23,7 @@ function element(tag,text){
   el.textContent=text
   return el
 }
-function card(r,categories){
+function card(r,categories,today){
   const box=element('section','')
   box.className='card'
   const category=element('select','')
@@ -47,6 +46,7 @@ function card(r,categories){
   save.className='outline'
   const done=element('button',r.done?'✓ Completado · Desmarcar':'Completar actividad')
   done.className='primary'
+  if(r.done && r.done!==today){done.disabled=true;done.textContent='✓ Completado'}
   const edit=extra=>request('edit',{url:r.url,note:note.value,category:category.value,...extra})
   save.onclick=action(()=>edit({}))
   done.onclick=action(()=>edit({done:!r.done}))
@@ -65,7 +65,7 @@ async function render(){
   const state=await request('state')
   const {reels,goal,today,categories}=state
   const completed=reels.filter(r=>r.done===today)
-  const plan=planFor(reels,today,goal,state.priorities)
+  const {plan}=state
   const rows=library?reels:plan
   $('h1').textContent=library?'Tu biblioteca':'Tu plan de hoy'
   $('#guide').textContent=library?'Busca, filtra y edita tus vídeos.':'Elige un vídeo para practicar hoy.'
@@ -80,7 +80,7 @@ async function render(){
   if(library){view=libraryView(cards,state,card,save,{request,refresh:async()=>{view=null;await render()}});return}
   view=null
   cards.append(priorityPanel(state,(op,data)=>action(()=>request(op,data))()))
-  for(const row of rows) cards.append(card(row,categories))
+  for(const row of rows) cards.append(card(row,categories,today))
   if(!rows.length) {
     const empty=element('div','')
     empty.className='card empty'

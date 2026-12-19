@@ -152,9 +152,9 @@ export function libraryView(parent,initial,card,save,backup,topic=''){
       const heading=node(details,'summary',r.title||r.url)
       node(heading,'small',r.category+' · '+(r.done?'Completado':'Pendiente'))
       details.ontoggle=()=>{
-        if(details.open && details.childElementCount===1) details.append(card(r,state.categories))
+        if(details.open && details.childElementCount===1) details.append(card(r,state.categories,state.today))
       }
-    }else line.append(card(r,state.categories))
+    }else line.append(card(r,state.categories,state.today))
     return {line,box,key}
   }
   function draw(){
@@ -170,7 +170,7 @@ export function libraryView(parent,initial,card,save,backup,topic=''){
     const small=compact(state.reels.length,mode.value)
     const updated=new Map()
     for(const r of visible){
-      const key=JSON.stringify([small,r])
+      const key=JSON.stringify([small,r,state.today??state.day])
       const old=cache.get(r.url)
       updated.set(r.url,old?.key===key?old:makeRow(r,small,key))
     }

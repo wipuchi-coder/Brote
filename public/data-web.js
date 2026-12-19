@@ -1,5 +1,5 @@
-import {portable,restoration,webDay} from './backup.js'
-import {batchTarget,priorities} from './library-query.js'
+import {portable,restoration,webDay,isoDay} from './backup.js'
+import {batchTarget,priorities,planFor,adjustCompletion,mergedSwaps} from './library-query.js'
 import {prepare} from './importer.js'
 import {change,reserved,rulesFor} from './categories.js'
 import {client} from './data-client.js'
@@ -42,14 +42,55 @@ export function webClient(storage,clock=()=>new Date()){
     } catch { throw Error('Datos dañados. Puedes restablecer la demo para empezar de nuevo.') }
     validated=raw
     const {reels,categories}=state
-    const today=date(clock())
-    if(op==='state') return {...state,today}
+    const now=clock()
+    const today=date(now)
+    const day=isoDay(today)
+    if(op==='state'){
+      const scheduled=planFor(reels,today,state.goal,state.priorities,state.tasks)
+      // Conservar todo el avance, incluso si hay más completados que tarjetas.
+      const plan=scheduled.slice(0,state.goal)
+      const assigned=new Set((state.tasks||[]).filter(t=>t.day===day).map(t=>t.url))
+      const added=scheduled.filter(r=>!assigned.has(r.url)).map(({url})=>({day,url}))
+      if(added.length){
+        const tasks=(state.tasks||[]).concat(added)
+        // La cuota agotada no debe impedir consultar ni exportar la biblioteca.
+        try{
+          const serialized=JSON.stringify({...state,tasks})
+          storage.setItem(key,serialized)
+          validated=serialized
+          state.tasks=tasks
+        }catch{ return {...state,today,plan} }
+      }
+      return {...state,today,plan}
+    }
     let summary
     if(op==='backup') return portable(state)
     if(op==='restore'){
-      const next=await restoration(portable(state),data)
+      const local=portable(state)
+      const next=await restoration(local,data)
+      const previous=new Set(next.reels.filter(r=>r.done && r.done!==day).map(r=>r.url))
+      const done=new Set(next.reels.filter(r=>r.done===day).map(r=>r.url))
+      let slots=Math.max(0,next.goal-done.size)
+      // Al combinar, solo los pendientes locales tienen plaza reservada.
+      next.tasks=next.tasks.filter((task,index)=>{
+        if(task.day!==day || done.has(task.url)) return true
+        if(previous.has(task.url)) return false
+        if(data.mode==='merge' && index>=local.tasks.length) return false
+        if(!slots) return false
+        slots--
+        return true
+      })
+      const recorded=new Set(next.tasks.map(t=>t.day+' '+t.url))
+      for(const r of next.reels){
+        if(r.done && !recorded.has(r.done+' '+r.url)) next.tasks.push({day:r.done,url:r.url})
+      }
       const names=new Map(next.categories.map(c=>[c.id,c.name]))
       const restored={...next,reels:next.reels.map(r=>({...r,category:names.get(r.categoryId),done:webDay(r.done)}))}
+      if(data.mode==='merge' && state.swaps){
+        const progress=new Map(next.reels.map(r=>[r.url,r.done]))
+        const swaps=mergedSwaps(day,state.swaps,url=>progress.get(url))
+        if(swaps) restored.swaps=swaps
+      }
       if(storage.getItem(key)!==raw) throw Error('La biblioteca cambió. Revisa la copia.')
       const serialized=JSON.stringify(restored)
       try{storage.setItem(key,serialized)}
@@ -74,7 +115,7 @@ export function webClient(storage,clock=()=>new Date()){
       const {created,videos,result}=prepare(data.items,categories,code=>known.has(code))
       categories.push(...created)
       for(const {url,title,category,categoryId} of videos)
-        reels.push({url,title,category,categoryId,example:false,note:'',done:''})
+        reels.push({url,title,category,categoryId,saved:now.getTime(),example:false,note:'',done:''})
       summary=result
     } else if(op==='examples'||op==='import'){
       if(op==='examples') for(const [name,keywords] of Object.entries(defaults)){
@@ -114,8 +155,23 @@ export function webClient(storage,clock=()=>new Date()){
       if(data.note!==undefined) r.note=data.note
       if(data.category!==undefined && r.category!==data.category) r.manual=true
       if(data.category!==undefined) Object.assign(r,{category:data.category,categoryId:categories.find(c=>c.name===data.category)?.id})
-      if(data.done!==undefined) r.done=data.done?today:''
+      if(data.done!==undefined){
+        if(typeof data.done!=='boolean'||(r.done && r.done!==today)) throw Error('Actualiza el plan del día')
+        r.done=data.done?today:''
+        const history=state.tasks||[]
+        const assigned=history.filter(t=>t.day===day).map(t=>t.url)
+        const completed=new Set(reels.filter(item=>item.done===today).map(item=>item.url))
+        const next=adjustCompletion(day,assigned,completed,r.url,state.goal,state.swaps)
+        state.tasks=history.filter(t=>t.day!==day).concat(next.tasks.map(url=>({day,url})))
+        state.swaps=next.swaps
+      }
     } else throw Error('Operación no disponible')
+    if(op==='priorities'||op==='goal') delete state.swaps
+    if(state.tasks && (op==='priorities'||op==='goal')){
+      const done=new Set(reels.filter(r=>r.done===today).map(r=>r.url))
+      let slots=op==='priorities'?0:state.goal-done.size
+      state.tasks=state.tasks.filter(t=>t.day!==day||done.has(t.url)||slots-- > 0)
+    }
     if(!reels.every(r=>valid(r,categories))) throw Error('Datos inválidos')
     try {
       const serialized=JSON.stringify(state)

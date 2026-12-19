@@ -24,7 +24,7 @@ test('web inicia vacía y carga ejemplos sin duplicar',async()=>{
 test('web importa y conserva notas, categoría y progreso al recargar',async()=>{
   const {api,storage}=fixture()
   const items=parseExport('Python https://www.instagram.com/reel/abc123/?utm=1')
-  await api('import',{items})
+  await api('manual-import',{items})
   await api('catalog',{name:'Idiomas'})
   await api('edit',{url:items[0].url,note:'idea',done:true,category:'Idiomas'})
   const {reels,today}=await webClient(storage)('state')
@@ -38,7 +38,10 @@ test('web conserva la versión anterior si se agota la cuota',async()=>{
   await api('examples')
   storage.setItem=()=>{throw Error()}
   await assert.rejects(api('goal',{goal:5}),/espacio/)
-  assert.equal((await api('state')).goal,3)
+  const state=await api('state')
+  assert.equal(state.goal,3)
+  assert.equal(state.plan.length,3)
+  assert.equal((await api('backup')).tasks.length,0)
 })
 test('web rechaza datos corruptos y restablece solo su clave',async()=>{
   const {api,storage}=fixture()
