@@ -23,7 +23,7 @@ function element(tag,text){
   el.textContent=text
   return el
 }
-function card(r,categories){
+function card(r,categories,today){
   const box=element('section','')
   box.className='card'
   const category=element('select','')
@@ -46,6 +46,7 @@ function card(r,categories){
   save.className='outline'
   const done=element('button',r.done?'✓ Completado · Desmarcar':'Completar actividad')
   done.className='primary'
+  if(r.done && r.done!==today){done.disabled=true;done.textContent='✓ Completado'}
   const edit=extra=>request('edit',{url:r.url,note:note.value,category:category.value,...extra})
   save.onclick=action(()=>edit({}))
   done.onclick=action(()=>edit({done:!r.done}))
@@ -79,7 +80,7 @@ async function render(){
   if(library){view=libraryView(cards,state,card,save,{request,refresh:async()=>{view=null;await render()}});return}
   view=null
   cards.append(priorityPanel(state,(op,data)=>action(()=>request(op,data))()))
-  for(const row of rows) cards.append(card(row,categories))
+  for(const row of rows) cards.append(card(row,categories,today))
   if(!rows.length) {
     const empty=element('div','')
     empty.className='card empty'

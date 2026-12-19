@@ -76,3 +76,47 @@ test('importar manualmente -> Biblioteca -> Hoy mantiene paridad Web y SQLite',a
   await api('goal',{goal:1})
   await check(['A2'])
 })
+
+for(const prior of [[],['A'],['B'],['A','B']]){
+  test('Biblioteca y Hoy: completar y desmarcar C con avance '+(prior.join(',')||'vacío'),async t=>{
+    let day=1
+    const clock=()=>new Date(2026,4,day,12)
+    const db=new Library(':memory:',clock)
+    t.after(()=>db.db.close())
+    let raw=null
+    const storage={getItem:()=>raw,setItem:(_,value)=>{raw=value}}
+    const api=webClient(storage,clock)
+    const items=['A','B','C'].map((title,i)=>({title,url:'https://vimeo.com/65432'+i}))
+    db.setGoal(2)
+    await api('goal',{goal:2})
+    db.manualImport(items)
+    await api('manual-import',{items})
+    async function mark(title,done){
+      const index=items.findIndex(r=>r.title===title)
+      db.edit({id:index+1,done})
+      await api('edit',{url:items[index].url,done})
+    }
+    async function check(expected,completed){
+      const win=db.state()
+      const web=await webClient(storage,clock)('state')
+      assert.deepEqual(win.tasks.map(id=>win.reels.find(r=>r.id===id).title),expected)
+      assert.deepEqual(web.plan.map(r=>r.title),expected.slice(0,2))
+      for(const copy of [db.backup(),await api('backup')]){
+        const titles=new Map(copy.reels.map(r=>[r.url,r.title]))
+        assert.deepEqual(copy.tasks.map(task=>titles.get(task.url)),expected)
+        assert.deepEqual(copy.reels.filter(r=>r.done).map(r=>r.title).sort(),completed)
+        assert.ok(!('swaps' in copy))
+      }
+    }
+    await check(['A','B'],[])
+    for(const title of prior) await mark(title,true)
+    await mark('C',true)
+    await check(prior.length?[...prior,'C']:['A','C'],[...prior,'C'])
+    await mark('C',false)
+    await check(['A','B'],prior)
+    await mark('C',true)
+    day++
+    assert.throws(()=>db.edit({id:3,done:false}),/Actualiza/)
+    await assert.rejects(api('edit',{url:items[2].url,done:false}),/Actualiza/)
+  })
+}

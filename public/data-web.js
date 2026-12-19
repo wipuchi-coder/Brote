@@ -1,5 +1,5 @@
 import {portable,restoration,webDay,isoDay} from './backup.js'
-import {batchTarget,priorities,planFor} from './library-query.js'
+import {batchTarget,priorities,planFor,adjustCompletion} from './library-query.js'
 import {prepare} from './importer.js'
 import {change,reserved,rulesFor} from './categories.js'
 import {client} from './data-client.js'
@@ -150,8 +150,18 @@ export function webClient(storage,clock=()=>new Date()){
       if(data.note!==undefined) r.note=data.note
       if(data.category!==undefined && r.category!==data.category) r.manual=true
       if(data.category!==undefined) Object.assign(r,{category:data.category,categoryId:categories.find(c=>c.name===data.category)?.id})
-      if(data.done!==undefined) r.done=data.done?today:''
+      if(data.done!==undefined){
+        if(typeof data.done!=='boolean'||(r.done && r.done!==today)) throw Error('Actualiza el plan del día')
+        r.done=data.done?today:''
+        const history=state.tasks||[]
+        const assigned=history.filter(t=>t.day===day).map(t=>t.url)
+        const completed=new Set(reels.filter(item=>item.done===today).map(item=>item.url))
+        const next=adjustCompletion(day,assigned,completed,r.url,state.goal,state.swaps)
+        state.tasks=history.filter(t=>t.day!==day).concat(next.tasks.map(url=>({day,url})))
+        state.swaps=next.swaps
+      }
     } else throw Error('Operación no disponible')
+    if(op==='priorities'||op==='goal') delete state.swaps
     if(state.tasks && (op==='priorities'||op==='goal')){
       const done=new Set(reels.filter(r=>r.done===today).map(r=>r.url))
       let slots=op==='priorities'?0:state.goal-done.size

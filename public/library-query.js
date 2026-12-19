@@ -32,6 +32,27 @@ export function priorities(categories,ids){
   if(!Array.isArray(ids)||ids.some(id=>!active.has(id))) throw new RangeError('Actualiza las categorías.')
   return [...new Set(ids)]
 }
+// Solo el destino guarda los intercambios de hoy. No forman parte del respaldo.
+export function adjustCompletion(day,assigned,completed,key,goal,previous){
+  const swaps=new Map(previous?.day===day?previous.entries:[])
+  const ordered=assigned.slice()
+  if(completed.has(key) && !assigned.includes(key)){
+    const index=assigned.length>=goal?assigned.findLastIndex(id=>!completed.has(id)):-1
+    swaps.set(key,index<0?null:{item:assigned[index],index})
+    if(index>=0) ordered.splice(index,1)
+  }else if(!completed.has(key) && swaps.has(key)){
+    const displaced=swaps.get(key)
+    swaps.delete(key)
+    const index=ordered.indexOf(key)
+    if(index>=0) ordered.splice(index,1)
+    if(displaced && ordered.length<goal) ordered.splice(displaced.index,0,displaced.item)
+  }
+  const active=new Set([...ordered,...completed])
+  let slots=Math.max(0,goal-completed.size)
+  const tasks=[...active].filter(item=>completed.has(item)||slots-- > 0)
+  return {tasks,swaps:{day,entries:[...swaps]}}
+}
+
 // La URL canónica es única y estable aunque una restauración reasigne los ID.
 export function selectDailyPlan(current,candidates,goal,ids=[]){
   const slots=goal-current.length
