@@ -1,25 +1,25 @@
-body{background:#f7f9f5}
+body{background:var(--bg-canvas)}
 .wrap{max-width:1040px}
 .heading{margin:30px 0 24px}
 .heading>div:first-child{flex-shrink:1}
 .heading h1{font-size:clamp(30px,4vw,42px);letter-spacing:-1.3px}
 .heading p,#sheet p,.proposal h2,aside h2{margin-top:6px}
 .intro{max-width:640px;margin:0 auto 32px}
-.intro p,#sheet p{color:#495d52}
-#problem,.warning{color:#913c29}
+.intro p,#sheet p{color:var(--muted)}
+#problem,.warning{color:var(--danger)}
 #problem:not(:empty){margin-bottom:15px}
-.intro .warning{background:#fff2d3;color:#734820;padding:12px;border-radius:8px}
+.intro .warning{background:var(--accent-soft);color:var(--accent);padding:12px;border-radius:5px}
 .selectors{display:grid;grid-template-columns:1.1fr 1.8fr 1fr;gap:10px}
 .selectors label{margin:0;min-width:0}
 #sheet{display:grid;gap:18px;overflow-wrap:anywhere;min-width:0}
-.navigation{border-bottom:1px solid var(--line);padding-bottom:14px;font-size:14px}
+.navigation{border-bottom:1px solid var(--border);padding-bottom:14px;font-size:14px}
 #sheet .link{padding:8px 0 0}
 #sheet .actions{justify-content:flex-start}
 #sheet .actions .link{padding:8px}
 #sheet .actions .outline{padding:11px 20px;font-size:15px}
-#reject{color:#8e3927}
-.proposal{background:var(--mint);border-radius:12px;padding:18px}
-.proposal small{color:#425948}
+#reject{color:var(--danger)}
+.proposal{background:var(--accent-soft);border-radius:5px;padding:18px}
+.proposal small{color:var(--muted)}
 #choose label{margin:0 0 12px}
 .statline{padding:5px 0}
 aside{align-self:start}

@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Brote · Mi estudio</title>
-  <link rel="stylesheet" href="/style.css">
+  <script src="/theme.js"></script>
+<link rel="stylesheet" href="/style.css">
   <link rel="icon" href="/brote.svg">
   <script type="module" src="/access.js"></script>
 </head>
@@ -22,18 +23,31 @@
 </form>
 <div id="panel" hidden>
 <header><div class="wrap bar">
-  <div class="brand"><svg width="36" height="40" viewBox="0 0 36 40" aria-hidden="true"><path fill="#f8b940" d="M2 28a16 16 0 0132 0Z"/><path fill="#205943" d="M17 19Q0 21 1 5Q17 4 17 19M18 16Q17 0 35 1Q36 17 18 16"/><path stroke="#205943" stroke-width="3" d="M18 14v17M6 32h24M12 37h12"/></svg>Brote</div>
+  <div class="brand"><svg width="36" height="40" viewBox="0 0 36 40" aria-hidden="true"><path fill="var(--accent)" d="M2 28a16 16 0 0132 0Z"/><g class="sprout">
+    <g class="blade left">
+      <path fill="currentColor" d="M17 19Q0 21 1 5Q17 4 17 19"/>
+      <path fill="none" stroke="white" opacity=".5" stroke-linecap="round" d="M7 10q5 2 8 7"/>
+    </g>
+    <g class="blade right">
+      <path class="leaf" fill="currentColor" d="M18 16Q17 0 35 1Q36 17 18 16"/>
+      <path fill="none" stroke="white" opacity=".5" stroke-linecap="round" d="M21 13q3-5 8-7"/>
+    </g>
+    <path stroke="currentColor" stroke-linecap="round" stroke-width="3" d="M18 14v17"/>
+  </g><path stroke="currentColor" stroke-width="3" d="M6 32h24M12 37h12"/></svg>Brote</div>
   <nav><button id="today" class="active">Hoy</button><button id="library">Biblioteca</button><button id="review">Clasificar</button></nav>
-  <button id="settings" class="icon" title="Ajustes" aria-label="Ajustes"></button>
-  <button id="add" class="primary">Añadir vídeos</button>
+  <div class="bar-tools">
+    <button type="button" id="theme" class="icon" title="Cambiar tema" aria-label="Cambiar tema"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+    <button id="settings" class="icon" title="Abrir ajustes de estudio" aria-label="Abrir ajustes de estudio"></button>
+    <button id="add" class="primary">Añadir videos</button>
+  </div>
 </div></header>
 <div id="demoBar" hidden>Estás probando con ejemplos ficticios. <button id="exitDemo" class="link">Volver a mi biblioteca</button></div>
 <main class="wrap">
   <div class="heading"><div><div id="date" class="eyebrow"></div><h1 id="title">Tu plan de hoy</h1><p id="guide"></p></div>
-  <div class="actions"><small id="mode"></small><button hidden id="persist" class="outline">Conservar biblioteca</button><button id="connect" class="outline"></button><button id="lock" class="outline" title="Bloquear y pausar WhatsApp">Bloquear</button></div></div>
+  <div class="actions"><button hidden id="persist" class="outline">Conservar biblioteca</button><button id="connect" class="icon"></button><button id="lock" class="icon" aria-label="Bloquear y pausar WhatsApp" title="Bloquear y pausar WhatsApp"></button></div></div>
   <div id="content" class="grid"></div>
 </main>
-<footer class="wrap"><a class="link" target="_blank" rel="noopener noreferrer" href="https://github.com/wipuchi-coder/Brote-demo/issues/new">Dar mi opinión en GitHub ↗</a> · Los comentarios son públicos. Evita incluir datos personales.</footer>
+<footer class="wrap"><small id="mode"></small><a class="link" target="_blank" rel="noopener noreferrer" href="https://github.com/wipuchi-coder/Brote-demo/issues/new">Dar mi opinión en GitHub ↗</a> · Los comentarios son públicos. Evita incluir datos personales.</footer>
 <dialog><div class="row"><h2 id="heading"></h2><button id="close" aria-label="Cerrar" class="icon">×</button></div><div id="dialogBody"></div><div id="error" role="alert"></div></dialog>
 <div id="toast" role="status" hidden></div>
 </div>

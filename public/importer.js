@@ -26,7 +26,7 @@ export function prepare(items,categories,exists){
   const byName=new Map(list.map(c=>[fold(c.name),c]))
   for(const row of items){
     if(typeof row?.url!=='string'||row.url.length>4096||typeof row.title!=='string'||row.title.length>240)
-      throw new RangeError('Vídeo inválido.')
+      throw new RangeError('Video inválido.')
     const item=extract(row.url)[0]
     if(!item||item.url!==row.url) throw new RangeError('Enlace inválido.')
     if(seen.has(item.code)||exists(item.code)) continue

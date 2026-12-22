@@ -72,7 +72,7 @@ export function openBackup(request,refresh){
     const {added,duplicates,conflicts}=combine(local,file.data)
     add(preview,'h3','Vista previa')
     add(preview,'small',new Date(file.createdAt).toLocaleString('es')+' · SHA-256 verificado')
-    add(preview,'p','Vídeos '+reels.length+' · Completados '+reels.filter(r=>r.done).length+' · Categorías '+categories.length+' (incluye Por clasificar)')
+    add(preview,'p','Videos '+reels.length+' · Completados '+reels.filter(r=>r.done).length+' · Categorías '+categories.length+' (incluye Por clasificar)')
     add(preview,'p','Nuevos '+added+' · Duplicados '+duplicates+' · Conflictos '+conflicts)
     const mode=add(preview,'select')
     mode.setAttribute('aria-label','Modo de restauración')
@@ -89,10 +89,10 @@ export function openBackup(request,refresh){
       apply.disabled=replace
       apply.textContent=replace?'Reemplazar biblioteca':'Combinar bibliotecas'
       if(!replace){
-        add(details,'p','Se conservan los vídeos, la meta, las prioridades y las evaluaciones locales. En duplicados solo se incorpora el avance si el vídeo local sigue pendiente. Los nombres de categoría equivalentes usan tus reglas actuales.')
+        add(details,'p','Se conservan los videos, la meta, las prioridades y las evaluaciones locales. En duplicados solo se incorpora el avance si el video local sigue pendiente. Los nombres de categoría equivalentes usan tus reglas actuales.')
         return
       }
-      add(details,'p','Se sustituirán los '+local.reels.length+' vídeos actuales y sus ajustes. Descarga la copia previa y vuelve a elegirla para verificarla.','import-error')
+      add(details,'p','Se sustituirán los '+local.reels.length+' videos actuales y sus ajustes. Descarga la copia previa y vuelve a elegirla para verificarla.','import-error')
       const save=add(details,'button','Descargar respaldo previo','outline')
       save.onclick=run(async()=>{
         const backup=await seal(local)
@@ -117,7 +117,7 @@ export function openBackup(request,refresh){
       const result=await request('restore',{file,revision,prior,mode:mode.value,confirmed:true})
       body.replaceChildren()
       add(body,'h2','Restauración completada')
-      add(body,'p','Vídeos en la biblioteca: '+result.total)
+      add(body,'p','Videos en la biblioteca: '+result.total)
       await refresh()
     })
   })

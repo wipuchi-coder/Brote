@@ -1,4 +1,4 @@
-import {libraryView,priorityPanel,decorateNav,uiIcon} from './library-ui.js'
+import {libraryView,priorityPanel,goalControl,decorateNav,uiIcon} from './library-ui.js'
 let view
 import {webClient,noteDrafts} from './data-web.js'
 const drafts=noteDrafts()
@@ -70,10 +70,13 @@ function card(r,categories,today){
     if(patch.note!==undefined) pending.hidden=note.value===patch.note
   })
   done.onclick=action(()=>request('edit',{url:r.url,done:!r.done}))
-  box.append(element('h3',r.title||r.url),category,note,pending,save,done)
+  const title=element('h3',r.title||r.url)
+  title.className='video-title'
+  title.title=r.title||r.url
+  box.append(title,category,note,pending,save,done)
   if(r.example) box.append(element('small','Ejemplo ficticio'))
   else {
-    const link=element('a','Ver vídeo ↗')
+    const link=element('a','Ver video ↗')
     link.href=r.url
     link.target='_blank'
     link.rel='noopener noreferrer'
@@ -84,15 +87,16 @@ function card(r,categories,today){
 async function render(){
   const state=await request('state')
   const {reels,goal,today,categories}=state
+  $('#cards').classList.toggle('library-tab',library)
   const completed=reels.filter(r=>r.done===today)
   const {plan}=state
   const rows=library?reels:plan
   $('h1').textContent=library?'Tu biblioteca':'Tu plan de hoy'
-  $('#guide').textContent=library?'Busca, filtra y edita tus vídeos.':'Elige un vídeo para practicar hoy.'
+  $('#guide').textContent=library?'Busca, filtra y edita tus videos.':'Elige un video para practicar hoy.'
   $('#today').classList.toggle('active',!library)
   $('#library').classList.toggle('active',library)
   $('#stats').textContent=completed.length+' de '+goal+' hoy · '+reels.filter(r=>r.done).length+' de '+reels.length+' en total'
-  $('#goal').value=goal
+  updateGoal(goal)
   const cards=$('#cards')
   const save=async(op,data)=>{await request(op,data);await render()}
   if(library && view){view.update(state);return}
@@ -104,13 +108,12 @@ async function render(){
   if(!rows.length) {
     const empty=element('div','')
     empty.className='card empty'
-    empty.append(uiIcon('video'),element('h2',reels.length?'¡Estás al día!':'Tu primer vídeo'),
+    empty.append(uiIcon('video'),element('h2',reels.length?'¡Estás al día!':'Tu primer video'),
       element('p',reels.length?'Consulta tus notas en Biblioteca.':'Prueba ejemplos o importa enlaces.'))
     $('#cards').append(empty)
   }
 }
-for(let i=1;i<=10;i++) $('#goal').add(new Option(i,i))
-$('#goal').onchange=action(()=>request('goal',{goal:Number($('#goal').value)}))
+const updateGoal=goalControl(3,n=>action(()=>request('goal',{goal:n}))())
 decorateNav()
 $('#library').onclick=action(()=>{library=true})
 $('#today').onclick=action(()=>{library=false})

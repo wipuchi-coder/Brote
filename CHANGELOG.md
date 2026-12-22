@@ -2,6 +2,17 @@
 
 ## Sin publicar · después de v0.1.0
 
+### Fase 1 completada · interfaz y sesión diaria
+
+- Nuevo diseño propio con modo claro en índigo pizarra suave, logo verde botánico y modo oscuro. `theme.js` detecta el tema del sistema al inicio y recuerda la elección manual.
+- Navegación centrada, controles discretos y **Meta diaria** con botones − / +. Las tarjetas compactas limitan los títulos a dos líneas. En Windows, cada tema guardado tiene un punto de color.
+- El logo de `public/brote.svg` tiene un ciclo continuo de 4 s con hojas desfasadas. La cabecera acentúa el movimiento al pasar el cursor y respeta `prefers-reduced-motion`. En Windows, la planta cambia con el progreso diario (0 %, 1–49 %, 50–99 % y 100 %).
+- Se corrigieron caracteres dañados y se normalizó la interfaz en UTF-8 sin BOM. Se eliminaron iconos duplicados y se unificaron «video», «videos» y «Tip de importación». Biblioteca distingue la selección en lote del marcado de tareas completadas.
+- El generador de la demo de Windows carga las categorías de ejemplo en memoria para poder construir el plan de seis lecciones desde una biblioteca vacía.
+- **285/285 pruebas automatizadas aprobadas** con `npm test`. El instalador sigue sin distribuirse.
+
+### Hitos técnicos anteriores
+
 Los identificadores corresponden al historial original de la rama main. Las fases son hitos de trabajo y pueden consultarse con `git show --stat <identificador>`. La numeración sigue el plan de trabajo. La preparación 0.2 se realizó después de 2.2.1.
 
 | Fase | Cambio | Commit |

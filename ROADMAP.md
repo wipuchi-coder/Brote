@@ -1,6 +1,21 @@
 # Hoja de ruta
 
-**Estado actual** · Desarrollo privado. Se autoriza distribuir únicamente la [demo de evaluación de Windows](docs/FASE_30.md) mediante un repositorio público separado. Pendientes validación en equipo limpio, instalación y actualización.
+## Fase 1 · Completada
+
+Se cerró el rediseño de Brote con temas claro y oscuro, meta ajustable, progreso visual diario y una Biblioteca más compacta. Pasaron 285 de 285 pruebas automatizadas. El [historial de cambios](CHANGELOG.md) detalla el alcance de Windows y la demo web.
+
+## Fase 2 · Próximos pasos
+
+- [ ] Limpiar automáticamente hashtags y emojis de los títulos al importar.
+- [ ] Exportar las notas a Markdown.
+- [ ] Firmar los ejecutables de Windows con [SignPath](docs/SIGNPATH.md) y comprobar la firma.
+- [ ] Empaquetar Brote como APK para Android y probar la instalación.
+
+La distribución del instalador de Windows sigue en pausa. Quedan pendientes las pruebas de instalación y actualización en un equipo limpio.
+
+## Plan técnico original
+
+Los hitos siguientes conservan su numeración histórica, independiente de las fases de producto anteriores.
 
 | Fase | Entrega | Criterio de cierre |
 |---|---|---|
@@ -14,7 +29,7 @@
 
 Las fases posteriores son propuestas. No hay fechas de lanzamiento comprometidas.
 
-## Fase 2 · desarrollo privado
+## Historial técnico de la fase 2 · desarrollo privado
 
 - 2.0 · Auditoría cerrada.
 - 2.1 · SEC-01 implementado con pruebas aisladas. Brote local arranca sin credenciales de WhatsApp. Brote conectado es opcional y filtra recepción en directo. Queda pendiente verificar la entrega en un entorno autorizado.

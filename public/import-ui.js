@@ -22,17 +22,17 @@ function select(parent,label,options){
   return s
 }
 const sources={
-  paste:['Pegar enlaces','','Pega un vídeo por línea con un título opcional.'],
+  paste:['Pegar enlaces','','Pega un video por línea con un título opcional.'],
   txt:['Archivo TXT','.txt','Exporta el chat sin multimedia y descomprime el TXT. Solo se guardan enlaces.'],
   bookmarks:['Marcadores','.html,.htm','En el gestor de marcadores del navegador elige Exportar marcadores a HTML.'],
   instagram:['Instagram','.json,.html,.htm','Descomprime tu exportación y selecciona solo publicaciones guardadas (saved_posts o saved_media). Nunca elijas mensajes.']
 }
-const labels={new:'Nuevo',duplicate_file:'Repetido en el lote',duplicate_library:'Ya existe',invalid:'Enlace inválido o sin vídeo',unsupported:'Plataforma incompatible'}
+const labels={new:'Nuevo',duplicate_file:'Repetido en el lote',duplicate_library:'Ya existe',invalid:'Enlace inválido o sin video',unsupported:'Plataforma incompatible'}
 
 export function openImport(state,commit,finish){
   const dialog=el(document.body,'dialog','','importer')
   const head=el(dialog,'div','','import-tools')
-  const title=el(head,'h2','Importar vídeos')
+  const title=el(head,'h2','Importar videos')
   const cancel=button(head,'Cancelar',()=>dialog.close())
   const error=el(dialog,'p','','import-error')
   error.setAttribute('role','alert')
@@ -187,11 +187,11 @@ export function openImport(state,commit,finish){
         const col=el(line,'div')
         el(col,'strong',r.title||r.url)
         el(col,'small',[r.platform,r.folder,labels[r.status]].filter(Boolean).join(' · '))
-        if(r.status==='new') picker(line,'Categoría del vídeo',r.choice??r.batch??folders.get(r.folder),v=>{r.choice=v},'Auto · '+r.suggestion)
+        if(r.status==='new') picker(line,'Categoría del video',r.choice??r.batch??folders.get(r.folder),v=>{r.choice=v},'Auto · '+r.suggestion)
       }
       if(filtered.length>limit) button(list,'Ver más',()=>{limit+=40;draw()})
       const n=fresh.filter(r=>r.selected).length
-      confirm.textContent='Importar '+n+(n===1?' vídeo':' vídeos')
+      confirm.textContent='Importar '+n+(n===1?' video':' videos')
       confirm.disabled=!n
     }
     status.onchange=platform.onchange=()=>{limit=40;draw()}
