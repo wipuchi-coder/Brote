@@ -1,4 +1,4 @@
-import {libraryView,priorityPanel,goalControl,decorateNav,uiIcon} from './library-ui.js'
+import {sessionProgress,libraryView,priorityPanel,goalControl,decorateNav,uiIcon} from './library-ui.js'
 import {openImport} from './import-ui.js'
 import {pending,creatorIdentity} from './rules.js'
 import {request} from './data-local.js'
@@ -167,7 +167,7 @@ function render() {
   let main=''
   if(library) main=''
   else if(plan.length) {
-    main=`<div class="card progress"><div class="row"><h2>${progress===plan.length?'¡Plan completado!':'Sesión de estudio'}</h2><b>${progress} de ${plan.length}</b></div>
+    main=`<div class="card progress"><div class="row"><h2>${progress===plan.length?'¡Plan completado!':'Sesión de estudio'}</h2><b>${sessionProgress(progress,goal)}</b></div>
     <div class="session-meter" role="progressbar" aria-label="Tareas completadas" aria-valuemin="0" aria-valuenow="${progress}" aria-valuemax="${plan.length}"><span></span></div>
     <small>${progress===plan.length?'Mañana tendrás una nueva selección si quedan pendientes.':(plan.length-progress)*5+' min aprox. por completar · Mira, practica y toma notas'}</small></div>
     ${plan.map(r=>reel(r,true)).join('')}`

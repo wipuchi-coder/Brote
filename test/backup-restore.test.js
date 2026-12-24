@@ -206,8 +206,7 @@ for(const [from,to] of [['Web','Windows'],['Windows','Web']]){
       const incoming=await src.backup()
       for(let i=0;i<2;i++){
         await dst.restore(await request(await dst.backup(),incoming,'merge'))
-        const visible=to==='Web'?expected.slice(0,goal):expected
-        assert.deepEqual(await dst.plan(),visible.map(n=>video(n).url))
+        assert.deepEqual(await dst.plan(),expected.map(n=>video(n).url))
         const saved=await dst.backup()
         assert.equal(saved.goal,goal)
         assert.equal(saved.reels.filter(r=>r.done).length,1+completed)

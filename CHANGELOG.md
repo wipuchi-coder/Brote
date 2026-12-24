@@ -9,7 +9,8 @@
 - El logo de `public/brote.svg` tiene un ciclo continuo de 4 s con hojas desfasadas. La cabecera acentúa el movimiento al pasar el cursor y respeta `prefers-reduced-motion`. En Windows, la planta cambia con el progreso diario (0 %, 1–49 %, 50–99 % y 100 %).
 - Se corrigieron caracteres dañados y se normalizó la interfaz en UTF-8 sin BOM. Se eliminaron iconos duplicados y se unificaron «video», «videos» y «Tip de importación». Biblioteca distingue la selección en lote del marcado de tareas completadas.
 - El generador de la demo de Windows carga las categorías de ejemplo en memoria para poder construir el plan de seis lecciones desde una biblioteca vacía.
-- **285/285 pruebas automatizadas aprobadas** con `npm test`. El instalador sigue sin distribuirse.
+- Al alcanzar o superar la meta, Web y Windows muestran «Meta alcanzada» y conservan visibles las actividades completadas con sus notas aunque reduzcas la meta.
+- **286/286 pruebas automatizadas aprobadas** con `npm test`. El instalador sigue sin distribuirse.
 
 ### Hitos técnicos anteriores
 

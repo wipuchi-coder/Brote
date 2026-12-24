@@ -240,6 +240,11 @@ export function libraryView(parent,initial,card,save,backup,topic=''){
   return {root,update}
 }
 
+export function sessionProgress(completed,goal){
+  if(completed<goal) return completed+' de '+goal
+  return 'Meta alcanzada · '+completed+(completed===1?' actividad completada':' completadas')
+}
+
 export function goalControl(value,onChange){
   const input=document.querySelector('#goal')
   const less=document.querySelector('#less'),more=document.querySelector('#more')

@@ -72,11 +72,9 @@ export function webClient(storage,clock=()=>new Date(),locks){
     const today=date(now)
     const day=isoDay(today)
     if(op==='state'){
-      const scheduled=planFor(reels,today,state.goal,state.priorities,state.tasks)
-      // Conservar todo el avance, incluso si hay más completados que tarjetas.
-      const plan=scheduled.slice(0,state.goal)
+      const plan=planFor(reels,today,state.goal,state.priorities,state.tasks)
       const assigned=new Set((state.tasks||[]).filter(t=>t.day===day).map(t=>t.url))
-      const added=scheduled.filter(r=>!assigned.has(r.url)).map(({url})=>({day,url}))
+      const added=plan.filter(r=>!assigned.has(r.url)).map(({url})=>({day,url}))
       if(added.length){
         const tasks=(state.tasks||[]).concat(added)
         // La cuota agotada no debe impedir consultar ni exportar la biblioteca.

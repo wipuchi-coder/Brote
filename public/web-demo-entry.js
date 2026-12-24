@@ -1,4 +1,4 @@
-import {libraryView,priorityPanel,goalControl,decorateNav,uiIcon} from './library-ui.js'
+import {sessionProgress,libraryView,priorityPanel,goalControl,decorateNav,uiIcon} from './library-ui.js'
 let view
 import {webClient,noteDrafts} from './data-web.js'
 const drafts=noteDrafts()
@@ -95,7 +95,7 @@ async function render(){
   $('#guide').textContent=library?'Busca, filtra y edita tus videos.':'Elige un video para practicar hoy.'
   $('#today').classList.toggle('active',!library)
   $('#library').classList.toggle('active',library)
-  $('#stats').textContent=completed.length+' de '+goal+' hoy · '+reels.filter(r=>r.done).length+' de '+reels.length+' en total'
+  $('#stats').textContent=sessionProgress(completed.length,goal)+(completed.length>=goal?'':' hoy · '+reels.filter(r=>r.done).length+' de '+reels.length+' en total')
   updateGoal(goal)
   const cards=$('#cards')
   const save=async(op,data)=>{await request(op,data);await render()}
