@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Brote · Validar recomendaciones</title>
   <link rel="icon" href="/brote.svg">
-  <link rel="stylesheet" href="/style.css">
+  <script src="/theme.js"></script>
+<link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/validation.css">
   <script type="module" src="/access.js"></script>
 </head>
@@ -23,14 +24,15 @@
 <div id="panel" hidden>
   <header><div class="wrap row bar">
     <div class="brand"><img src="/brote.svg" width="38" height="38" alt="">Brote</div>
-    <button id="lock" class="outline">Bloquear</button>
+    <button type="button" id="theme" class="icon" aria-label="Cambiar tema"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+  <button id="lock" class="outline">Bloquear</button>
   </div></header>
   <div id="demoBar" hidden>Ejemplos ficticios · Las decisiones se pierden al cerrar la consola.</div>
   <main class="wrap">
     <div class="heading"><div>
       <div class="eyebrow">Biblioteca en solo lectura</div>
       <h1>Centro de validación de recomendaciones</h1>
-      <p>Tu decisión se guarda por separado. Las categorías de tus vídeos se mantienen intactas.</p>
+      <p>Tu decisión se guarda por separado. Las categorías de tus videos se mantienen intactas.</p>
     </div></div>
     <div id="problem" role="alert"></div>
     <div id="center"></div>

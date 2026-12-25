@@ -51,7 +51,7 @@ export function manager(list,getReels,save){
       del.type='button'
       del.textContent='Eliminar'
       del.onclick=()=>{
-        if(confirm('¿Eliminar '+c.name+'? '+getReels().filter(r=>r.categoryId===c.id).length+' vídeos pasarán a Por clasificar.')) save({id:c.id,remove:true})
+        if(confirm('¿Eliminar '+c.name+'? '+getReels().filter(r=>r.categoryId===c.id).length+' videos pasarán a Por clasificar.')) save({id:c.id,remove:true})
       }
       form.append(del)
     }

@@ -3,6 +3,7 @@ import {query,compact,sizes} from './library-query.js'
 import {manager} from './categories.js'
 
 const paths={
+  flag:'M5 21V4q4-3 8 0t7 0v10q-3 3-7 0t-8 0',
   today:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4',
   library:'M3 4h5v16H3zM11 4v16m3-15 4-1 4 15-4 1z',
   review:'M3 3h9l9 9-9 9-9-9ZM8 8h.01',
@@ -54,7 +55,8 @@ export function priorityPanel(state,save){
   box.className='card priorities'
   const ids=new Set(state.priorities||[])
   const names=state.categories.filter(c=>ids.has(c.id)).map(c=>c.name)
-  node(box,'summary','Priorizar hoy · '+(names.join(', ')||'Todas las categorías'))
+  const summary=node(box,'summary','Priorizar hoy · '+(names.join(', ')||'Todas las categorías'))
+  summary.prepend(uiIcon('flag'))
   node(box,'p','Primero estos temas y luego los demás hasta completar tu meta. Se conserva el progreso.')
   const checks=state.categories.map(c=>{
     const label=node(box,'label')
@@ -76,12 +78,12 @@ export function libraryView(parent,initial,card,save,backup,topic=''){
   const search=node(filters,'input')
   search.type='search'
   search.placeholder='Título, URL o nota'
-  search.setAttribute('aria-label','Buscar vídeos')
+  search.setAttribute('aria-label','Buscar videos')
   const category=choice(filters,'Categoría de filtro',[])
   const status=choice(filters,'Estado',[['','Todos'],['todo','Pendientes'],['done','Completados']])
   button(filters,'Limpiar',()=>{search.value=category.value=status.value='';reset()})
   const nav=node(bar,'div','','lib-controls')
-  const size=choice(nav,'Vídeos por página',sizes.map(n=>[n,n+' por página']))
+  const size=choice(nav,'Videos por página',sizes.map(n=>[n,n+' por página']))
   size.value='24'
   const mode=choice(nav,'Vista',[['auto','Vista automática'],['compact','Compacta'],['cards','Tarjetas']])
   try{mode.value=localStorage.getItem('brote:view')||'auto'}catch{}
@@ -145,11 +147,13 @@ export function libraryView(parent,initial,card,save,backup,topic=''){
   function makeRow(r,small,key){
     const line=document.createElement('div')
     line.className='lib-row'+(small?' compact':'')
-    const box=checkbox(line,'Seleccionar '+(r.title||r.url))
+    const box=checkbox(line,'Seleccionar para acciones en lote: '+(r.title||r.url))
+    box.title='Seleccionar para acciones en lote'
     box.onchange=()=>{box.checked?selected.add(r.url):selected.delete(r.url);sync()}
     if(small){
       const details=node(line,'details')
-      const heading=node(details,'summary',r.title||r.url)
+      const heading=node(details,'summary')
+      node(heading,'span',r.title||r.url,'video-title').title=r.title||r.url
       node(heading,'small',r.category+' · '+(r.done?'Completado':'Pendiente'))
       details.ontoggle=()=>{
         if(details.open && details.childElementCount===1) details.append(card(r,state.categories,state.today))
@@ -162,7 +166,7 @@ export function libraryView(parent,initial,card,save,backup,topic=''){
     page=result.page
     visible=result.rows
     empty.hidden=!!visible.length
-    guide.textContent=state.reels.length?'Prueba con otros filtros.':'Importa vídeos para verlos aquí.'
+    guide.textContent=state.reels.length?'Prueba con otros filtros.':'Importa videos para verlos aquí.'
     label.textContent='Página '+page+' de '+result.pages
     previous.disabled=page===1
     next.disabled=page===result.pages
@@ -234,4 +238,30 @@ export function libraryView(parent,initial,card,save,backup,topic=''){
   }
   update(initial)
   return {root,update}
+}
+
+export function sessionProgress(completed,goal){
+  if(completed<goal) return completed+' de '+goal
+  return 'Meta alcanzada · '+completed+(completed===1?' actividad completada':' completadas')
+}
+
+export function goalControl(value,onChange){
+  const input=document.querySelector('#goal')
+  const less=document.querySelector('#less'),more=document.querySelector('#more')
+  function update(n){
+    input.value=n
+    less.disabled=n<=1
+    more.disabled=n>=10
+    document.querySelector('#estimate').textContent=n+(n===1?' tarea':' tareas')+' · ~'+n*5+' min diarios'
+  }
+  function step(delta){
+    const n=Number(input.value)+delta
+    if(n<1||n>10) return
+    update(n)
+    return onChange?.(n)
+  }
+  less.onclick=()=>step(-1)
+  more.onclick=()=>step(1)
+  update(value)
+  return update
 }

@@ -17,7 +17,7 @@ export function examples() {
 
 export function validationServer(center) {
   const files={'/':'validation.html','/app.js':'validation.js','/access.js':'access.js',
-    '/style.css':'style.css','/validation.css':'validation.css','/brote.svg':'brote.svg'}
+    '/theme.js':'theme.js','/style.css':'style.css','/validation.css':'validation.css','/brote.svg':'brote.svg'}
   return panelServer({onLock:center.lock,handle:center.handle,files})
 }
 

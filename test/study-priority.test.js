@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Library} from '../lib/store.js'
+import {sessionProgress} from '../public/library-ui.js'
 import {webClient} from '../public/data-web.js'
 import {planFor,priorities,query} from '../public/library-query.js'
 const rows=['a','b','c','a','c'].map((categoryId,id)=>({categoryId,id,done:id===0?'hoy':''}))
@@ -77,6 +78,38 @@ test('importar manualmente -> Biblioteca -> Hoy mantiene paridad Web y SQLite',a
   await check(['A2'])
 })
 
+test('Web y Windows conservan las dos completadas y sus notas al cambiar la meta 3 → 1 → 3',async t=>{
+  const clock=()=>new Date(2026,4,1,12)
+  const db=new Library(':memory:',clock)
+  t.after(()=>db.db.close())
+  let raw=null
+  const api=webClient({getItem:()=>raw,setItem:(_,value)=>{raw=value}},clock)
+  const items=['A','B','C'].map((title,i)=>({title,url:'https://vimeo.com/65432'+i}))
+  db.manualImport(items)
+  await api('manual-import',{items})
+  const initial=db.state()
+  assert.equal((await api('state')).plan.length,3)
+  for(const {url,title} of items.slice(0,2)){
+    const patch={done:true,note:'Nota '+title}
+    const {id,category}=initial.reels.find(r=>r.url===url)
+    db.edit({id,title,category,note:patch.note})
+    db.edit({id,done:true})
+    await api('edit',{url,...patch})
+  }
+  assert.equal(sessionProgress(1,1),'Meta alcanzada · 1 actividad completada')
+  for(const goal of [3,1,3]){
+    db.setGoal(goal)
+    await api('goal',{goal})
+    const win=db.state(),web=await api('state')
+    for(const plan of [web.plan,win.tasks.map(id=>win.reels.find(r=>r.id===id))]){
+      assert.equal(plan.length,Math.max(2,goal))
+      const done=plan.filter(r=>r.done)
+      assert.deepEqual(done.map(r=>[r.title,r.note]).sort(),[['A','Nota A'],['B','Nota B']])
+      assert.equal(sessionProgress(done.length,goal),goal===1?'Meta alcanzada · 2 completadas':'2 de 3')
+    }
+  }
+})
+
 for(const prior of [[],['A'],['B'],['A','B']]){
   test('Biblioteca y Hoy: completar y desmarcar C con avance '+(prior.join(',')||'vacío'),async t=>{
     let day=1
@@ -100,7 +133,7 @@ for(const prior of [[],['A'],['B'],['A','B']]){
       const win=db.state()
       const web=await webClient(storage,clock)('state')
       assert.deepEqual(win.tasks.map(id=>win.reels.find(r=>r.id===id).title),expected)
-      assert.deepEqual(web.plan.map(r=>r.title),expected.slice(0,2))
+      assert.deepEqual(web.plan.map(r=>r.title),expected)
       for(const copy of [db.backup(),await api('backup')]){
         const titles=new Map(copy.reels.map(r=>[r.url,r.title]))
         assert.deepEqual(copy.tasks.map(task=>titles.get(task.url)),expected)

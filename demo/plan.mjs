@@ -1,4 +1,5 @@
 import {Library} from '../lib/store.js'
+import {defaults} from '../public/rules.js'
 import {writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
@@ -13,6 +14,8 @@ const lessons=[
 let date=new Date(2026,0,1,12)
 const lib=new Library(':memory:',()=>date)
 try {
+  // La biblioteca nueva está vacía. Solo la demo precarga temas de ejemplo.
+  for(const [name,keywords] of Object.entries(defaults)) lib.catalog({name,keywords})
   lib.import(lessons.map(([title],i)=>({title,url:'https://www.instagram.com/reel/Demo'+i+'/',saved:i+1})))
   const rows=[]
   for(let day=0;day<2;day++) {

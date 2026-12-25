@@ -12,7 +12,7 @@ import {evaluation,vote} from './lib/evaluation.js'
 import {panelAccess} from './lib/panel-access.js'
 import {createInterface} from 'node:readline'
 
-const assets={'/categories.js':'categories.js','/data-local.js':'data-local.js','/data-client.js':'data-client.js','/':'index.html','/style.css':'style.css','/app.js':'app.js','/rules.js':'rules.js','/brote.svg':'brote.svg'}
+const assets={'/chevron.svg':'chevron.svg','/categories.js':'categories.js','/data-local.js':'data-local.js','/data-client.js':'data-client.js','/':'index.html','/theme.js':'theme.js','/style.css':'style.css','/app.js':'app.js','/rules.js':'rules.js','/brote.svg':'brote.svg'}
 const types={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml'}
 export function sample() {
   const demo=new Library()

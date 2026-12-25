@@ -44,6 +44,7 @@ test('Hoy conserva el borrador y su aviso al cambiar meta y completar otra tarje
   class Element {
     children=[]
     classList={toggle(){}}
+    prepend(){}
     append(...nodes){this.children.push(...nodes)}
     replaceChildren(){this.children=[]}
     setAttribute(){}
@@ -54,7 +55,7 @@ test('Hoy conserva el borrador y su aviso al cambiar meta y completar otra tarje
     if(!nodes.has(id)) nodes.set(id,new Element())
     return nodes.get(id)
   }
-  globalThis.document={querySelector:find,getElementById:()=>null,createElement:()=>new Element()}
+  globalThis.document={querySelector:find,createElementNS:()=>new Element(),getElementById:()=>null,createElement:()=>new Element()}
   globalThis.window={localStorage:storage,navigator:{}}
   globalThis.Option=class {constructor(_,value,def,selected){Object.assign(this,{value,selected})}}
   t.after(()=>{delete globalThis.document;delete globalThis.window;delete globalThis.Option})
@@ -65,8 +66,10 @@ test('Hoy conserva el borrador y su aviso al cambiar meta y completar otra tarje
   note.value='en curso'
   note.oninput()
   assert.equal(card(first).children[3].hidden,false)
-  find('#goal').value='4'
-  await find('#goal').onchange()
+  assert.equal(find('#estimate').textContent,'3 tareas · ~15 min diarios')
+  await find('#more').onclick()
+  assert.equal((await api('state')).goal,4)
+  assert.equal(find('#estimate').textContent,'4 tareas · ~20 min diarios')
   assert.equal(card(first).children[2].value,'en curso')
   await api('edit',{url:second.url,note:'otra pestaña'})
   await card(second).children[5].onclick()
@@ -124,7 +127,7 @@ test('build bajo /Brote/ usa texto seguro y excluye la API local',()=>{
   try {
     build(pathToFileURL(dir+'/'))
     const files=readdirSync(dir)
-    assert.deepEqual(files.sort(),['backup-ui.js','backup.js','brote.svg','categories.js','data-client.js','data-web.js','import-formats.js','import-ui.js','import-worker.js','importer.js','index.html','library-query.js','library-ui.js','rules.js','style.css','web-demo-entry.js'])
+    assert.deepEqual(files.sort(),['backup-ui.js','backup.js','brote.svg','categories.js','chevron.svg','data-client.js','data-web.js','import-formats.js','import-ui.js','import-worker.js','importer.js','index.html','library-query.js','library-ui.js','rules.js','style.css','theme.js','web-demo-entry.js'])
     for(const file of files){
       const source=readFileSync(join(dir,file),'utf8')
       assert.doesNotMatch(source,/innerHTML|insertAdjacentHTML|fetch\(|id="unlock"|localhost|127\.0\.0\.1/)

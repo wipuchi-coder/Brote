@@ -5,6 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Brote · Demo web</title>
+<script src="./theme.js"></script>
 <link rel="stylesheet" href="./style.css">
 <link rel="icon" href="./brote.svg">
 <script type="module" src="./web-demo-entry.js"></script></head>
@@ -12,15 +13,21 @@
 <div id="demoBar"><strong>Demo web</strong> · Datos en este navegador · WhatsApp solo en Windows.</div>
 <header><div class="wrap bar"><div class="brand"><img src="./brote.svg" width="36" alt="">Brote</div>
 <nav><button id="today" class="active">Hoy</button><button id="library">Biblioteca</button></nav>
-<a href="https://github.com/wipuchi-coder/Brote#inicio-rápido-en-windows--quick-start">Brote para Windows ↗</a></div></header>
+<button type="button" id="theme" class="icon" title="Cambiar tema" aria-label="Cambiar tema"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+  <a href="https://github.com/wipuchi-coder/Brote#inicio-rápido-en-windows--quick-start">Brote para Windows ↗</a></div></header>
 <main class="wrap"><div class="heading"><div><div class="eyebrow">Mi estudio</div><h1>Tu plan de hoy</h1><p id="guide"></p></div>
 <button class="primary" id="examples">Probar con ejemplos</button></div>
 <p role="alert"></p>
 <div class="grid"><section id="cards"></section><aside>
-<section class="card"><h2>Añadir vídeos</h2>
+<section class="card"><h2>Añadir videos</h2>
 <p>Pega enlaces o revisa un TXT, marcadores o guardados de Instagram.</p>
-<button class="primary" id="add">Importar vídeos</button></section>
-<section class="card"><h2>Mi progreso</h2><p id="stats"></p>
-<label>Meta diaria <select id="goal"></select></label>
+<button class="primary" id="add">Importar videos</button></section>
+<section class="card"><h2>Mi progreso</h2>
+<label for="goal">Meta diaria</label><div class="stepper">
+    <button type="button" class="outline" id="less" aria-label="Quitar una tarea">−</button>
+    <input id="goal" type="number" min="1" max="10" readonly>
+    <button type="button" class="outline" id="more" aria-label="Añadir una tarea">+</button>
+  </div><output for="goal" id="estimate"></output>
 <button class="outline" id="reset">Restablecer demo</button></section>
-</aside></div></main></body></html>
+</aside></div></main>
+<footer class="wrap"><p id="stats"></p></footer></body></html>

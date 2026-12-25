@@ -16,6 +16,18 @@ Copyright (c) 2026 Holger Andrés Meneses Jaramillo. El material propio de Brote
 
 Pulsa **Probar con ejemplos** o importa enlaces. Guarda notas, cambia categorías y marca actividades completadas. La demo usa un plan diario simplificado y guarda los datos sin cifrado propio en este navegador. Usa datos ficticios. Puedes borrar la biblioteca con **Restablecer demo**. La conexión opcional con WhatsApp y la revisión avanzada requieren Brote en Windows.
 
+## Fase 1 completada · una sesión de estudio más clara
+
+Brote detecta el tema del sistema al abrirse por primera vez. El modo claro combina índigo pizarra suave con el verde botánico del logo. Si eliges el modo oscuro o vuelves al claro, [theme.js](public/theme.js) guarda tu preferencia en el navegador.
+
+- Ajusta la **Meta diaria** con **− / +** y consulta el tiempo estimado. La navegación queda centrada y los controles ocupan menos espacio.
+- En **Biblioteca**, los títulos ocupan hasta dos líneas. La casilla de selección sirve para trabajar en lote y el botón de completado registra tu avance.
+- En Windows, los puntos de color distinguen los **Temas guardados**. La planta de la cabecera crece con la sesión de **Hoy** en cuatro etapas (0 %, 1–49 %, 50–99 % y 100 %).
+
+El [logo animado](public/brote.svg) mueve las hojas a destiempo en ciclos de 4 segundos. El movimiento se acentúa al pasar el cursor y se desactiva si el sistema solicita reducirlo. La demo web muestra el logo animado sin las etapas de crecimiento.
+
+El cierre pasó **285 de 285 pruebas automatizadas**. Consulta los [cambios de la fase](CHANGELOG.md) y los [próximos pasos](ROADMAP.md).
+
 ## Inicio rápido en Windows / Quick Start
 
 Necesitas [Node.js 24 o superior](https://nodejs.org/) con npm y conexión a Internet para la primera instalación.

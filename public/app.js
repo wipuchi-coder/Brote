@@ -1,4 +1,4 @@
-import {libraryView,priorityPanel,decorateNav,uiIcon} from './library-ui.js'
+import {sessionProgress,libraryView,priorityPanel,goalControl,decorateNav,uiIcon} from './library-ui.js'
 import {openImport} from './import-ui.js'
 import {pending,creatorIdentity} from './rules.js'
 import {request} from './data-local.js'
@@ -6,15 +6,18 @@ import {request} from './data-local.js'
 const $=s=>document.querySelector(s)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const icons={
-  plus:'M12 5v14M5 12h14', calendar:'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 15l3 3 5-5',
-  books:'M4 4h4v16H4zM11 4v16m3-15 4-1 3 15-4 1z',
+  lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2',
+  target:'M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 9-9m-4 0v4h4',
+  bell:'M4 17h16l-2-3V9a6 6 0 1 0-12 0v5zM10 21h4',
+  creator:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',
+  plus:'M12 5v14M5 12h14',
   settings:'M3 6h4m4 0h10M3 18h10m4 0h4M3 12h10m4 0h4M11 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0M17 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0M17 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
   chat:'M3 21l1.5-5a9 9 0 1 1 3.5 3.5L3 21ZM8 8c0 3 4 7 7 7l1-2-2-1-1 1-2-2 1-1-2-3Z',
   check:'M5 12l5 5L20 7',play:'M7 4v16l12-8z',
   pencil:'M5 15 17 3l4 4L9 19l-6 2zM14 6l4 4'
 }
-const icon=name=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`
-for(const [id,key] of Object.entries({today:'calendar',library:'books',settings:'settings',add:'plus'})) $('#'+id).insertAdjacentHTML('afterbegin',icon(key))
+const icon=name=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`
+for(const [id,key] of Object.entries({settings:'settings',add:'plus',lock:'lock'})) $('#'+id).insertAdjacentHTML('afterbegin',icon(key))
 let view,previousSide
 let state, demo=false, library=false, filter='', toastTimer, pairingTimer, revision=0
 const dialog=$('dialog')
@@ -36,13 +39,22 @@ async function api(path,data={}) {
 function modal(title,body) {
   $('#heading').textContent=title
   $('#error').textContent=''
+  $('#dialogBody').inert=false
   $('#dialogBody').innerHTML=body
   dialog.showModal()
 }
 $('#close').onclick=()=>dialog.close()
 dialog.onclose=()=>{
   clearInterval(pairingTimer)
-  $('#dialogBody').replaceChildren()
+  const body=$('#dialogBody')
+  const closing=dialog.getAnimations().map(animation=>animation.finished)
+  if(closing.length){
+    body.inert=true
+    Promise.allSettled(closing).then(()=>{
+      if(!dialog.open) body.replaceChildren()
+      body.inert=false
+    })
+  }else body.replaceChildren()
   refresh()
 }
 function form(action) {
@@ -54,6 +66,7 @@ function form(action) {
   }
 }
 function page(showLibrary,topic='') {
+  $('#content').classList.toggle('library-tab',showLibrary)
   library=showLibrary;filter=topic;view=null
   render()
 }
@@ -74,7 +87,7 @@ $('#exitDemo').onclick=toggleDemo
 const shortDate=d=>new Date(d+'T12:00:00')
 const color=name=>'c'+(Object.keys(state.rules).indexOf(name)%5)
 const option=(value,label,selected)=>`<option value="${esc(value)}" ${selected===value?'selected':''}>${esc(label)}</option>`
-const titleOf=r=>r.title || 'Vídeo · '+new URL(r.url).hostname.replace(/^www\./,'')+' · '+(new URL(r.url).searchParams.get('v') || new URL(r.url).pathname.split('/').filter(Boolean).at(-1))
+const titleOf=r=>r.title || 'Video · '+new URL(r.url).hostname.replace(/^www\./,'')+' · '+(new URL(r.url).searchParams.get('v') || new URL(r.url).pathname.split('/').filter(Boolean).at(-1))
 const prompts={
   'Programación':'Prueba el ejemplo y cambia una parte del código.',
   'Idiomas':'Usa una expresión nueva en dos frases propias.',
@@ -83,38 +96,50 @@ const prompts={
   'Cocina':'Anota los ingredientes y el paso más importante.',
   'Bienestar':'Resume la idea y cómo encajaría en tu rutina.',
   'Productividad':'Elige una acción que puedas probar hoy.',
-  'Por clasificar':'Mira el vídeo, ponle un título y elige su categoría.'
+  'Por clasificar':'Mira el video, ponle un título y elige su categoría.'
 }
 function reel(r,task) {
   return `<article class="card task ${r.done?'done':''}">
-    ${!r.done||r.done===state.day?`<button class="check" data-done="${r.id}" aria-label="${r.done?'Desmarcar':'Completar'} ${esc(titleOf(r))}" aria-pressed="${!!r.done}">${r.done?icon('check'):''}</button>`:''}
+    ${!r.done||r.done===state.day?`<button class="check" title="${r.done?'Marcar como pendiente':'Marcar como completado'}" data-done="${r.id}" aria-label="${r.done?'Desmarcar':'Completar'} ${esc(titleOf(r))}" aria-pressed="${!!r.done}">${r.done?icon('check'):''}</button>`:''}
     <div class="body"><div class="meta"><select class="tag quick ${color(r.category)}" data-category="${r.id}" aria-label="Cambiar categoría de ${esc(titleOf(r))}" title="Cambiar categoría">
       ${[...new Set([...Object.keys(state.rules),...state.topics,pending,r.category])].map(n=>option(n,n,r.category)).join('')}<option value="">+ Nueva categoría…</option>
     </select>
-      <small>${r.done?'Completado':task?'5 min aprox.':'Pendiente'}</small></div>
-      <h3>${esc(titleOf(r))}</h3>
+      <small>${r.done?'Completado':task?'~5 min':'Pendiente'}</small></div>
+      <h3 class="video-title" title="${esc(titleOf(r))}">${esc(titleOf(r))}</h3>
       ${task?'':'<details><summary>Metadatos</summary><p>'+esc([
         r.meta.handle?'Cuenta en el enlace · @'+r.meta.handle:'',
         r.meta.creator?'Posible creador · '+r.meta.creator:'',
         r.meta.tags.map(t=>'#'+t).join(' ')
       ].filter(Boolean).join('\n') || 'Sin datos adicionales')+'</p></details>'}
       ${r.note?`<p>${esc(r.note)}</p>`:task&&!r.done?`<p>${Object.hasOwn(prompts,r.category)?prompts[r.category]:'Explica la idea principal con tus palabras y escribe un ejemplo.'}</p>`:''}
-      <div class="actions">${demo?'<small>Ejemplo ficticio</small>':`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${icon('play')}Ver vídeo</a>`}
+      <div class="actions">${demo?'<small>Ejemplo ficticio</small>':`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${icon('play')}Ver video</a>`}
       <button data-edit="${r.id}">${icon('pencil')}${r.note?'Editar nota':'Notas y categoría'}</button></div>
     </div></article>`
 }
+function updateSprout(progress,total){
+  const plant=$('.brand .sprout')
+  if(!plant) return
+  const stage=!progress?'seed':progress===total?'full':progress*2>=total?'tall':'open'
+  const previous=plant.dataset.stage
+  if(previous===stage) return
+  plant.dataset.stage=stage
+  if(previous && stage==='full' && matchMedia('(prefers-reduced-motion:no-preference)').matches)
+    plant.animate([{scale:1},{scale:1.15},{scale:1}],{duration:560,easing:'ease-in-out'})
+}
+
 function render() {
   const {reels,week,day,tasks,goal}=state
   const done=reels.filter(r=>r.done).length
   const plan=tasks.map(id=>reels.find(r=>r.id===id))
   const progress=plan.filter(r=>r.done).length
+  updateSprout(progress,plan.length)
   const counts=new Map()
   for(const r of reels) counts.set(r.category,(counts.get(r.category)||0)+1)
   $('#demoBar').hidden=!demo
   $('#mode').textContent=demo?'Ejemplos':state.temporaryLibrary?'Temporal · se borra al cerrar':'Biblioteca en este PC'
   $('#persist').hidden=demo || !state.canPersist || !state.temporaryLibrary
   $('#persist').onclick=async()=>{
-    if(!confirm('¿Guardar vídeos, notas, reglas y progreso en la carpeta local de Brote sin cifrado propio? No se guardan las credenciales de WhatsApp ni se reemplaza una biblioteca existente.')) return
+    if(!confirm('¿Guardar videos, notas, reglas y progreso en la carpeta local de Brote sin cifrado propio? No se guardan las credenciales de WhatsApp ni se reemplaza una biblioteca existente.')) return
     try {
       await api('persist',{confirmed:true})
       await refresh()
@@ -122,33 +147,42 @@ function render() {
     } catch(e){error(e)}
   }
   $('#connect').hidden=demo
-  $('#connect').innerHTML=icon('chat')+(state.status==='Sin conectar'?'Conectar WhatsApp':'WhatsApp · '+esc(state.status))
+  const connection=state.status==='Sin conectar'?'Conectar WhatsApp':'WhatsApp · '+state.status
+  $('#connect').title=connection
+  $('#connect').setAttribute('aria-label',connection)
+  $('#connect').innerHTML=icon('chat')+(state.status==='Sin conectar'?'':'<span>'+esc(connection)+'</span>')
   $('#date').textContent=shortDate(day).toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})
   $('#title').textContent=library?'Tu biblioteca':'Tu plan de hoy'
-  $('#guide').textContent=library?'Busca, filtra y edita tus vídeos.':'Elige un vídeo para practicar hoy.'
+  $('#guide').textContent=library?'Busca, filtra y edita tus videos.':'Elige un video para practicar hoy.'
   $('#today').classList.toggle('active',!library)
   $('#library').classList.toggle('active',library)
   const weekCard=`<div class="card"><h2>Últimos 7 días</h2>
     <div class="week">${week.map(d=>`<div>${shortDate(d.date).toLocaleDateString('es-CO',{weekday:'short'}).slice(0,1).toUpperCase()}
       <span class="${d.date===day?'current':''} ${d.count?'studied':''}" title="${d.date} · ${d.count} completados">${d.count}</span></div>`).join('')}</div>
     <div class="row stat"><span>Tareas completadas</span><b>${week.reduce((n,d)=>n+d.count,0)}</b></div></div>`
+  const topicColors=new Map(state.categories.filter(c=>counts.has(c.name) && c.name!==pending).map((c,i)=>[c.name,i%12]))
   const topics=`<div class="card topics"><h2>Temas guardados</h2>${[...counts].sort((a,b)=>b[1]-a[1]).map(([name,n])=>
-    `<button class="topic" data-topic="${esc(name)}"><i class="${color(name)}"></i>${esc(name)}<small>${n}</small></button>`).join('')}</div>`
-  const hint=`<div class="card hint"><h2>Una pista al guardar</h2><p>Al pegar un enlace manualmente incluye <b>#inglés</b> o <b>#python</b>. Desde WhatsApp y TXT solo se guardan enlaces. Asigna el tema en Biblioteca.</p></div>`
+    `<button class="topic" data-topic="${esc(name)}"><i class="${color(name)}" data-tone="${topicColors.get(name)??'pending'}"></i>${esc(name)}<small>${n}</small></button>`).join('')}</div>`
+  const hint=`<div class="card hint"><h2>Tip de importación</h2><p>Al pegar un enlace manualmente incluye <b>#inglés</b> o <b>#python</b>. Desde WhatsApp y TXT solo se guardan enlaces. Asigna el tema en Biblioteca.</p></div>`
   let main=''
   if(library) main=''
   else if(plan.length) {
-    main=`<div class="card progress"><div class="row"><h2>${progress===plan.length?'¡Plan completado!':'Sesión de estudio'}</h2><b>${progress} de ${plan.length}</b></div>
-    <progress value="${progress}" max="${plan.length}"></progress>
+    main=`<div class="card progress"><div class="row"><h2>${progress===plan.length?'¡Plan completado!':'Sesión de estudio'}</h2><b>${sessionProgress(progress,goal)}</b></div>
+    <div class="session-meter" role="progressbar" aria-label="Tareas completadas" aria-valuemin="0" aria-valuenow="${progress}" aria-valuemax="${plan.length}"><span></span></div>
     <small>${progress===plan.length?'Mañana tendrás una nueva selección si quedan pendientes.':(plan.length-progress)*5+' min aprox. por completar · Mira, practica y toma notas'}</small></div>
     ${plan.map(r=>reel(r,true)).join('')}`
   } else {
-    main=`<div class="card empty">${uiIcon('video').outerHTML}<h2>${reels.length?'¡Estás al día!':'Guarda tu primer vídeo'}</h2>
+    main=`<div class="card empty">${uiIcon('video').outerHTML}<h2>${reels.length?'¡Estás al día!':'Guarda tu primer video'}</h2>
     <p>${reels.length?'Consulta tus notas en Biblioteca.':'Pega un enlace o importa un chat.'}</p>
     <div class="actions"><button class="primary" id="import">${icon('plus')}Importar enlaces</button>
     ${demo?'':'<button class="outline" id="demo">Probar con ejemplos</button>'}</div></div>`
   }
-  const side=`<div class="card goal"><div class="row"><h2>Meta diaria</h2><button class="link" id="change">Ajustar</button></div><p><b>${goal}</b> ${goal===1?'tarea':'tareas'} · ${goal*5} min aprox.</p></div>${weekCard}${counts.size?topics:''}${hint}
+  const side=`<div class="card goal"><div class="row"><h2>${icon('target')} Meta diaria</h2><button class="link" id="change" aria-label="Ajustar meta diaria">Ajustar</button></div>
+    <div class="stepper" role="group" aria-label="Meta diaria">
+      <button data-step="-1" aria-label="Quitar una tarea" ${goal<=1?'disabled':''}>−</button>
+      <output>${goal} ${goal===1?'tarea':'tareas'}</output>
+      <button data-step="1" aria-label="Añadir una tarea" ${goal>=10?'disabled':''}>+</button>
+    </div><small>~${goal*5} min diarios</small></div>${weekCard}${counts.size?topics:''}${hint}
     ${reels.length?`<small>${reels.length} en la biblioteca · ${done} ${done===1?'completado':'completados'}</small>`:''}`
   if(library && view){
     view.update(state)
@@ -156,7 +190,16 @@ function render() {
     previousSide=side
     return
   }
+  const previous=$('.session-meter')
+  const start=previous?previous.getAttribute('aria-valuenow')/previous.getAttribute('aria-valuemax'):0
   $('#content').innerHTML='<section>'+main+'</section><aside>'+side+'</aside>'
+  const meter=$('.session-meter span')
+  if(meter){
+    const end=progress/plan.length
+    meter.style.transform='scaleX('+end+')'
+    if(start!==end && matchMedia('(prefers-reduced-motion:no-preference)').matches)
+      meter.animate([{transform:'scaleX('+start+')'},{transform:meter.style.transform}],{duration:210,easing:'ease-out'})
+  }
   const section=$('#content section')
   if(library){
     previousSide=side
@@ -208,6 +251,16 @@ $('#content').onclick=async e=>{
   if(btn.id==='demo') toggleDemo()
   if(btn.id==='import') add()
   if(btn.id==='change') chooseGoal()
+  if(btn.dataset.step){
+    const controls=btn.parentElement
+    controls.inert=true
+    try {
+      await saveGoal(state.goal+Number(btn.dataset.step))
+      await refresh()
+      if(!controls.isConnected && document.activeElement===document.body)
+        document.querySelector('[data-step="'+btn.dataset.step+'"]:enabled')?.focus({preventScroll:true})
+    } catch(e){error(e)} finally {controls.inert=false}
+  }
 
   if(topic) page(true,topic)
   if(edit) editReel(state.reels.find(r=>r.id===Number(edit)))
@@ -217,7 +270,12 @@ $('#content').onclick=async e=>{
     try {
       await api('edit',{id:r.id,done:!r.done})
       await refresh()
-      if(!r.done) notice('¡Una idea más aprendida!')
+      if(!r.done){
+        document.querySelectorAll('.check[aria-pressed=true]').forEach(check=>{
+          if(check.dataset.done===String(r.id)) check.classList.add('just-done')
+        })
+        notice('¡Una idea más aprendida!')
+      }
     } catch(e){btn.disabled=false;error(e)}
   }
 }
@@ -226,7 +284,7 @@ function editReel(r) {
   const creator=creatorIdentity(r.meta)
   const previous=state.creators.find(p=>p.key===creator?.key)?.category || ''
   const ref=creator && {key:creator.key,previous}
-  modal('Notas y categoría',`<form><label>Título<input id="name" maxlength="240" value="${esc(r.title)}" placeholder="¿Qué enseña este vídeo?"></label>
+  modal('Notas y categoría',`<form><label>Título<input id="name" maxlength="240" value="${esc(r.title)}" placeholder="¿Qué enseña este video?"></label>
     <label>Categoría<select id="category">${option('','Automática · '+r.category,r.manual?r.category:'')}${[...categories].map(n=>option(n,n,r.manual?r.category:'')).join('')}<option data-new>+ Nueva categoría…</option></select></label>
     <small>Con Automática, al guardar el título se aplican primero tus reglas y después el diccionario temático local.</small>
     ${creator?`<fieldset class="pref"><legend>${esc(creator.label)}</legend>
@@ -278,22 +336,33 @@ function add(){
   })
 }
 $('#add').onclick=add
+async function saveGoal(goal){
+  await api('goal',{goal})
+  notice('Meta actualizada')
+}
 function chooseGoal() {
   modal('Tu meta diaria',`<form><label for="goal">¿Cuántas tareas quieres hacer cada día?</label>
-  <select id="goal">${Array.from({length:10},(_,i)=>option(i+1,(i+1)+' · '+((i+1)*5)+' min aprox.',state.goal)).join('')}</select>
-  <p>Se ajustará el plan de hoy. Las tareas terminadas se conservan y los vídeos pendientes siguen en tu biblioteca.</p>
+  <div class="stepper">
+    <button type="button" class="outline" id="less" aria-label="Quitar una tarea">−</button>
+    <input id="goal" type="number" min="1" max="10" readonly>
+    <button type="button" class="outline" id="more" aria-label="Añadir una tarea">+</button>
+  </div><output for="goal" id="estimate"></output>
+  <p>Se ajustará el plan de hoy. Las tareas terminadas se conservan y los videos pendientes siguen en tu biblioteca.</p>
   <button type="submit" class="primary">Actualizar mi plan</button></form>`)
-  form(async()=>{await api('goal',{goal:Number($('#goal').value)});notice('Meta actualizada')})
+  goalControl(state.goal)
+  form(()=>saveGoal(Number($('#goal').value)))
 }
 function settings() {
-  modal('Ajustes de estudio',`<form><button class="outline" type="button" id="adjust">Meta diaria · ${state.goal} · Cambiar</button>
-  ${demo?'':`<label>Recordatorio diario opcional<input type="time" id="reminder" value="${esc(localStorage.getItem('reminder')||'')}"></label>
+  modal('Ajustes de estudio',`<form class="preferences">
+  <button class="outline" type="button" id="adjust">${icon('target')}Ajustar meta diaria</button>
+  <p>Elige cuántas tareas hacer al día. Meta actual · ${state.goal}</p>
+  ${demo?'':`<label>${icon('bell')}Recordatorio diario<input type="time" id="reminder" value="${esc(localStorage.getItem('reminder')||'')}"></label>
   <p>Deja el panel abierto para recibir el aviso en este navegador. Borra la hora para desactivarlo.</p>`}
-  <details class="pref"><summary>Preferencias por creador (${state.creators.length})</summary>
-    <p>Se aplican a enlaces nuevos antes de las palabras clave. Para cambiarlas, abre Notas y categoría en un enlace del creador. Dejar de recordar conserva los enlaces existentes.</p>
+  <details class="pref"><summary>${icon('creator')}Categorías por creador (<span>${state.creators.length}</span>)</summary>
+    <p>Los videos nuevos de cada creador usan su categoría guardada antes de aplicar palabras clave. Puedes cambiarla en Notas y categoría.</p>
     ${state.creators.map((p,i)=>`<div class="row"><span>${esc(p.label)} → ${esc(p.category)}</span><button type="button" class="link" data-forget="${i}">Dejar de recordar</button></div>`).join('')}
   </details>
-  <p>Gestiona tus categorías y palabras clave desde Biblioteca.</p>
+  <p>En Biblioteca puedes editar las categorías y sus palabras clave.</p>
   <button class="primary" type="submit">Guardar ajustes</button></form>`)
   $('#adjust').onclick=()=>{dialog.addEventListener('close',chooseGoal,{once:true});dialog.close()}
   for(const button of dialog.querySelectorAll('[data-forget]')){
@@ -303,7 +372,7 @@ function settings() {
       try{
         await api('preference',{key:pref.key,previous:pref.category,category:null})
         button.closest('.row').remove()
-        dialog.querySelector('.pref summary').textContent='Preferencias por creador ('+dialog.querySelectorAll('[data-forget]').length+')'
+        dialog.querySelector('.pref summary span').textContent=dialog.querySelectorAll('[data-forget]').length
       }catch(e){error(e)}
     }
   }
@@ -318,22 +387,22 @@ function settings() {
 $('#settings').onclick=settings
 $('#connect').onclick=()=>{
   modal('Conectar WhatsApp',`<p><b>Brote local</b> inicia sin conexión a WhatsApp. Puedes pegar enlaces o importar un TXT sin credenciales.</p>
-    <p><b>Brote conectado</b> guarda los enlaces de vídeo del chat contigo mismo. ${state.autoTopics?'Clasifica cada enlace con el título y la descripción de su vista previa verificada, sin guardar esos textos. Si no hay señales suficientes, queda por clasificar. Pulsa la categoría para cambiarla.':'Puedes asignar el tema en Biblioteca.'}</p>
+    <p><b>Brote conectado</b> guarda los enlaces de video del chat contigo mismo. ${state.autoTopics?'Clasifica cada enlace con el título y la descripción de su vista previa verificada, sin guardar esos textos. Si no hay señales suficientes, queda por clasificar. Pulsa la categoría para cambiarla.':'Puedes asignar el tema en Biblioteca.'}</p>
     <p>Baileys es un cliente no oficial. Usarlo puede implicar restricciones de cuenta. El dispositivo vinculado puede recibir datos de otros chats. ${state.temporaryAuth?'Las claves de esta versión se mantienen en memoria hasta cerrar el programa. Desvincula el dispositivo en tu teléfono al terminar.':'Puede guardar claves e identificadores en este PC.'} Puede reconectarse mientras el programa siga abierto.</p>
     <p>Para vincularlo, abre WhatsApp en el teléfono, entra en <b>Dispositivos vinculados</b> y elige <b>Vincular un dispositivo</b>. Escanea el QR aquí y mantenlo en privado.</p>
     <section hidden id="anchorHelp" role="status">
-      <h3>Un último paso para importar tus vídeos</h3>
+      <h3>Un último paso para importar tus videos</h3>
       <p>En WhatsApp, abre el chat contigo mismo y envíate esta palabra desde el teléfono.</p>
       <strong>Brote</strong>
       <b>Esperando tu mensaje…</b>
       <p>En cuanto llegue, la búsqueda continuará sola. Puedes detenerla más abajo.</p>
     </section>
-    <p id="importConsent" hidden>Al vincular, Brote buscará automáticamente los vídeos del historial disponible de tu chat personal y recibirá los nuevos. Puedes detener la búsqueda.</p>
+    <p id="importConsent" hidden>Al vincular, Brote buscará automáticamente los videos del historial disponible de tu chat personal y recibirá los nuevos. Puedes detener la búsqueda.</p>
     <img hidden id="qr" alt="Código de vinculación"><b id="connection"></b><button id="pair" class="primary" disabled>Consultando estado…</button>
     <section id="history" class="pref" hidden>
       <h3>Enlaces de tu chat personal</h3>
       <span id="received"></span><p id="progressHistory"></p>
-      <p>Los vídeos nuevos llegan automáticamente mientras estés conectado. ${state.autoTopics?'La búsqueda inicial es automática.':'Para traer los anteriores, inicia la búsqueda.'} WhatsApp puede entregar solo parte del historial.</p>
+      <p>Los videos nuevos llegan automáticamente mientras estés conectado. ${state.autoTopics?'La búsqueda inicial es automática.':'Para traer los anteriores, inicia la búsqueda.'} WhatsApp puede entregar solo parte del historial.</p>
       <button id="previous" class="outline" disabled>Importar todo el historial disponible</button>
       <small id="resultHistory" role="status"></small>
       <button id="manualImport" class="link">Importar desde un TXT</button>
@@ -358,7 +427,7 @@ $('#connect').onclick=()=>{
       $('#anchorHelp').hidden=!waiting
       $('#importConsent').hidden=!state.autoTopics || info.active
       $('#history').hidden=info.status!=='Conectado'
-      $('#received').textContent='Vídeos añadidos en esta conexión · '+(info.added||0)
+      $('#received').textContent='Videos añadidos en esta conexión · '+(info.added||0)
       $('#progressHistory').textContent='Historial · '+info.historical+' — En directo · '+info.live+' — Última búsqueda · '+info.pages+' lotes y '+info.reviewed+' mensajes propios revisados'
       $('#previous').dataset.running=String(info.searching)
       $('#previous').textContent=info.searching?'Detener búsqueda':'Importar todo el historial disponible'
@@ -373,7 +442,7 @@ $('#connect').onclick=()=>{
         $('#qr').dataset.seen='yes'
         $('#qr').scrollIntoView({block:'center'})
       }
-      $('#pair').textContent=info.active?'Pausar conexión':state.autoTopics?'Vincular e importar mis vídeos':'Activar recepción de enlaces'
+      $('#pair').textContent=info.active?'Pausar conexión':state.autoTopics?'Vincular e importar mis videos':'Activar recepción de enlaces'
       $('#pair').disabled=false
       $('#pair').onclick=()=>poll(info.active?'stop':state.autoTopics?'startImport':'start')
     } catch(e) {error(e)} finally {busy=false; if($('#previous')) $('#previous').disabled=false}
@@ -391,7 +460,7 @@ async function tick() {
   const left=state.tasks.filter(id=>state.reels.some(r=>r.id===id && !r.done)).length
   if(!left) return
   try {
-    const alert=new Notification('Brote · Tu plan de hoy',{body:'Tienes '+left+' '+(left===1?'vídeo pendiente':'vídeos pendientes')+'. ¿Empezamos?',tag:'brote-diario'})
+    const alert=new Notification('Brote · Tu plan de hoy',{body:'Tienes '+left+' '+(left===1?'video pendiente':'videos pendientes')+'. ¿Empezamos?',tag:'brote-diario'})
     alert.onclick=()=>{window.focus();page(false);alert.close()}
     localStorage.setItem('notified',state.day)
   } catch {notice('No se pudo mostrar el recordatorio en este navegador.')}
@@ -444,7 +513,7 @@ function showReview({items,counts,total,version,undo}){
       <div class="meta"><small>Por clasificar →</small><span class="tag">${esc(r.suggestion)}</span><b>${r.ranking[0].points} pts</b></div>
       <small>${r.ranking[0].evidence.map(e=>esc(e.term||e.source)+' +'+e.points).join(' · ')}</small>
       ${r.ranking.length>1?'<p>También coincide con '+r.ranking.slice(1).map(t=>esc(t.name)+' ('+t.points+')').join(', ')+'</p>':''}
-      ${demo?'':`<a class="link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Ver vídeo</a>`}
+      ${demo?'':`<a class="link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Ver video</a>`}
       </article>`).join('') || '<p>No hay recomendaciones disponibles.</p>'
     sync()
   }
@@ -514,7 +583,7 @@ async function openEvaluation(panel){
         <details><summary>Resultados por categoría</summary>${topics.map(t=>`<p>${esc(t.name)} · ${t.correct} aciertos de ${t.judged} evaluadas · ${percent(t.precision)}</p>`).join('')}</details>
         <div class="row"><button id="prevItem" ${index===0?'disabled':''}>← Anterior</button><b>${index+1} / ${s.total}</b><button id="nextItem" ${index===items.length-1?'disabled':''}>Siguiente →</button></div>
         <h3>${esc(titleOf(item))}</h3>
-        <p>Sugerencia original · <b>${esc(item.suggestion)}</b> ${demo?'':`<a href="${esc(item.url)}" class="link" target="_blank" rel="noopener noreferrer">Ver vídeo</a>`}</p>
+        <p>Sugerencia original · <b>${esc(item.suggestion)}</b> ${demo?'':`<a href="${esc(item.url)}" class="link" target="_blank" rel="noopener noreferrer">Ver video</a>`}</p>
         <p>¿Fue acertada? Tu valoración se guarda sin cambiar la categoría.</p>
         <div class="actions" id="ratings">${[['yes','Acertada'],['no','Incorrecta'],['unsure','Tengo dudas']].map(([v,label])=>
           `<button class="${item.vote===v?'active':'outline'}" aria-pressed="${v===item.vote}" data-vote="${v}">${label}</button>`).join('')}

@@ -122,9 +122,9 @@ function review({items,topics,demo}) {
     </div>
     <div><div class="meta"><span class="tag">${escape(item.platform)}</span>
       <span class="tag c2">Señal ${escape(item.level)}</span><span class="tag c3">${escape(decision)}</span></div>
-      <h2>${escape(title||'Vídeo · '+id)}</h2>
+      <h2>${escape(title||'Video · '+id)}</h2>
       <p>En la biblioteca · ${escape(category)}${manual?' (manual)':''}</p>
-      ${demo?'':`<a class="link" href="${escape(url)}" target="_blank" rel="noopener noreferrer">Abrir vídeo en el sitio original ↗</a>`}
+      ${demo?'':`<a class="link" href="${escape(url)}" target="_blank" rel="noopener noreferrer">Abrir video en el sitio original ↗</a>`}
     </div>
     <div class="proposal"><div class="eyebrow">Tema sugerido</div>
       <h2>${escape(item.topic)}</h2>
